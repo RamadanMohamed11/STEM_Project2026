@@ -23,11 +23,14 @@ export function HowItWorks() {
       aria-labelledby="how-it-works-heading"
       className="rounded-2xl border border-line bg-white p-5 sm:p-8"
     >
+      <p className="mb-2 text-xs font-bold uppercase tracking-[0.16em] text-teal-dark">
+        Student Journey
+      </p>
       <h2
         id="how-it-works-heading"
         className="text-2xl font-bold tracking-tight text-navy sm:text-3xl"
       >
-        How to Get Started
+        How the Website Works
       </h2>
       <ol className="mt-6 grid gap-6 md:grid-cols-3 md:gap-8">
         {journeySteps.map((step, index) => (

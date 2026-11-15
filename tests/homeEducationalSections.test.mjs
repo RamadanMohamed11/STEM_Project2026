@@ -27,13 +27,14 @@ test('Home introduces the product with a short hierarchy, working entry links an
       [
         { level: 1, name: 'Explore Chemistry in a 3D Lab' },
         { level: 2, name: 'What You Can Do' },
-        { level: 2, name: 'How to Get Started' },
+        { level: 2, name: 'How the Website Works' },
       ],
     )
     assert.ok(
       headings.every(({ level }, index) => index === 0 || level <= headings[index - 1].level + 1),
     )
     assert.equal((markup.match(/<section\b/g) ?? []).length, 3)
+    assert.match(markup, /Student Journey/)
 
     const links = [...markup.matchAll(/<a\b[^>]*href="([^"]*)"[^>]*>([\s\S]*?)<\/a>/g)].map(
       (match) => ({ to: match[1], name: text(match[2]) }),

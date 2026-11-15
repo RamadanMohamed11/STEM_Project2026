@@ -57,7 +57,13 @@ Use three compact items with suitable existing icons. Do not add individual butt
 
 ### 3. Getting started: a short learning path
 
-H2: **How to Get Started**
+Eyebrow: **Student Journey**
+
+H2: **How the Website Works**
+
+The owner requested restoring these two original labels after reviewing Home-2. The three shortened steps below are retained.
+
+The label follow-up passed the existing Home test, typecheck, changed-file lint/format checks and production build. Chrome checks at 375 and 1440 px confirmed both labels, three steps and no horizontal overflow. The complete suite was not repeated for this text-only follow-up; its Home-2 result below is unchanged.
 
 1. **Review Lab Safety** — Learn the basic rules before you begin.
 2. **Choose an Experiment** — Read what it shows and what you will learn.
