@@ -88,7 +88,10 @@ test('safety page renders the interactive sections and lists the activity requir
       assert.ok(html.includes(`id="${id}"`), id)
       assert.ok(html.includes(`href="#${id}"`), id)
     }
-    assert.match(html, /0 of 5 required items on/)
+    assert.match(html, /0 of 5 required items selected/)
+    assert.match(html, /Viewing the model does not select items for you/)
+    assert.match(html, /Explore in 3D/)
+    assert.doesNotMatch(html, /<canvas\b|draggable="true"/)
     for (const g of gearItems) assert.ok(html.includes(g.label), g.label)
     assert.match(html, /aria-pressed="false"/)
     for (const q of emergencyScenarios) assert.ok(html.includes(q.title), q.title)

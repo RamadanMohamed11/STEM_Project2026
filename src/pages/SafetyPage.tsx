@@ -82,7 +82,7 @@ export function SafetyPage() {
           id="lab-ready"
           number="03"
           title="Get lab ready"
-          introduction="Dress the student for today’s practical. Pick only what belongs in the lab — some items are there to test you."
+          introduction="Explore the prepared student and the equipment. Then choose what today’s activity needs."
         >
           <LabReadyActivity onComplete={setLabReady} />
         </SafetyLessonSection>

@@ -2,13 +2,13 @@
 
 Date: 2026-11-16
 
-Status: design options for owner selection. This deliverable does not replace the Safety page, implement a 3D viewer or add equipment interactions. Those are Tasks 6 and 7 in the owner's current seven-task breakdown.
+Status: **owner selected A + C for Task 6**. The implemented viewer is documented in [SAFETY_3D_VIEWER.md](SAFETY_3D_VIEWER.md). This comparison remains the original design-only deliverable; the board is not a screenshot of the final licensed/adapted geometry. Equipment hotspots and explanatory animations remain Task 7.
 
 ![Three PPE guide concepts: a student model, a neutral display mannequin and individual equipment.](reference/ppe-design-options-20261116.png)
 
 The board is an AI-generated visual study. It is not a working UI screenshot, a finished 3D asset or evidence that any illustrated controls already work. It demonstrates appearance and grouping only. It uses the site's existing navy, blue, white and pale-blue palette. The displayed glove-use scenario is illustrative; equipment must be selected for the activity and reviewed by a teacher.
 
-## Existing implementation reviewed
+## Implementation reviewed for Safety-5 (before replacement)
 
 | Module                                                | Current responsibility                                                                                            | Implication for the later replacement                                                                                     |
 | ----------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
@@ -29,7 +29,7 @@ Difficulty estimates below apply to a later production implementation, not to pr
 | B — PPE Display     | A neutral, featureless mannequin wearing the same equipment; no facial likeness or character personality.                                                 | Keeps attention on the equipment and its position on the body.                                       | Less personal; a mannequin may feel less engaging to some students. It still needs a proper 3D model and materials.                                                                                       | 6/10                 |
 | C — Equipment Guide | Separate 3D views of the coat, goggles, gloves, shoes and a hair tie, selected one item at a time.                                                        | Focused product views, simpler interaction and the clearest path to a smaller rendering budget.      | Does not show the complete outfit on a person. Hair and clothing preparation still need supporting text. Asset optimization is still required; lower device cost is a design goal, not a measured result. | 5/10                 |
 
-Recommendation: **A**, because it most closely matches the owner's requested standing, already-equipped student. Choose **B** if avoiding facial realism and simplifying the model matters more. Choose **C** if performance and a shorter implementation are the main priorities. No option is selected on the owner's behalf.
+Original recommendation: **A**, because it most closely matches the owner's requested standing, already-equipped student. The owner subsequently chose **A + C**: a prepared student and a separate equipment view in the same viewer. B is not implemented.
 
 ## Shared implementation direction for Tasks 6–7
 
@@ -44,12 +44,12 @@ Recommendation: **A**, because it most closely matches the owner's requested sta
 
 ## Asset and content decisions still needed
 
-1. Owner chooses A, B or C before Task 6.
-2. For A/B, confirm a usable original/licensed model and inspect it from front, back and sides. The concept image does not supply geometry, rigging, texture maps or an optimized GLB.
+1. Resolved: the owner chose A + C.
+2. Resolved for Task 6: a CC0 base and project-authored PPE additions were prepared in Blender and inspected in the real viewer. The concept image did not supply geometry, rigging, texture maps or an optimized GLB. See the implementation document for provenance and budgets.
 3. Teacher review confirms that the final equipment and explanations fit the displayed activity. The coat and goggles appearance, fit and garment/glove relationships need review on the actual model rather than approval from this image alone.
-4. Define the replacement learning acknowledgement before changing the existing dress-up completion requirement. Displaying prepared clothing and recording student acknowledgement are separate operations.
+4. Resolved for Task 6: the model stays dressed; the existing explicit equipment-choice activity still supplies acknowledgement. Viewing never sets goggles or completes the activity. The quick check and checklist remain required.
 
-## Delivery and verification
+## Original Safety-5 delivery and verification
 
 Created this document and `docs/reference/ppe-design-options-20261116.png`. The concept was visually inspected for three distinct options, full standing figures, readable English labels and a visible glove-use qualification. It is stored under documentation, not shipped as a production website asset.
 

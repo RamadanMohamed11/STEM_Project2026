@@ -1,5 +1,11 @@
 # Known issues and prioritized audit findings
 
+## Safety-6 viewer limitations (16 November 2026)
+
+- The new student/equipment GLBs are illustrative adaptations of a licensed adult base, not certified PPE designs or approved institutional guidance. Teacher review of fit, glove/cuff coverage and activity suitability is still needed. The source, modifications and budgets are in [SAFETY_3D_VIEWER.md](SAFETY_3D_VIEWER.md).
+- The viewer has static-image/error fallbacks. Physical low-end phone/GPU testing remains separate from desktop Chrome mobile emulation. Per-equipment hotspots/explanatory animations are deferred to Task 7. A failed cached GLTF request may need a page reload to retry that asset.
+- Existing Safety equipment-guide category/tool-note rows overflow by about 9 px when a desktop-expanded sidebar is retained after resizing to 768 px. The new `#lab-ready` viewer/activity stays within bounds, and the overflow remains with that section removed in an isolated layout check. Direct 768 px access with the default collapsed sidebar and 375 px access have no page overflow. This separate equipment-guide layout issue was recorded, not redesigned in Safety-6.
+
 T35, 7 November 2026. Priority reflects actual impact; advisory counts are not proof of an exploitable production vulnerability.
 
 ## Fixed in T35

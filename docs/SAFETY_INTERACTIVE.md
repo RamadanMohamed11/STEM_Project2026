@@ -18,10 +18,10 @@ The `/safety` page keeps all T12–T14 lessons. It now adds three interactive se
 
 ## Get lab ready
 
-`components/LabReadyActivity.tsx` shows an original SVG student. In the activity's scenario, the teacher's risk assessment calls for a coat, goggles, gloves, closed shoes and tied-back hair. This framing keeps the T12 rule that gloves depend on the activity. Five correct items each change the drawing. Three distractors explain why they are not allowed instead of being added: sandals, a snack and drink, and dangling jewellery.
+Safety-6 replaces the original SVG dress-up presentation with an already-equipped 3D student and a separate equipment view. See [SAFETY_3D_VIEWER.md](SAFETY_3D_VIEWER.md) for assets, licensing, accessibility and renderer lifecycle. In the activity's scenario, the teacher's risk assessment calls for a coat, goggles, gloves, closed shoes and tied-back hair. This framing keeps the T12 rule that gloves depend on the activity. Three distractors still explain why they are not allowed: sandals, a snack and drink, and dangling jewellery.
 
-- Students can drag an item onto the figure (HTML5 drag and drop). As the keyboard and touch alternative, they can press an item button to toggle it (`aria-pressed`).
-- Feedback is shown in a polite live region. The progress element shows how many items are on, and there is a Start again button.
+- Students explicitly select items using native buttons (`aria-pressed`) with keyboard and touch support. The model stays dressed and never acknowledges choices for them; viewing and selecting are independent. The former drag-to-dress interaction is removed.
+- Feedback is shown in a polite live region. Progress shows how many required items are selected, and there is a Start again button. Only explicit choices update the completion callback and existing goggles session flag.
 
 ## Emergency scenarios
 
@@ -36,10 +36,10 @@ There are five scenarios: a small fire, a splash in the eyes, a chemical on the 
 ## Data, state and tests
 
 - `data/labReadiness.ts` holds typed gear items, scenarios and questions with source IDs from `safetyContent.ts`. It also has the pure helpers `getGearProgress`, `scoreChoices` and `isCorrectChoice`.
-- State is React state in the mounted page only, like the checklist. Nothing is saved to an account or to browser storage, and a reload starts again.
+- Activity/checklist state is React state in the mounted page only. It is not saved to an account, and a reload starts again. The existing `useLabReadinessStore` separately keeps the student's explicit goggles choice for the browser session; rendering the equipped model never changes it.
 - `tests/labReadiness.test.mjs` covers data integrity, source references, the scoring and pass rule, and SSR rendering of the sections. Rendering is checked for unchecked radios, the requirement list, and an unchanged checklist checkbox count.
 
-## Verification
+## Original T43 verification (historical)
 
 - Typecheck, lint, the full test suite and the build were run (see the T43 commit).
 - Browser checks in the dev server at 1280 px:
@@ -51,3 +51,5 @@ There are five scenarios: a small fire, a splash in the eyes, a chemical on the 
 - Screenshots could not be captured because the preview window was hidden.
 
 Content is draft educational guidance that needs academic review, like the rest of the safety page.
+
+The Safety-6 viewer and preserved learning flow have a separate verification record in [SAFETY_3D_VIEWER.md](SAFETY_3D_VIEWER.md).
