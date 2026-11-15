@@ -4,6 +4,8 @@ Date: 2026-11-15
 
 Status: Home-1 approved by the owner; the content and section order below are implemented in Home-2. New images and animations remain Home-3.
 
+**Owner clarification after Home-2:** retain the original six Student Journey cards, including their descriptions, status badges and links. The current Home has the simplified hero and three product benefits followed by the original How the Website Works section. This overrides the three-step journey and whole-page 200-word target in the original plan below. The Home-2 verification table records the initial implementation, before this clarification.
+
 ## Purpose
 
 A student should quickly understand what STEM Virtual Lab offers and how to try it. Home introduces the product rather than teaching general chemistry. Keep all student-facing copy in simple English.
@@ -129,3 +131,11 @@ Evidence is saved locally under `output/playwright/home-2-*`: full-page screensh
 An initial browser attempt was blocked by the local socket sandbox. A subsequent concurrent attempt hit Vite's outdated dependency cache while SSR tests were rebuilding it. The final checks ran successfully with local browser/server access after the complete test run finished. These were verification-environment issues; no runtime workaround was added.
 
 This is a Home UI task: browser checks cover entering and returning from the lab; they do not claim a new manual full chemistry run. Existing scientific tests pass and no laboratory code changed. New product visuals and motion remain Home-3. No production deployment is part of Home-2.
+
+### Restored Student Journey cards
+
+The owner clarified that the original cards themselves should return, rather than just their headings. `HowItWorks.tsx` was restored from the pre-Home-2 version (`15c3399`), preserving its six cards, descriptions, badges, responsive grid, accessible links and existing reduced-motion support. Their order is Create an Account, Learn Laboratory Safety, Choose Grade and Term, Explore Chemistry Experiments, Use the Virtual Laboratory, Test Your Knowledge. The simplified hero and product-benefit section remain in place. The standalone Start with Safety action is replaced by the original per-card actions.
+
+The Home test now checks all six ordered cards, their descriptions, draft/sample status and all eight content links (two hero actions plus six card links). No account, route or simulation behavior changed.
+
+Follow-up verification: the Home and shared-shell tests passed (2/2), along with `npm run typecheck`, `npm run lint` and `npm run build` (Vite 1.83 seconds; existing chunk-size advisory). Chrome at 375, 768 and 1440 px confirmed six cards and links, keyboard focus in card order, 44 px link heights and no horizontal overflow. Screenshots are in ignored `output/playwright/home-2-cards-*.png`. The full suite was not repeated for this presentation-only restoration; the earlier 541-test result applies to the initial Home-2 implementation.

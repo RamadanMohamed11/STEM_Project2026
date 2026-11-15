@@ -42,17 +42,39 @@ test('Home introduces the product with a short hierarchy, working entry links an
     assert.deepEqual(links, [
       { to: '/experiments/preview/lab', name: 'Try the 3D Lab' },
       { to: '/experiments', name: 'Explore Experiments' },
-      { to: '/safety', name: 'Start with Safety' },
+      { to: '/signup', name: 'Create Account' },
+      { to: '/safety', name: 'Read Safety Rules' },
+      { to: '/grades', name: 'Browse Curriculum' },
+      { to: '/experiments', name: 'Explore Experiments' },
+      { to: '/experiments/preview/lab', name: 'Launch 3D Lab' },
+      { to: '/experiments/exp-salt-water-001/quiz', name: 'Try Practice Quiz' },
     ])
 
     const steps = markup.match(/<ol\b[^>]*>([\s\S]*?)<\/ol>/)?.[1] ?? ''
-    assert.equal((steps.match(/<li\b/g) ?? []).length, 3)
+    assert.equal((steps.match(/<li\b/g) ?? []).length, 6)
     const stepTitles = [...steps.matchAll(/<h3\b[^>]*>([\s\S]*?)<\/h3>/g)].map((match) =>
       text(match[1]),
     )
-    assert.deepEqual(stepTitles, ['Review Lab Safety', 'Choose an Experiment', 'Enter the 3D Lab'])
+    assert.deepEqual(stepTitles, [
+      'Create an Account',
+      'Learn Laboratory Safety',
+      'Choose Grade and Term',
+      'Explore Chemistry Experiments',
+      'Use the Virtual Laboratory',
+      'Test Your Knowledge',
+    ])
+    for (const description of [
+      'Create your student profile and choose your grade.',
+      'Review essential protective equipment (PPE)',
+      'Official curriculum links are still under review.',
+      'Read learning goals, required equipment, and reaction overviews.',
+      'Measure liquids, weigh reagents, transfer chemicals, and stir solutions with live feedback.',
+      'Practice scores are not official school grades.',
+    ])
+      assert.ok(text(steps).includes(description))
+    assert.match(steps, /Demonstration Data/)
+    assert.match(steps, /Draft Practice/)
     const copy = text(markup.replace(/<svg\b[\s\S]*?<\/svg>/g, ''))
-    assert.ok(copy.split(/\s+/).length < 200, 'Keep Home copy below 200 words')
     assert.match(copy, /secondary school students/)
     assert.match(copy, /salt-dissolution demo/)
     assert.match(copy, /drafts awaiting teacher review/)
