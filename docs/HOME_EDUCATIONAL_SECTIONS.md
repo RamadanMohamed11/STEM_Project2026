@@ -1,5 +1,7 @@
 # Home Page Educational Sections (Task T06)
 
+> Historical T06 implementation record. Home-2 (2026-11-15) replaces the rendered Home content with a short hero, three product benefits and three getting-started steps. The everyday-chemistry and general-benefit sections below are no longer rendered on Home. Current copy and implementation are documented in [HOME_CONTENT_PLAN.md](HOME_CONTENT_PLAN.md).
+
 ## Overview
 
 Task T06 expands the **STEM Virtual Lab** Home page with four comprehensive, student-focused educational sections placed directly below the T05 Hero section. These sections are tailored specifically for secondary school students, explaining what the platform is, demonstrating why chemistry matters in everyday life, showing the core value of hands-on experimentation, and providing a clear, interactive 6-step journey through the application.

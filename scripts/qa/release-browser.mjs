@@ -21,13 +21,13 @@ export async function runReleaseBrowserChecks(tab, viewport, origin) {
   }
   await step('Home and deferred 3D loading', async () => {
     await open('/')
-    expect(await hasText('Discover Chemistry'), 'Home did not load')
+    expect(await hasText('Explore Chemistry'), 'Home did not load')
     const preloads = await tab.playwright.locator('link[rel="modulepreload"]').all()
     for (const preload of preloads)
       expect(!/three|LaboratoryScene/.test(await preload.getAttribute('href')), '3D preloaded')
   })
   await step('Signup required errors, focus, password visibility', async () => {
-    await role('Get Started').click()
+    await open('/signup')
     await tab.getAXState({ emit: false })
     await button('Create Account').click()
     await tab.getAXState({ emit: false })

@@ -2,7 +2,7 @@
 
 Date: 2026-11-15
 
-Status: proposed content and section order for owner review. This task audits the existing Home and prepares its replacement copy. Implementing the page is Task Home-2; new images and animations are Task Home-3.
+Status: Home-1 approved by the owner; the content and section order below are implemented in Home-2. New images and animations remain Home-3.
 
 ## Purpose
 
@@ -89,10 +89,37 @@ Home-2 should adapt `HomePage`, `WebsiteIntroduction` and `HowItWorks` using the
 
 Home-3 owns new product images and animation. Prefer visuals of the actual working lab. Keep initial loading lightweight, preserve readable text and keyboard access, and respect reduced-motion preferences. Home-1 does not select or generate new assets.
 
-## Review and verification
+## Home-1 review and verification
 
 Reviewed the Home page, all five Home components, existing Home markup test, shared path/navigation definitions, local experiment catalog and simulation registry. The proposed action destinations exist in `src/app/paths.ts`; the preview alias maps to the salt experiment in `simulationRegistry.ts`.
 
 Only this document changed. No application, data, route, style, test or deployment changes were made. Browser, typecheck, lint, application tests and build were not run for this documentation-only deliverable; they remain required for the Home-2 implementation. Document formatting and Git whitespace checks are recorded with delivery.
 
-Owner review: approve or revise the proposed section order and exact English copy before Home-2. The recommendation is to make the public lab preview the primary action, with account creation available in existing navigation.
+The owner approved this plan and requested Home-2. The public lab preview is the primary action, with account creation available in existing navigation.
+
+## Home-2 implementation
+
+The Home page now renders the three approved sections and the short content-status note. `WebsiteIntroduction` presents three compact feature items; `HowItWorks` presents three ordered steps and one shared Safety link. `HomePage` provides the public lab action and secondary catalog link. The existing hero SVG is retained with a smaller mobile height, a truthful illustration label, and its marketing captions and floating measurement badge removed. No assets or animation dependencies were added.
+
+`EverydayChemistry` and `WhyExperimentsMatter` are no longer imported by Home. Their source files remain available; they have not been moved to new pages. Shared navigation, route definitions, authentication and all simulation code remain untouched.
+
+The existing Home test now checks the short heading hierarchy, three sections, three action destinations, ordered steps, under-200-word copy and honest draft/availability wording. The shell test and release-browser helper use the new Home wording; the release helper opens the existing Sign Up route directly instead of relying on the removed Get Started action.
+
+### Home-2 verification
+
+| Check                          | Actual result                                                                                                                                                                                                                         |
+| ------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `npm run typecheck`            | Passed.                                                                                                                                                                                                                               |
+| `npm run lint`                 | Passed.                                                                                                                                                                                                                               |
+| `npm test`                     | 541 passed, 0 failed/skipped/cancelled; 227.35 seconds. Includes the validated salt workflow and existing simulation tests.                                                                                                           |
+| `npm run build`                | Passed; Vite build 2.14 seconds. Existing large-chunk advisory remains.                                                                                                                                                               |
+| Chrome at 375, 768 and 1440 px | Three sections and three content actions; 148 visible main-content words. No horizontal overflow. Screenshots visually inspected. Desktop sidebar expanded/collapsed layouts also inspected.                                          |
+| Keyboard and accessibility     | Skip link, all three content actions, visible focus outlines and targets at least 44 px passed. Heading/list/image names checked through Playwright accessibility snapshots. Reduced-motion CSS disables ongoing illustration motion. |
+| Navigation                     | Catalog and Safety links, browser Back/Forward and Home return passed at all three widths. The primary link opened the salt lab with a visible WebGL canvas and matching experiment title at 375 and 1440 px.                         |
+| Browser errors                 | No page errors, console errors or HTTP 400+ responses in the final run. Lab entry retains the two previously documented upstream Clock/Rapier initialization deprecation warnings.                                                    |
+
+Evidence is saved locally under `output/playwright/home-2-*`: full-page screenshots at all three widths, a collapsed-desktop screenshot, accessibility snapshots and `home-2-browser.json`. The test and build logs are under ignored `artifacts/home-2-*.log`.
+
+An initial browser attempt was blocked by the local socket sandbox. A subsequent concurrent attempt hit Vite's outdated dependency cache while SSR tests were rebuilding it. The final checks ran successfully with local browser/server access after the complete test run finished. These were verification-environment issues; no runtime workaround was added.
+
+This is a Home UI task: browser checks cover entering and returning from the lab; they do not claim a new manual full chemistry run. Existing scientific tests pass and no laboratory code changed. New product visuals and motion remain Home-3. No production deployment is part of Home-2.

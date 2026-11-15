@@ -31,7 +31,11 @@ test('shared UI primitives and application shell enforce accessible targets, res
       React.createElement(
         MemoryRouter,
         null,
-        React.createElement(ButtonLink, { to: '/experiments', variant: 'primary', size: 'md' }, 'Explore'),
+        React.createElement(
+          ButtonLink,
+          { to: '/experiments', variant: 'primary', size: 'md' },
+          'Explore',
+        ),
       ),
     )
     assert.ok(linkMarkup.includes('href="/experiments"'))
@@ -97,8 +101,8 @@ test('shared UI primitives and application shell enforce accessible targets, res
     assert.ok(home.includes('href="#main-content"'))
     assert.ok(home.includes('id="main-content"'))
     assert.ok(home.includes('STEM Virtual Lab'))
-    assert.ok(home.includes('Discover Chemistry'))
-    assert.ok(home.includes('Get Started'))
+    assert.ok(home.includes('Explore Chemistry'))
+    assert.ok(home.includes('Try the 3D Lab'))
     assert.ok(home.includes('Explore Experiments'))
 
     // Verify natural, simple English on Safety page

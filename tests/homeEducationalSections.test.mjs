@@ -1,115 +1,71 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import React from 'react'
-import { renderToResolvedMarkup as renderToStaticMarkup } from './helpers/renderResolved.mjs'
+import { renderToResolvedMarkup } from './helpers/renderResolved.mjs'
 import { MemoryRouter } from 'react-router'
 import { createServer } from './helpers/routeTestServer.mjs'
 
-test('home page renders all four complete educational sections with accessible landmarks, clear English, and valid routes', async () => {
+const text = (markup) =>
+  markup
+    .replace(/<[^>]*>/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim()
+
+test('Home introduces the product with a short hierarchy, working entry links and honest content status', async () => {
   const vite = await createServer({ server: { middlewareMode: true }, appType: 'custom' })
   try {
-    const { AppRoutes } = await vite.ssrLoadModule('/src/app/routes.tsx')
-    const markup = await renderToStaticMarkup(
-      React.createElement(MemoryRouter, { initialEntries: ['/'] }, React.createElement(AppRoutes)),
+    const { HomePage } = await vite.ssrLoadModule('/src/pages/HomePage.tsx')
+    const markup = await renderToResolvedMarkup(
+      React.createElement(MemoryRouter, null, React.createElement(HomePage)),
     )
-
-    // 1. T05 Hero remains intact
-    assert.ok(markup.includes('Discover Chemistry'), 'Hero title preserved')
-    assert.ok(markup.includes('Through Experiments'), 'Hero title accent preserved')
-    assert.ok(markup.includes('Explore chemistry in a new way'), 'Hero description preserved')
-    assert.ok(markup.includes('Get Started'), 'Hero primary CTA preserved')
-    assert.ok(markup.includes('Explore Experiments'), 'Hero secondary CTA preserved')
-    assert.ok(markup.includes('Full 3D Virtual Lab'), 'Hero feature highlight')
-
-    // 2. Section 1: Website Introduction
-    assert.ok(markup.includes('About STEM Virtual Lab'), 'Intro pill tag')
-    assert.ok(
-      markup.includes('Practical Chemistry Designed for Secondary School Students'),
-      'Intro heading',
+    const headings = [...markup.matchAll(/<h([1-6])\b[^>]*>([\s\S]*?)<\/h\1>/g)].map((match) => ({
+      level: Number(match[1]),
+      name: text(match[2]),
+    }))
+    assert.deepEqual(
+      headings.filter(({ level }) => level <= 2),
+      [
+        { level: 1, name: 'Explore Chemistry in a 3D Lab' },
+        { level: 2, name: 'What You Can Do' },
+        { level: 2, name: 'How to Get Started' },
+      ],
     )
     assert.ok(
-      markup.includes('Built for Secondary School Science'),
-      'Intro feature 1: secondary school audience',
+      headings.every(({ level }, index) => index === 0 || level <= headings[index - 1].level + 1),
     )
-    assert.ok(
-      markup.includes('Learn by Doing, Not Just Reading'),
-      'Intro feature 2: learning through experiments',
+    assert.equal((markup.match(/<section\b/g) ?? []).length, 3)
+
+    const links = [...markup.matchAll(/<a\b[^>]*href="([^"]*)"[^>]*>([\s\S]*?)<\/a>/g)].map(
+      (match) => ({ to: match[1], name: text(match[2]) }),
     )
-    assert.ok(
-      markup.includes('Safe and Unlimited Practice'),
-      'Intro feature 3: virtual lab benefits',
+    assert.deepEqual(links, [
+      { to: '/experiments/preview/lab', name: 'Try the 3D Lab' },
+      { to: '/experiments', name: 'Explore Experiments' },
+      { to: '/safety', name: 'Start with Safety' },
+    ])
+
+    const steps = markup.match(/<ol\b[^>]*>([\s\S]*?)<\/ol>/)?.[1] ?? ''
+    assert.equal((steps.match(/<li\b/g) ?? []).length, 3)
+    const stepTitles = [...steps.matchAll(/<h3\b[^>]*>([\s\S]*?)<\/h3>/g)].map((match) =>
+      text(match[1]),
     )
-    assert.ok(
-      markup.includes('How the Virtual Lab Helps You Learn'),
-      'Intro right-side highlights card',
+    assert.deepEqual(stepTitles, ['Review Lab Safety', 'Choose an Experiment', 'Enter the 3D Lab'])
+    const copy = text(markup.replace(/<svg\b[\s\S]*?<\/svg>/g, ''))
+    assert.ok(copy.split(/\s+/).length < 200, 'Keep Home copy below 200 words')
+    assert.match(copy, /secondary school students/)
+    assert.match(copy, /salt-dissolution demo/)
+    assert.match(copy, /drafts awaiting teacher review/)
+    assert.match(copy, /Planned experiments are marked Coming Soon/)
+    assert.doesNotMatch(
+      copy,
+      /Chemistry in Everyday Life|Why Practical Experiments Matter|Calibrated laboratory tools/,
     )
-    assert.ok(markup.includes('href="/safety"'), 'Intro link to safety')
-    assert.ok(markup.includes('href="/experiments/preview/lab"'), 'Intro link to 3D lab')
-
-    // 3. Section 2: Chemistry in Everyday Life
-    assert.ok(markup.includes('Real-World Science'), 'Everyday chemistry eyebrow')
-    assert.ok(markup.includes('Chemistry in Everyday Life'), 'Everyday chemistry heading')
-    assert.ok(markup.includes('Cooking Food'), 'Everyday example: cooking')
-    assert.ok(markup.includes('Thermal Reactions'), 'Cooking tag')
-    assert.ok(markup.includes('Rusting Iron'), 'Everyday example: rusting iron')
-    assert.ok(markup.includes('Oxidation'), 'Rusting tag')
-    assert.ok(markup.includes('Cleaning with Soap'), 'Everyday example: soap')
-    assert.ok(markup.includes('Surfactants'), 'Soap tag')
-    assert.ok(markup.includes('Everyday Materials'), 'Everyday example: materials')
-    assert.ok(markup.includes('Material Science'), 'Materials tag')
-    assert.ok(markup.includes('What you see:'), 'Observation prompt')
-    assert.ok(markup.includes('The science behind it:'), 'Science explanation prompt')
-
-    // 4. Section 3: Why Practical Experiments Matter
-    assert.ok(markup.includes('Practical Learning'), 'Why experiments eyebrow')
-    assert.ok(markup.includes('Why Practical Experiments Matter'), 'Why experiments heading')
-    assert.ok(markup.includes('Understand Scientific Ideas'), 'Pillar 1: understanding ideas')
-    assert.ok(markup.includes('See How Materials Change'), 'Pillar 2: observing changes')
-    assert.ok(markup.includes('Learn Laboratory Tools'), 'Pillar 3: lab apparatus')
-    assert.ok(markup.includes('Connect Lessons to Real Situations'), 'Pillar 4: real situations')
-    assert.ok(markup.includes('Why it matters:'), 'Student takeaway prompt')
-
-    // 5. Section 4: How the Website Works (6-step student journey)
-    assert.ok(markup.includes('Student Journey'), 'How it works eyebrow')
-    assert.ok(markup.includes('How the Website Works'), 'How it works heading')
-    assert.ok(markup.includes('01'), 'Step 1 indicator')
-    assert.ok(markup.includes('Create an Account'), 'Step 1 title')
-    assert.ok(markup.includes('02'), 'Step 2 indicator')
-    assert.ok(markup.includes('Learn Laboratory Safety'), 'Step 2 title')
-    assert.ok(markup.includes('03'), 'Step 3 indicator')
-    assert.ok(markup.includes('Choose Grade and Term'), 'Step 3 title')
-    assert.ok(markup.includes('04'), 'Step 4 indicator')
-    assert.ok(markup.includes('Explore Chemistry Experiments'), 'Step 4 title')
-    assert.ok(markup.includes('05'), 'Step 5 indicator')
-    assert.ok(markup.includes('Use the Virtual Laboratory'), 'Step 5 title')
-    assert.ok(markup.includes('06'), 'Step 6 indicator')
-    assert.ok(markup.includes('Test Your Knowledge'), 'Step 6 title')
-
-    // The working journey distinguishes sample curriculum and draft practice.
-    assert.ok(markup.includes('Available'), 'Available status pill')
-    assert.ok(markup.includes('3D Lab Ready'), '3D Lab Ready status pill')
-    assert.ok(markup.includes('Demonstration Data'), 'Sample curriculum status')
-    assert.ok(markup.includes('Draft Practice'), 'Draft quiz status')
-    assert.ok(!markup.includes('save your progress across lessons'), 'No account progress promise')
-
-    // Navigation connections from 6 steps
-    assert.ok(markup.includes('href="/signup"'), 'Step 1 link')
-    assert.ok(markup.includes('href="/safety"'), 'Step 2 link')
-    assert.ok(markup.includes('href="/grades"'), 'Step 3 link')
-    assert.ok(markup.includes('href="/experiments"'), 'Step 4 link')
-    assert.ok(markup.includes('href="/experiments/preview/lab"'), 'Step 5 link')
-    assert.ok(markup.includes('href="/experiments/exp-salt-water-001/quiz"'), 'Step 6 link')
-
-    // 6. Bottom prototype status note preserved
-    assert.ok(markup.includes('Interactive Learning in Progress'), 'Status note preserved')
-    assert.ok(markup.includes('Explore the 3D lab'), 'Explore lab link preserved')
-
-    // 7. Strict English check - no Arabic characters
-    assert.equal(
-      /[\u0600-\u06FF]/.test(markup),
-      false,
-      'Home page markup must not contain Arabic characters',
+    assert.doesNotMatch(markup, /[\u0600-\u06FF]/)
+    assert.match(
+      markup,
+      /role="img" aria-label="Illustration of laboratory glassware and solutions"/,
     )
+    assert.doesNotMatch(markup, /<canvas\b/)
   } finally {
     await vite.close()
   }
