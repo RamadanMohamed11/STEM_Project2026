@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
+import { readFile } from 'node:fs/promises'
 import React from 'react'
 import { renderToResolvedMarkup } from './helpers/renderResolved.mjs'
 import { MemoryRouter } from 'react-router'
@@ -84,11 +85,31 @@ test('Home introduces the product with a short hierarchy, working entry links an
       /Chemistry in Everyday Life|Why Practical Experiments Matter|Calibrated laboratory tools/,
     )
     assert.doesNotMatch(markup, /[\u0600-\u06FF]/)
+    assert.match(markup, /<figure aria-label="3D lab preview"/)
     assert.match(
       markup,
-      /role="img" aria-label="Illustration of laboratory glassware and solutions"/,
+      /alt="The virtual lab bench with a beaker, graduated cylinder, water bottle and digital balance\."/,
     )
+    assert.match(markup, /aria-live="polite"/)
+    assert.equal((markup.match(/aria-pressed="true"/g) ?? []).length, 1)
+    assert.equal((markup.match(/aria-pressed="false"/g) ?? []).length, 2)
+    assert.match(markup, /Images from the salt-dissolution demo\./)
     assert.doesNotMatch(markup, /<canvas\b/)
+
+    // All selectable preview assets must be deployable and stay lightweight.
+    const { labPreviews } = await vite.ssrLoadModule('/src/features/home/data/labPreviews.ts')
+    let totalBytes = 0
+    for (const preview of labPreviews) {
+      for (const width of [480, 960]) {
+        const asset = await readFile(
+          new URL(`../public/images/home/lab-preview-${preview.id}-${width}.webp`, import.meta.url),
+        )
+        assert.equal(asset.toString('ascii', 0, 4), 'RIFF')
+        assert.equal(asset.toString('ascii', 8, 12), 'WEBP')
+        totalBytes += asset.length
+      }
+    }
+    assert.ok(totalBytes < 150_000, 'Keep all six preview assets below 150 kB combined')
   } finally {
     await vite.close()
   }

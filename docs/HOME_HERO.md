@@ -1,6 +1,6 @@
 # Chemistry Home Page Hero — Task T05
 
-> Historical T05 implementation record. Home-2 (2026-11-15) simplifies this hero and reuses its existing SVG artwork. The primary action now opens the public 3D lab. See [HOME_CONTENT_PLAN.md](HOME_CONTENT_PLAN.md) for current copy and behavior.
+> Historical T05 implementation record. Home-2 (2026-11-15) simplifies this hero. Home-3 (2026-11-16) replaces its decorative SVG with an interactive image preview of the actual lab. The primary action opens the public 3D lab. See [HOME_CONTENT_PLAN.md](HOME_CONTENT_PLAN.md) for current copy and [HOME_VISUALS.md](HOME_VISUALS.md) for the images and motion.
 
 Audit date: 6 November 2026. Scope: **Task T05 only**.
 

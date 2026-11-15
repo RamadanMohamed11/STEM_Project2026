@@ -2,7 +2,7 @@
 
 Date: 2026-11-15
 
-Status: Home-1 approved by the owner; the content and section order below are implemented in Home-2. New images and animations remain Home-3.
+Status: Home-1 approved by the owner; Home-2 implements the content and section order, with the six original Journey cards restored by owner clarification. Home-3 adds the actual-lab image preview and motion documented in [HOME_VISUALS.md](HOME_VISUALS.md). The original planning notes below are retained as history.
 
 **Owner clarification after Home-2:** retain the original six Student Journey cards, including their descriptions, status badges and links. The current Home has the simplified hero and three product benefits followed by the original How the Website Works section. This overrides the three-step journey and whole-page 200-word target in the original plan below. The Home-2 verification table records the initial implementation, before this clarification.
 
