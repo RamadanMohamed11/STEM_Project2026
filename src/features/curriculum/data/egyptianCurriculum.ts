@@ -585,7 +585,7 @@ const rawEgyptianExperiments: readonly Experiment[] = [
     slug: 'flame-emission-tests-metal-cations',
     title: 'Flame Emission Tests for Metal Cations',
     shortDescription:
-      'Observe distinctive flame emission colors produced by salts of sodium, potassium, calcium, and copper in a Bunsen burner flame.',
+      'Compare prepared salt traces in a hot flame and record qualitative emission colors without bulk chloride decomposition.',
     categoryId: 'chemistry',
     difficulty: 'beginner',
     estimatedDurationMinutes: 20,
@@ -593,9 +593,14 @@ const rawEgyptianExperiments: readonly Experiment[] = [
     illustration: 'ph-indicators',
     safety: {
       level: 'medium',
+      hazards: ['hot-surface', 'irritant', 'flammable'],
       requiresSupervision: true,
-      note: 'Open flame and concentrated hydrochloric acid wire-cleaning solution present thermal and vapor hazards. Tie back hair and wear heat-resistant protection.',
-      recommendedPpe: ['Safety glasses', 'Heat-resistant apron', 'Nitrile gloves'],
+      note: 'Use an insulated loop handle. Keep hair, loose clothing and flammable solvents away; cool before clearing used traces. Real work needs teacher supervision and assessed ventilation.',
+      recommendedPpe: [
+        'Chemical splash goggles',
+        'Laboratory coat',
+        'Suitable gloves when required by the activity risk assessment',
+      ],
     },
   },
 

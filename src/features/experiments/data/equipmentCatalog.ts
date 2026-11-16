@@ -585,7 +585,7 @@ export const equipmentCatalog: readonly EquipmentCatalogItem[] = [
     category: 'assistive-device',
     use: 'Introduces metal salt samples into the non-luminous Bunsen burner flame for atomic emission spectroscopic analysis.',
     handling:
-      'Clean by dipping in concentrated hydrochloric acid and holding in the flame until no color is imparted.',
+      'Use a prepared clean loop and hold its insulated handle. Follow the teacher’s assessed cleaning method; concentrated acid cleaning is not part of the virtual activity.',
     safetyNote:
       'Platinum is delicate and expensive; avoid mechanical bending; clean thoroughly after each test.',
     imageKey: 'stirring-rod',

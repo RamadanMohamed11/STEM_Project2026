@@ -229,47 +229,31 @@ test('calcium carbonate + HCl (exp-oxides-009) produces rapid CO2 gas effervesce
   assert.equal(evaluateCriteria(def.chemistry, state, def.successCriteria), true)
 })
 
-test('flame tests (exp-flame-tests-008) thermal excitation emits characteristic colors under heating', () => {
+test('reviewed flame core carries trace samples without invented decomposition or chlorine production', () => {
   const def = flameTestsCoreExperiment
   let state = createInitialLabState(def.chemistry)
-
-  // Step 1: Pick NaCl sample on loop
-  const transfer1 = transferMaterial(def.chemistry, state, {
+  assert.equal(def.version, '2.0.0')
+  assert.equal(def.chemistry.reactions.length, 0)
+  assert.equal(
+    def.chemistry.substances.some((s) => s.state === 'gas'),
+    false,
+  )
+  const moved = transferMaterial(def.chemistry, state, {
     from: 'watch-glass',
-    to: 'nichrome-loop',
-    substanceId: 'sodium-chloride',
-    amount: 1.16886,
+    to: 'platinum-wire',
+    substanceId: 'nacl-trace',
+    amount: 0.001,
   })
-  assert.equal(transfer1.ok, true)
-  state = transfer1.state
-  assert.equal(evaluateCriteria(def.chemistry, state, def.guidedSteps[0].completeWhen), true)
-
-  // Step 2: Insert into hot flame zone (temp = 600 °C)
-  const transfer2 = transferMaterial(def.chemistry, state, {
-    from: 'nichrome-loop',
-    to: 'burner-flame-zone',
-    substanceId: 'sodium-chloride',
-    amount: 1.16886,
-  })
-  assert.equal(transfer2.ok, true)
-  state = transfer2.state
-
-  // Tick with burner heating active
-  const tickResult = simulateTick(def.chemistry, state, 1.0, {
-    heatingCPerSecond: { 'burner-flame-zone': 50 },
-  })
-  state = tickResult.state
-
-  // Characteristic yellow flame emission is produced
-  assert.ok(amountOf(state, 'burner-flame-zone', 'na-yellow-flame') >= 0.4)
-
-  // Verify flame effects
-  const flameEffect = tickResult.events.find((e) => e.type === 'effect' && e.effect === 'flame')
-  assert.ok(flameEffect, 'Flame effect must be emitted upon excitation')
-
-  assert.equal(evaluateCriteria(def.chemistry, state, def.guidedSteps[1].completeWhen), true)
-  assert.equal(evaluateCriteria(def.chemistry, state, def.guidedSteps[2].completeWhen), true)
-  assert.equal(evaluateCriteria(def.chemistry, state, def.successCriteria), true)
+  assert.equal(moved.ok, true)
+  state = moved.state
+  const before = readMassG(def.chemistry, state, 'platinum-wire')
+  state = simulateTick(def.chemistry, state, 1, {
+    heatingCPerSecond: { 'platinum-wire': 500 },
+  }).state
+  assert.equal(readMassG(def.chemistry, state, 'platinum-wire'), before)
+  assert.equal(amountOf(state, 'platinum-wire', 'nacl-trace'), 0.001)
+  assert.equal(evaluateCriteria(def.chemistry, state, def.successCriteria), false)
+  // Actual emission exposure, required observations, cooling and trace disposal are covered by advancedBenchProtocols.
 })
 
 test('corrected titration core separates equivalence from the indicator endpoint and conserves mass', () => {

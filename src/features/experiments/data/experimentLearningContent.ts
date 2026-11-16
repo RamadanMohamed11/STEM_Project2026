@@ -187,28 +187,30 @@ export const heatNeutralizationLearning: ExperimentLearningContent = {
 export const flameTestsLearning: ExperimentLearningContent = {
   reviewStatus: 'draft',
   about: [
-    'Perform flame tests using a cleaned platinum wire to observe characteristic atomic emission colors of Group 1A and 2A metal cations.',
-    'When metal ions absorb thermal energy from the Bunsen flame, outer valence electrons are promoted to higher quantum energy levels.',
-    'Upon relaxing back to lower ground levels, the electrons emit electromagnetic radiation at specific wavelengths matching characteristic visible colors.',
+    'Compare prepared traces of sodium chloride, potassium chloride, calcium chloride and copper(II) chloride dihydrate using a flame-test loop.',
+    'A hot flame can excite atoms and other emitting species from the sample. Light is emitted as excited states lose energy. This is not bulk decomposition of chloride salts into chlorine.',
+    'Observe the known samples, record their flame colors, then cool and clear the loop between trials. Flame color alone cannot reliably identify every unknown mixture.',
   ],
   objectives: [
     {
-      id: 'flame-cleaning',
-      text: 'Clean a platinum wire loop in concentrated hydrochloric acid until flame-neutral.',
+      id: 'flameTests-1',
+      text: 'Use the virtual loop by its insulated handle.',
     },
     {
-      id: 'flame-colors',
-      text: 'Identify sodium (golden yellow), potassium (lilac), and calcium (brick red) flame colors.',
+      id: 'flameTests-2',
+      text: 'Compare yellow, lilac, orange-red and blue-green flame observations.',
     },
     {
-      id: 'flame-spectra',
-      text: 'Explain flame emission spectra in terms of quantized electronic energy level transitions.',
+      id: 'flameTests-3',
+      text: 'Explain emission as energy released as light, not bulk chlorine production.',
     },
     {
-      id: 'flame-cobalt',
-      text: 'Use cobalt blue glass to filter out interfering yellow sodium wavelengths.',
+      id: 'flameTests-4',
+      text: 'Avoid cross-contamination and collect used traces in the waste dish.',
     },
   ],
+  modelNote:
+    'Draft qualitative spectroscopy model. Supplied traces are 0.001 g from finite 0.010 g stocks. Colors, exposure time and loop temperatures are schematic, not calibrated flame spectra. Trace mass is retained for accounting; real vaporization, atomization, hydrate changes and detailed flame chemistry are omitted. Potassium has visible lines near 404.4 nm; the strong 766/770 nm pair is near infrared, not violet.',
 }
 
 /** 9. Periodic Trends in Oxide Behavior (Grade 2 Term 1) */

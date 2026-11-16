@@ -1,5 +1,6 @@
 import { titrationBenchAdapter } from '../data/titrationBenchAdapter.ts'
 import { neutralizationBenchAdapter } from '../data/neutralizationBenchAdapter.ts'
+import { flameBenchAdapter } from '../data/flameBenchAdapter.ts'
 import { calorimetryBenchAdapter } from '../data/calorimetryBenchAdapter.ts'
 import { colloidsBenchAdapter } from '../data/colloidsBenchAdapter.ts'
 import { volumeBenchAdapter } from '../data/volumeBenchAdapter.ts'
@@ -69,6 +70,7 @@ const benchAdapters: readonly BenchAdapterDefinition[] = [
   titrationBenchAdapter,
   calorimetryBenchAdapter,
   neutralizationBenchAdapter,
+  flameBenchAdapter,
 ]
 
 export function isBenchAdapterForExperiment(
