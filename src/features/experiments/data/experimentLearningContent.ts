@@ -97,16 +97,30 @@ export const colloidsLearning: ExperimentLearningContent = {
 export const titrationLearning: ExperimentLearningContent = {
   reviewStatus: 'draft',
   about: [
-    'Perform a volumetric acid-base neutralization titration using standardized hydrochloric acid and sodium hydroxide.',
-    'A burette delivers controlled drops of acid into a conical flask containing base and phenolphthalein indicator until reaching the sharp equivalence endpoint.',
-    'Students verify that acid and base react in stoichiometric equivalence to yield neutral aqueous sodium chloride and water.',
+    'Use a prepared 20 mL aliquot of 0.100 M hydrochloric acid. Add a trace of phenolphthalein, then use a burette to add 0.100 M sodium hydroxide while swirling.',
+    'Read the burette before and after the titration. Its scale increases downward. Delivered volume is final reading minus initial reading; the initial reading is not zero in this activity.',
+    'Equal acid and base moles define equivalence. Phenolphthalein changes over about pH 8.2–10, so its pale pink endpoint uses a small excess of base. Close the stopcock and check that the endpoint lasts 30 model seconds.',
   ],
   objectives: [
-    { id: 'titration-apparatus', text: 'Assemble and read a calibrated volumetric burette without air bubbles.' },
-    { id: 'titration-endpoint', text: 'Identify the permanent single-drop color change at the neutralization endpoint.' },
-    { id: 'titration-stoichiometry', text: 'Apply stoichiometric molar ratios to calculate neutralization volumes.' },
-    { id: 'titration-safety', text: 'Follow laboratory handling protocols for dilute mineral acids and alkali solutions.' },
+    {
+      id: 'titration-apparatus',
+      text: 'Use the burette stopcock and read a downward scale.',
+    },
+    {
+      id: 'titration-endpoint',
+      text: 'Use small additions and distinguish endpoint from equivalence.',
+    },
+    {
+      id: 'titration-stoichiometry',
+      text: 'Use recorded initial and final readings to estimate acid concentration.',
+    },
+    {
+      id: 'titration-safety',
+      text: 'Explain why real acid–base work needs teacher-approved safety instructions.',
+    },
   ],
+  modelNote:
+    'Prepared virtual apparatus and a pre-measured aliquot are used. The 0.1 mL marks support estimates to 0.05 mL; this is not certified glassware accuracy. Virtual drops are 0.02 mL. Mixing is ideal while swirling; trace indicator volume is included but its weak-acid chemistry, solvent effects and heat of neutralization are not modeled. Teacher review is required.',
 }
 
 /** 6. Heat of Solution Determination (Grade 1 Term 2) */

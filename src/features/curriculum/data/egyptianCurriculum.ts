@@ -513,8 +513,12 @@ const rawEgyptianExperiments: readonly Experiment[] = [
     safety: {
       level: 'medium',
       requiresSupervision: true,
-      note: 'Dilute hydrochloric acid and sodium hydroxide can irritate skin and eyes. Wear chemical splash goggles and disposable gloves.',
-      recommendedPpe: ['Chemical splash goggles', 'Nitrile gloves', 'Laboratory coat'],
+      note: 'Prepared dilute acid and base can harm eyes and skin. Indicator formulations may contain flammable solvent. Keep away from flames and follow teacher-selected PPE and waste instructions.',
+      recommendedPpe: [
+        'Chemical splash goggles',
+        'Laboratory coat',
+        'Suitable gloves when required by the activity risk assessment',
+      ],
     },
   },
 

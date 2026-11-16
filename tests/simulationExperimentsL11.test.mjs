@@ -12,6 +12,7 @@ import {
   readVolumeMl,
   simulateTick,
   transferMaterial,
+  pourLiquid,
   validateExperimentDefinition,
 } from '../src/features/simulations/engine/core/index.ts'
 import {
@@ -105,9 +106,7 @@ test('sodium + water (exp-sodium-water-012) guided workflow produces NaOH, H2 ga
   assert.ok(eventTypes.includes('reacted'), 'Must emit reacted event')
   assert.ok(eventTypes.includes('effect'), 'Must emit effect events')
 
-  const effectKinds = tickResult.events
-    .filter((e) => e.type === 'effect')
-    .map((e) => e.effect)
+  const effectKinds = tickResult.events.filter((e) => e.type === 'effect').map((e) => e.effect)
   assert.ok(effectKinds.includes('gas'), 'Must produce gas effect')
   assert.ok(effectKinds.includes('flame'), 'Must produce flame effect')
   assert.ok(effectKinds.includes('heat'), 'Must produce heat effect')
@@ -273,53 +272,25 @@ test('flame tests (exp-flame-tests-008) thermal excitation emits characteristic 
   assert.equal(evaluateCriteria(def.chemistry, state, def.successCriteria), true)
 })
 
-test('acid-base titration (exp-titration-005) neutralizes HCl with NaOH reaching equivalence point', () => {
-  const def = acidBaseTitrationCoreExperiment
-  let state = createInitialLabState(def.chemistry)
-
-  // Step 1: Deliver HCl aliquot into flask
-  const transfer1 = transferMaterial(def.chemistry, state, {
-    from: 'acid-pipette',
-    to: 'erlenmeyer-flask',
-    substanceId: 'hcl-aq',
-    amount: 0.36461,
-  })
-  assert.equal(transfer1.ok, true)
-  state = transfer1.state
-  assert.equal(evaluateCriteria(def.chemistry, state, def.guidedSteps[0].completeWhen), true)
-
-  // Step 2: Add indicator
-  const transfer2 = transferMaterial(def.chemistry, state, {
-    from: 'indicator-bottle',
-    to: 'erlenmeyer-flask',
-    substanceId: 'phenolphthalein-indicator',
-    amount: 1,
-  })
-  assert.equal(transfer2.ok, true)
-  state = transfer2.state
-  assert.equal(evaluateCriteria(def.chemistry, state, def.guidedSteps[1].completeWhen), true)
-
-  // Step 3: Titrate with NaOH from burette
-  const transfer3 = transferMaterial(def.chemistry, state, {
-    from: 'burette',
-    to: 'erlenmeyer-flask',
-    substanceId: 'naoh-aq',
-    amount: 0.39997,
-  })
-  assert.equal(transfer3.ok, true)
-  state = transfer3.state
-
-  // Simulate tick for neutralization reaction
-  const tickResult = simulateTick(def.chemistry, state, 1.0)
-  state = tickResult.state
-
-  // Acid is completely consumed, neutral NaCl formed
-  assert.equal(amountOf(state, 'erlenmeyer-flask', 'hcl-aq'), 0)
-  assert.ok(amountOf(state, 'erlenmeyer-flask', 'nacl-aq') >= 0.58)
-
-  assert.equal(evaluateCriteria(def.chemistry, state, def.guidedSteps[2].completeWhen), true)
-  assert.equal(evaluateCriteria(def.chemistry, state, def.guidedSteps[3].completeWhen), true)
-  assert.equal(evaluateCriteria(def.chemistry, state, def.successCriteria), true)
+test('corrected titration core separates equivalence from the indicator endpoint and conserves mass', () => {
+  const def = acidBaseTitrationCoreExperiment,
+    chem = def.chemistry
+  let state = createInitialLabState(chem)
+  state = pourLiquid(chem, state, 'acid-aliquot', 'flask', 20).state
+  assert.equal(evaluateCriteria(chem, state, def.guidedSteps[0].completeWhen), true)
+  state = pourLiquid(chem, state, 'indicator', 'flask', 0.04).state
+  assert.equal(evaluateCriteria(chem, state, def.guidedSteps[1].completeWhen), true)
+  const mass = () => chem.containers.reduce((n, c) => n + readMassG(chem, state, c.id), 0)
+  const before = mass()
+  state = pourLiquid(chem, state, 'burette', 'flask', 20).state
+  state = simulateTick(chem, state, 1, { stirring: ['flask'] }).state
+  assert.ok(Math.abs(readPh(chem, state, 'flask') - 7) < 0.001)
+  assert.equal(evaluateCriteria(chem, state, def.successCriteria), false)
+  state = pourLiquid(chem, state, 'burette', 'flask', 0.02).state
+  state = simulateTick(chem, state, 1, { stirring: ['flask'] }).state
+  assert.ok(readPh(chem, state, 'flask') > 8.2)
+  assert.equal(evaluateCriteria(chem, state, def.successCriteria), true)
+  assert.ok(Math.abs(before - mass()) < 1e-9)
 })
 
 test('copper sulfate dissolution & crystallization (exp-heat-dissolution-006) follows temperature-dependent solubility', () => {

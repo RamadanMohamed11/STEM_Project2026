@@ -467,117 +467,109 @@ export const titrationLearningStages = createSyllabusLearningStages({
   experimentId: 'exp-titration-005',
   experimentTitle: 'Acid-Base Neutralization Titration',
   reactionClassificationNote:
-    'Neutralization is a stoichiometric proton-transfer reaction: HCl(aq) + NaOH(aq) → NaCl(aq) + H₂O(l) (net ionic: H₃O⁺ + OH⁻ → 2H₂O), yielding a neutral salt solution at equivalence.',
+    'Draft virtual demonstration. HCl(aq) + NaOH(aq) → NaCl(aq) + H₂O(l). Equal moles define equivalence; the indicator endpoint is a nearby color change.',
   stage1: {
-    subtitle: 'Assembling the burette, clamp stand, volumetric pipette, and conical flask',
+    subtitle: 'A burette above a conical flask',
     summary:
-      'Set up a 50 mL class B glass burette held vertically by a clamp stand over a white tile, with a 20.0 mL pipette and 250 mL Erlenmeyer flask.',
+      'The prepared bench has a 50 mL burette, a 100 mL conical flask, a measured acid aliquot and an indicator dropper.',
     steps: [
-      'Check burette stopcock for smooth operation and grease-free liquid seal.',
-      'Clamp the burette perfectly vertical to prevent meniscus distortion.',
-      'Place a clean white ceramic tile on the stand base directly below the flask.',
+      'Keep the flask directly under the burette tip.',
+      'Read the scale downward. Each small mark is 0.1 mL.',
+      'The virtual tip is already filled. Preparation and pipetting are not simulated.',
     ],
     scientificExplanation:
-      'A white background reflects diffuse light through the conical flask, making the first subtle color change of phenolphthalein (colorless to faint pink) instantly noticeable.',
+      'A burette delivers a variable volume. The amount delivered is the final reading minus the initial reading, even when the initial reading is not zero.',
     highlights: [
-      'Burette (50 mL) — Delivers variable titrant volume with 0.1 mL precision.',
-      'Pipette (20 mL) — Delivers precise fixed analyte volume.',
-      'Erlenmeyer Flask — Conical shape prevents liquid splashing during vigorous swirling.',
-      'White Tile — Enhances visual contrast at the titration end point.',
+      'Read the bottom of the meniscus at eye level.',
+      'Estimate between marks to the nearest 0.05 mL.',
+      'This model does not certify glassware accuracy.',
     ],
-    relatedInventoryIds: ['burette', 'clamp-stand', 'erlenmeyer-flask', 'pipette', 'white-tile'],
+    relatedInventoryIds: ['burette', 'erlenmeyer-flask-100', 'beaker-100', 'dropper'],
   },
   stage2: {
-    subtitle: 'Standard sodium hydroxide titrant and hydrochloric acid analyte',
+    subtitle: 'Prepared dilute acid, base and indicator',
     summary:
-      'The burette is filled with standardized 0.10 M NaOH; the flask contains 20.0 mL of unknown HCl with 2 drops of phenolphthalein indicator.',
+      'A 20.0 mL aliquot of 0.100 M HCl is titrated with 0.100 M NaOH. These are prepared virtual stocks, not instructions for making reagents.',
     steps: [
-      'Rinse burette with distilled water, then with standardized 0.10 M NaOH solution.',
-      'Fill burette and purge air bubble trapped in the jet tip.',
-      'Pipette 20.0 mL of HCl into the flask and add 2 drops of phenolphthalein indicator.',
+      'Pour the whole measured acid aliquot into the flask.',
+      'Use Add Indicator once for two virtual drops, 0.04 mL in this model.',
+      'Real indicator formulations and drop sizes vary; follow teacher-approved instructions for real work.',
     ],
     scientificExplanation:
-      'Rinsing with titrant prevents dilution by leftover rinse water droplets. Purging the air bubble ensures every millimeter dropped from the scale represents delivered liquid, not filling the tip.',
+      'Phenolphthalein is colorless in the acid. Its transition is roughly pH 8.2–10. The model treats the indicator as a trace dye and omits solvent and weak-acid effects.',
     highlights: [
-      'Titrant: Standardized 0.10 M NaOH (in burette).',
-      'Analyte: 20.0 mL HCl of unknown molarity (in flask).',
-      'Indicator: Phenolphthalein (2 drops).',
+      'Wear teacher-selected eye and body protection in real work.',
+      'Acid and base can harm eyes and skin.',
+      'Some indicator solutions contain flammable solvent; keep away from flames.',
     ],
     relatedInventoryIds: [
       'standard-sodium-hydroxide',
       'hydrochloric-acid-solution',
       'phenolphthalein-indicator',
-      'distilled-water',
     ],
-    processClassification: 'chemical-reaction',
-    processBadgeLabel: 'Neutralization Reagents',
   },
   stage3: {
-    subtitle: 'Controlled titrant delivery, continuous swirling, and end-point detection',
+    subtitle: 'Read, swirl and control the stopcock',
     summary:
-      'Titrate standard NaOH into HCl with constant manual swirling until a single drop imparts a permanent faint pink tint persisting for 30 seconds.',
+      'Record the initial reading, then add base in controlled amounts while swirling. Slow to single drops near the color change.',
     steps: [
-      'Record the initial burette reading (V₁ = 0.00 mL) at the bottom of the meniscus.',
-      'Operate the stopcock with the left hand while continuously swirling the flask with the right hand.',
-      'Add NaOH rapidly initially, then dropwise as pink flashes take longer to dissipate.',
-      'Rinse flask inner walls with distilled water near the expected end point.',
-      'Stop titrant addition when one drop produces a faint, permanent pink coloration.',
-      'Record the final burette reading (V₂).',
+      'Record the actual initial meniscus, near 5.00 mL on this prepared bench.',
+      'Start Swirling and open the stopcock.',
+      'Use 1 mL additions while the bulk sample remains colorless, then smaller additions near the endpoint.',
+      'Close the stopcock at the first persistent pink color.',
+      'Wait 30 model seconds with a stable endpoint, then record the final meniscus.',
     ],
     scientificExplanation:
-      'Continuous swirling ensures immediate molecular mixing so local hydroxide excess does not trigger premature end-point detection before full bulk neutralization.',
+      'Swirling lets the bulk acid and base react. A brief local pink flash is not evidence of a stable bulk endpoint. Model seconds run only while the active lab clock runs.',
     highlights: [
-      'Step 1: Record initial burette reading V₁.',
-      'Step 2: Add titrant with continuous swirling.',
-      'Step 3: Slow to dropwise addition near end point.',
-      'Step 4: Stop at first permanent faint pink color; record V₂.',
+      'The stopcock controls additions, not a tilted burette.',
+      'A single virtual drop is 0.02 mL.',
+      'Overshooting needs a fresh trial with Reset Experiment.',
     ],
-    relatedInventoryIds: ['burette', 'erlenmeyer-flask', 'white-tile'],
+    relatedInventoryIds: ['burette', 'erlenmeyer-flask-100'],
   },
   stage4: {
-    subtitle: 'Recording titrant volume and calculating analyte concentration',
+    subtitle: 'Use your recorded readings',
     summary:
-      'Determine net titrant volume consumed (V_titrant = V₂ - V₁) and calculate the unknown hydrochloric acid molarity using stoichiometric equivalence.',
+      'Delivered base volume = final reading − initial reading. Estimate acid concentration from the 1:1 mole ratio.',
     steps: [
-      'Record final volume V₂ = 20.00 mL; calculate consumed volume V = 20.00 mL.',
-      'Apply stoichiometry: n(HCl) = n(NaOH) because stoichiometric ratio is 1:1.',
-      'Calculate: M(HCl) = [M(NaOH) × V(NaOH)] / V(HCl) = (0.10 M × 20.00 mL) / 20.00 mL = 0.10 M.',
+      'Subtract your two recorded readings; do not use the final reading alone.',
+      'Calculate estimated acid molarity = 0.100 × delivered base volume / 20.0, with both volumes in mL.',
+      'Compare the estimate with the prepared 0.100 M acid. Reading uncertainty and indicator excess can affect it.',
     ],
     scientificExplanation:
-      'At the stoichiometric equivalence point, moles of H₃O⁺ from HCl exactly equal moles of OH⁻ from NaOH: M_a × V_a / n_a = M_b × V_b / n_b.',
+      'The ideal equivalence volume is 20.0 mL for these prepared concentrations. The pink indicator endpoint needs a small excess of base, so it is not exactly the equivalence point.',
     highlights: [
-      'Delivered Volume: V = 20.00 mL standard NaOH.',
-      'Calculated Molarity: M(HCl) = 0.100 M.',
-      'Concordancy: Repeat titrations should agree within ±0.1 mL.',
+      'Results are calculated from your readings.',
+      'One virtual trial does not replace repeated practical measurements.',
+      'A scale division and a reading estimate are not certified accuracy.',
     ],
-    relatedInventoryIds: ['burette', 'erlenmeyer-flask'],
+    relatedInventoryIds: ['burette', 'erlenmeyer-flask-100'],
     processClassification: 'measurement-technique',
     processBadgeLabel: 'Titration Analysis',
   },
   stage5: {
-    subtitle: 'Chemical reaction stoichiometry and proton neutralization mechanism',
+    subtitle: 'Neutralization and the indicator endpoint',
     summary:
-      'Strong acid and strong base neutralize completely to form sodium chloride and water. Phenolphthalein marks the equivalence point accurately at pH 7–9.',
+      'Hydrogen ions react with hydroxide ions to form water. Sodium and chloride ions remain in solution.',
     steps: [
-      'Write the balanced molecular equation: HCl(aq) + NaOH(aq) → NaCl(aq) + H₂O(l).',
-      'Write the net ionic equation: H⁺(aq) + OH⁻(aq) → H₂O(l).',
-      'Explain that Na⁺ and Cl⁻ are spectator ions that do not hydrolyze, yielding a neutral final solution (pH = 7.0).',
+      'Molecular equation: HCl(aq) + NaOH(aq) → NaCl(aq) + H₂O(l).',
+      'Net ionic equation: H⁺(aq) + OH⁻(aq) → H₂O(l).',
+      'Distinguish equal moles at equivalence from a slightly basic pink endpoint.',
+      'Follow the teacher’s waste and emergency instructions; do not improvise chemical disposal.',
     ],
     scientificExplanation:
-      'Because both acid and base are strong electrolytes, the solution at equivalence contains only Na⁺ and Cl⁻ in water. The pH curve rises steeply from 3 to 11 through equivalence, making phenolphthalein (pKa ~9.3) an accurate indicator.',
+      'At strong-acid/strong-base equivalence, pH is near 7 at 25 °C under ideal assumptions. The final pink sample is slightly basic. This activity models concentration and indicator behavior, not heat of neutralization.',
     highlights: [
-      'Balanced Equation: HCl(aq) + NaOH(aq) → NaCl(aq) + H₂O(l).',
-      'Net Ionic Equation: H⁺(aq) + OH⁻(aq) → H₂O(l).',
-      'Scientific Conclusion: Neutralization transfers protons quantitatively from acid to base.',
-      'Safety: Neutralize waste before disposal; wash accidental skin contact immediately.',
+      'Draft demonstration content needs academic review.',
+      'Completion requires real additions and both valid readings.',
+      'Opening results does not complete the activity.',
     ],
     relatedInventoryIds: ['standard-sodium-hydroxide', 'hydrochloric-acid-solution'],
     processClassification: 'chemical-reaction',
-    processBadgeLabel: 'Neutralization Complete',
+    processBadgeLabel: 'Neutralization Results',
   },
 })
-
-// Export the remaining experiments via subsequent helper calls in this file
 
 // -----------------------------------------------------------------------------
 // 6. Measuring Heat of Solution in a Calorimeter (Grade 1 Term 2)

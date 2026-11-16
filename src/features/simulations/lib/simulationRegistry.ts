@@ -1,3 +1,4 @@
+import { titrationBenchAdapter } from '../data/titrationBenchAdapter.ts'
 import { colloidsBenchAdapter } from '../data/colloidsBenchAdapter.ts'
 import { volumeBenchAdapter } from '../data/volumeBenchAdapter.ts'
 import { phBenchAdapter } from '../data/phBenchAdapter.ts'
@@ -63,6 +64,7 @@ const benchAdapters: readonly BenchAdapterDefinition[] = [
   volumeBenchAdapter,
   phBenchAdapter,
   colloidsBenchAdapter,
+  titrationBenchAdapter,
 ]
 
 export function isBenchAdapterForExperiment(
