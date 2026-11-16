@@ -2,7 +2,7 @@
 
 Date: 2026-11-16
 
-Status: **owner selected A + C for Task 6**. The implemented viewer is documented in [SAFETY_3D_VIEWER.md](SAFETY_3D_VIEWER.md). This comparison remains the original design-only deliverable; the board is not a screenshot of the final licensed/adapted geometry. Equipment hotspots and explanatory animations remain Task 7.
+Status: **owner selected A + C**. The viewer and Task 7 explanations are implemented. Current refinements are documented in [SEVEN_TASK_REFINEMENTS.md](SEVEN_TASK_REFINEMENTS.md). This comparison remains the original design-only deliverable; the board is not a screenshot of the final licensed/adapted geometry.
 
 ![Three PPE guide concepts: a student model, a neutral display mannequin and individual equipment.](reference/ppe-design-options-20261116.png)
 

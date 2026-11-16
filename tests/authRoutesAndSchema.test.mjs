@@ -58,7 +58,15 @@ test('only account route is guarded; existing laboratory stays public; configure
     assert.match(await render('/account', authenticated), /Third Secondary Grade/)
     for (const path of ['/experiments/preview/lab', '/experiments/exp-salt-water-001/lab'])
       assert.match(await render(path, anonymous), /Immersive laboratory workspace/)
-    assert.match(await render('/signup', anonymous), /Create your student account/)
+    assert.match(await render('/signup', anonymous), /Create Account/)
+    assert.match(await render('/signup', anonymous), /All fields are required/)
+    assert.match(
+      await render('/signup', unavailableAuth),
+      /Account creation is unavailable right now/,
+    )
+    assert.match(await render('/signup', anonymous), /minLength="8"/i)
+    assert.match(await render('/signup', anonymous), /maxLength="72"/i)
+    assert.match(await render('/signup', anonymous), /Some letters and emoji use more space/)
     assert.doesNotMatch(await render('/signup', anonymous), /cannot create an account yet/)
     assert.match(await render('/login', anonymous), /Log in with your email and password/)
     assert.match(

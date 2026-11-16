@@ -42,6 +42,9 @@ export function LabReadyActivity({ onComplete }: { onComplete?: (complete: boole
       <div className="mt-6 grid gap-6 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] lg:items-start">
         <SafetyPPEViewer />
         <div>
+          <h3 className="mb-2 text-lg font-semibold text-navy">
+            Choose what today’s activity needs
+          </h3>
           <p id={`${prefix}-help`} className="text-sm leading-relaxed text-slate">
             The model is already wearing the example equipment. Choose the items needed for today’s
             activity. Viewing the model does not select items for you.

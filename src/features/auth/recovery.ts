@@ -1,3 +1,5 @@
+import { validateNewPassword } from './passwordPolicy.ts'
+
 export type RecoveryMode = 'forgot' | 'reset'
 export type RecoveryAvailability = 'unavailable' | 'checking' | 'error'
 export interface RecoveryValues {
@@ -27,13 +29,8 @@ export function validateRecovery(mode: RecoveryMode, values: RecoveryValues): Re
     )
       errors.email = 'Enter a valid email address.'
   } else {
-    if (!values.newPassword) errors.newPassword = 'Enter a new password.'
-    else if (
-      values.newPassword.length < 8 ||
-      values.newPassword.length > 128 ||
-      !values.newPassword.trim()
-    )
-      errors.newPassword = 'Use 8 to 128 characters for your password.'
+    const passwordError = validateNewPassword(values.newPassword, 'Enter a new password.')
+    if (passwordError) errors.newPassword = passwordError
     if (!values.confirmPassword) errors.confirmPassword = 'Confirm your new password.'
     else if (values.newPassword !== values.confirmPassword)
       errors.confirmPassword = 'Passwords do not match.'

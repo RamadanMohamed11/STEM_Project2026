@@ -15,9 +15,25 @@ test('recovery validates email and reset password boundaries without changing in
   assert.deepEqual(validateRecovery('forgot', Object.freeze(values)), {})
   for (const email of ['', '  ', 'a', 'a@@b.com', 'a b@example.com', 'x'.repeat(255) + '@a.com'])
     assert.ok(validateRecovery('forgot', { ...values, email }).email)
-  for (const newPassword of ['', 'short', '        ', 'x'.repeat(129)])
+  for (const newPassword of [
+    '',
+    'x',
+    '1234567',
+    '        ',
+    'x'.repeat(73),
+    'x'.repeat(125),
+    'é'.repeat(37),
+    '😀'.repeat(19),
+    '😀'.repeat(4),
+  ])
     assert.ok(validateRecovery('reset', { ...values, newPassword }).newPassword)
-  for (const newPassword of ['x'.repeat(8), 'x'.repeat(128)])
+  for (const newPassword of [
+    'x'.repeat(8),
+    'x'.repeat(72),
+    'é'.repeat(36),
+    '😀'.repeat(18),
+    ' a passphrase ',
+  ])
     assert.deepEqual(
       validateRecovery('reset', { ...values, newPassword, confirmPassword: newPassword }),
       {},
@@ -57,6 +73,9 @@ test('recovery routes render independently of tokens and login sessions; feedbac
     assert.match(reset, /No password will be changed/)
     assert.match(reset, /autoComplete="new-password"/i)
     assert.match(reset, /Show new password/)
+    assert.match(reset, /minLength="8"/i)
+    assert.match(reset, /maxLength="72"/i)
+    assert.match(reset, /Some letters and emoji use more space/)
     for (const markup of [forgot, reset]) {
       assert.match(markup, /href="\/login"/)
       assert.match(markup, /noValidate/i)
@@ -66,7 +85,10 @@ test('recovery routes render independently of tokens and login sessions; feedbac
       )
     }
     assert.match(await renderRoute('/login'), /href="\/forgot-password"/)
-    assert.match(await renderRoute('/reset-password?token=untrusted'), /No password will be changed/)
+    assert.match(
+      await renderRoute('/reset-password?token=untrusted'),
+      /No password will be changed/,
+    )
     const { RecoveryForm } = await vite.ssrLoadModule('/src/features/auth/RecoveryForm.tsx')
     const checking = await renderToStaticMarkup(
       React.createElement(
@@ -82,7 +104,9 @@ test('recovery routes render independently of tokens and login sessions; feedbac
       '/src/features/auth/components/AuthFeedback.tsx',
     )
     assert.match(
-      await renderToStaticMarkup(React.createElement(AuthFeedback, { kind: 'error' }, 'Unavailable')),
+      await renderToStaticMarkup(
+        React.createElement(AuthFeedback, { kind: 'error' }, 'Unavailable'),
+      ),
       /role="alert"/,
     )
     assert.match(
@@ -91,7 +115,10 @@ test('recovery routes render independently of tokens and login sessions; feedbac
       ),
       /role="status"/,
     )
-    assert.equal(await renderToStaticMarkup(React.createElement(AuthFieldError, { id: 'error' })), '')
+    assert.equal(
+      await renderToStaticMarkup(React.createElement(AuthFieldError, { id: 'error' })),
+      '',
+    )
   } finally {
     await vite.close()
   }

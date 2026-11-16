@@ -1,4 +1,4 @@
-import { useId, useState } from 'react'
+import { useId, useState, type KeyboardEvent } from 'react'
 import { FlaskConical, Gauge, Layers3 } from 'lucide-react'
 import { labPreviews, type LabPreviewId } from '@/features/home/data/labPreviews'
 
@@ -7,9 +7,32 @@ const previewIcons = { lab: FlaskConical, tools: Layers3, measurements: Gauge }
 export function ChemistryHeroBanner() {
   const [selectedId, setSelectedId] = useState<LabPreviewId>('lab')
   const [failedImages, setFailedImages] = useState<readonly LabPreviewId[]>([])
+  const [loadedImages, setLoadedImages] = useState<readonly LabPreviewId[]>([])
   const preview = labPreviews.find((item) => item.id === selectedId)!
   const panelId = useId()
   const unavailable = failedImages.includes(selectedId)
+  const loading = !unavailable && !loadedImages.includes(selectedId)
+
+  function movePreview(event: KeyboardEvent<HTMLDivElement>) {
+    if (event.altKey || event.ctrlKey || event.metaKey) return
+    const buttons = Array.from(event.currentTarget.querySelectorAll('button'))
+    const focused = buttons.indexOf(document.activeElement as HTMLButtonElement)
+    const current = focused < 0 ? labPreviews.findIndex((item) => item.id === selectedId) : focused
+    const index =
+      event.key === 'Home'
+        ? 0
+        : event.key === 'End'
+          ? labPreviews.length - 1
+          : event.key === 'ArrowRight'
+            ? (current + 1) % labPreviews.length
+            : event.key === 'ArrowLeft'
+              ? (current - 1 + labPreviews.length) % labPreviews.length
+              : -1
+    if (index < 0) return
+    event.preventDefault()
+    setSelectedId(labPreviews[index].id)
+    buttons[index]?.focus()
+  }
 
   return (
     <figure
@@ -25,6 +48,7 @@ export function ChemistryHeroBanner() {
 
       <div
         id={panelId}
+        aria-busy={loading}
         className="overflow-hidden rounded-xl border border-white/25 bg-navy/60 shadow-elevated"
       >
         <div className="relative aspect-[8/5]">
@@ -48,12 +72,28 @@ export function ChemistryHeroBanner() {
               onError={() =>
                 setFailedImages((ids) => (ids.includes(preview.id) ? ids : [...ids, preview.id]))
               }
+              onLoad={() =>
+                setLoadedImages((ids) => (ids.includes(preview.id) ? ids : [...ids, preview.id]))
+              }
             />
+          )}
+          {loading && (
+            <p
+              role="status"
+              className="pointer-events-none absolute inset-x-0 bottom-0 bg-navy/90 px-3 py-2 text-center text-xs text-white"
+            >
+              Loading preview…
+            </p>
           )}
         </div>
       </div>
 
-      <div role="group" aria-label="Choose a lab preview" className="grid grid-cols-3 gap-2">
+      <div
+        role="group"
+        aria-label="Choose a lab preview"
+        onKeyDown={movePreview}
+        className="grid grid-cols-3 gap-2"
+      >
         {labPreviews.map((item) => {
           const Icon = previewIcons[item.id]
           const selected = selectedId === item.id
@@ -74,7 +114,7 @@ export function ChemistryHeroBanner() {
       </div>
 
       <figcaption className="text-xs leading-relaxed text-white/85">
-        <span aria-live="polite" aria-atomic="true" className="block min-h-5">
+        <span aria-live="polite" aria-atomic="true" className="block min-h-10">
           {unavailable ? 'This preview image could not be loaded.' : preview.caption}
         </span>
         <span className="mt-1 block text-white/70">Images from the salt-dissolution demo.</span>

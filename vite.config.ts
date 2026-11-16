@@ -11,19 +11,8 @@ export default defineConfig(({ mode }) => {
   })
   return {
     plugins: [react(), tailwindcss()],
-    build: {
-      rolldownOptions: {
-        output: {
-          codeSplitting: {
-            groups: [
-              { name: 'three-engine', test: /node_modules[\\/]three[\\/]/, priority: 30 },
-              { name: 'react-three', test: /node_modules[\\/]@react-three[\\/]/, priority: 20 },
-              { name: 'three-stdlib', test: /node_modules[\\/]three-stdlib[\\/]/, priority: 10 },
-            ],
-          },
-        },
-      },
-    },
+    // Let lazy route/viewer boundaries own the renderer chunks. The previous forced
+    // groups pulled the full Three/Fiber dependency graph into Home's preload list.
     resolve: {
       alias: {
         '@': fileURLToPath(new URL('./src', import.meta.url)),

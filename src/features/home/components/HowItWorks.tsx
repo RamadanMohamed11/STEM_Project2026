@@ -110,7 +110,7 @@ export function HowItWorks() {
           return (
             <li
               key={step.step}
-              className={`group relative flex flex-col justify-between overflow-hidden rounded-xl border border-line bg-white p-5 shadow-card transition-all duration-300 ease-out hover:-translate-y-1.5 hover:border-teal/40 hover:shadow-lg sm:p-6 animate-card-reveal ${staggerClass}`}
+              className={`group relative flex flex-col justify-between overflow-hidden rounded-xl border border-line bg-white p-5 shadow-card transition-all duration-200 ease-out motion-safe:hover:-translate-y-0.5 hover:border-teal/40 hover:shadow-lg focus-within:border-teal focus-within:shadow-lg sm:p-6 animate-card-reveal ${staggerClass}`}
             >
               {/* Subtle top accent gradient line on hover */}
               <div className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-teal-light via-teal to-teal-dark opacity-0 transition-opacity duration-300 group-hover:opacity-100" />
@@ -137,7 +137,7 @@ export function HowItWorks() {
               <div className="mt-5 border-t border-line/70 pt-3">
                 <Link
                   to={step.route}
-                  className="inline-flex min-h-11 items-center gap-1.5 text-xs font-semibold text-teal-dark transition-colors hover:underline focus-visible:outline-2 focus-visible:outline-teal focus-visible:outline-offset-2 sm:text-sm"
+                  className="inline-flex min-h-11 w-full items-center justify-between gap-1.5 rounded-md text-sm font-semibold text-teal-dark transition-colors hover:underline focus-visible:outline-2 focus-visible:outline-teal focus-visible:outline-offset-2"
                 >
                   <span>{step.actionLabel}</span>
                   {step.isAvailable ? (

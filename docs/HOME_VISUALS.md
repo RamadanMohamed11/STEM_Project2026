@@ -1,5 +1,7 @@
 # Home visuals — Task Home-3
 
+Current refinement: the gallery also supports Arrow Left/Right, Home and End, follows the focused control and provides image-loading feedback. The same six assets are used. Forced renderer preload groups have been removed from production; the current measurements and verification are in [SEVEN_TASK_REFINEMENTS.md](SEVEN_TASK_REFINEMENTS.md).
+
 Date: 2026-11-16
 
 ## What changed

@@ -1,4 +1,5 @@
 import type { Grade } from '../../types/curriculum.ts'
+import { validateNewPassword } from '../auth/passwordPolicy.ts'
 
 export interface RegistrationValues {
   fullName: string
@@ -22,9 +23,8 @@ export function validateRegistration(
     !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(values.email.trim())
   )
     errors.email = 'Enter a valid email address.'
-  if (!values.password) errors.password = 'Enter a password.'
-  else if (values.password.length < 8 || values.password.length > 128 || !values.password.trim())
-    errors.password = 'Use 8 to 128 characters for your password.'
+  const passwordError = validateNewPassword(values.password, 'Enter a password.')
+  if (passwordError) errors.password = passwordError
   if (!grades.some((grade) => grade.id === values.grade)) errors.grade = 'Choose your grade.'
   return errors
 }

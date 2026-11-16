@@ -1,5 +1,7 @@
 # Home content simplification — Task Home-1
 
+Current refinement: [SEVEN_TASK_REFINEMENTS.md](SEVEN_TASK_REFINEMENTS.md) records the compact hero, container-responsive benefits, keyboard/image-loading improvements, wider journey actions and reduced initial renderer downloads. The six restored cards and their wording/destinations remain intact.
+
 Date: 2026-11-15
 
 Status: Home-1 approved by the owner; Home-2 implements the content and section order, with the six original Journey cards restored by owner clarification. Home-3 adds the actual-lab image preview and motion documented in [HOME_VISUALS.md](HOME_VISUALS.md). The original planning notes below are retained as history.

@@ -35,6 +35,7 @@ test('student journey pages support direct entry without accounts, selections or
       assert.ok(markup.includes(`href="${nextPath}"`), `${path} next link`)
       if (path === '/terms') assert.match(markup, /Demonstration curriculum/)
       else if (path === paths.details) assert.match(markup, /What You Will Learn/)
+      else if (path === '/signup') assert.match(markup, /Account creation is unavailable right now/)
       else assert.match(markup, /[Cc]oming soon/)
       assert.match(markup, /Main navigation/)
       assert.doesNotMatch(markup, /Immersive laboratory workspace/)
@@ -49,7 +50,7 @@ test('student journey pages support direct entry without accounts, selections or
       }
       assert.doesNotMatch(markup, /Page not found|404 \/ PAGE NOT FOUND/)
     }
-    assert.match(await render('/signup'), /cannot create an account yet/)
+    assert.match(await render('/signup'), /You can still explore the lab/)
     assert.match(await render('/login'), /without an account/)
     assert.match(await render(paths.results), /No quiz results yet/)
     assert.match(await render(paths.results), /no score to show/)

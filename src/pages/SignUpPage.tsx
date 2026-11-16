@@ -15,6 +15,7 @@ export function SignUpPage() {
         Get ready to explore chemistry, try experiments, and learn at your own pace.
       </p>
       <div className="mt-7 rounded-xl border border-line bg-white p-5 shadow-card sm:p-8">
+        <h2 className="mb-2 text-xl font-semibold text-navy">Create Account</h2>
         <RegistrationForm />
       </div>
     </section>

@@ -4,7 +4,13 @@ import { readFile } from 'node:fs/promises'
 import React from 'react'
 import { renderToResolvedMarkup } from './helpers/renderResolved.mjs'
 import { createServer } from './helpers/routeTestServer.mjs'
-import { ppeViews } from '../src/features/safety/data/ppeViewer.ts'
+import {
+  getNextPPEItemId,
+  getPPEGuideItem,
+  getPPEItemForMeshName,
+  ppeHotspots,
+  ppeViews,
+} from '../src/features/safety/data/ppeViewer.ts'
 
 function parseGlb(buffer) {
   assert.equal(buffer.readUInt32LE(0), 0x46546c67)
@@ -65,6 +71,84 @@ test('the viewer starts with a readable image and cannot silently complete PPE r
     assert.match(markup, /ppe-student\.webp/)
     assert.match(markup, /Gloves are not needed for every activity/)
     assert.doesNotMatch(markup, /<canvas\b|Rotate model left|Loading 3D/)
+    assert.match(markup, /Inspect protective equipment/)
+    assert.ok((markup.match(/aria-pressed="false"/g) ?? []).length >= 5)
+    assert.equal(useLabReadinessStore.getState().goggles, before)
+  } finally {
+    await vite.close()
+  }
+})
+
+test('PPE hotspot config maps all five equipment items, GLB meshes and keyboard stepping', () => {
+  assert.equal(ppeHotspots.length, 5)
+  for (const hotspot of ppeHotspots) {
+    const guide = getPPEGuideItem(hotspot.id)
+    assert.ok(guide.title.length > 0)
+    assert.ok(guide.why.length > 0)
+    assert.ok(guide.when.length > 0)
+    assert.ok(guide.avoid.length > 0)
+    assert.ok(hotspot.studentAnchor.length === 3 && hotspot.studentAnchor.every(Number.isFinite))
+    assert.ok(
+      hotspot.equipmentAnchor.length === 3 && hotspot.equipmentAnchor.every(Number.isFinite),
+    )
+    for (const pose of [hotspot.studentCamera, hotspot.equipmentCamera]) {
+      assert.ok(Object.values(pose).every(Number.isFinite))
+      assert.ok(pose.distance >= 1 && pose.distance <= 4.35)
+      assert.ok(pose.targetY >= 0 && pose.targetY < 2)
+    }
+  }
+
+  assert.equal(getPPEItemForMeshName('ppe_coat_button.002'), 'lab-coat')
+  assert.equal(getPPEItemForMeshName('ppe_goggles_shield'), 'goggles')
+  assert.equal(getPPEItemForMeshName('ppe_gloves_left'), 'gloves')
+  assert.equal(getPPEItemForMeshName('ppe_shoes_display'), 'shoes')
+  assert.equal(getPPEItemForMeshName('Student | tied hair bun'), 'hair-clothing')
+  assert.equal(getPPEItemForMeshName('ppe_hair_tie_display'), 'hair-clothing')
+  assert.equal(getPPEItemForMeshName('Student | trousers'), null)
+
+  let forward = null
+  const seenForward = []
+  for (let i = 0; i < ppeHotspots.length; i += 1) {
+    forward = getNextPPEItemId(forward, 1)
+    seenForward.push(forward)
+  }
+  assert.deepEqual(
+    seenForward,
+    ppeHotspots.map((hotspot) => hotspot.id),
+  )
+  assert.equal(getNextPPEItemId(forward, 1), ppeHotspots[0].id)
+  assert.equal(getNextPPEItemId(ppeHotspots[0].id, -1), ppeHotspots[ppeHotspots.length - 1].id)
+})
+
+test('PPE explanation card renders guide benefit, when-to-use and navigation without changing readiness', async () => {
+  const vite = await createServer({ server: { middlewareMode: true }, appType: 'custom' })
+  try {
+    const { PPEExplanationCard } = await vite.ssrLoadModule(
+      '/src/features/safety/components/PPEExplanationCard.tsx',
+    )
+    const { useLabReadinessStore } = await vite.ssrLoadModule(
+      '/src/features/safety/state/useLabReadinessStore.ts',
+    )
+    const before = useLabReadinessStore.getState().goggles
+    const glovesGuide = getPPEGuideItem('gloves')
+    const markup = await renderToResolvedMarkup(
+      React.createElement(PPEExplanationCard, {
+        id: 'ppe-test-card',
+        itemId: 'gloves',
+        onPrevious: () => {},
+        onNext: () => {},
+        onClose: () => {},
+      }),
+    )
+    assert.match(markup, /Equipment \d+ of 5/)
+    assert.ok(markup.includes(glovesGuide.title))
+    assert.match(markup, /Why it helps/)
+    assert.match(markup, /When to use it/)
+    assert.match(markup, /Avoid/)
+    assert.match(markup, /not needed for every practical/i)
+    assert.match(markup, /Previous/)
+    assert.match(markup, /Next/)
+    assert.match(markup, /Close/)
     assert.equal(useLabReadinessStore.getState().goggles, before)
   } finally {
     await vite.close()

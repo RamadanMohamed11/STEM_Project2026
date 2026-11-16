@@ -7,6 +7,12 @@ import { Button } from '@/components/ui/Button'
 import { AuthFeedback, AuthFieldError } from './components/AuthFeedback'
 import { PasswordField, authInputClass } from './components/PasswordField'
 import {
+  guardPasswordPaste,
+  passwordHelp,
+  PASSWORD_MIN_LENGTH,
+  PASSWORD_MAX_BYTES,
+} from './passwordPolicy'
+import {
   validateRecovery,
   type RecoveryMode,
   type RecoveryAvailability,
@@ -162,13 +168,34 @@ export function RecoveryForm({
                   name={field}
                   label={field === 'newPassword' ? 'New Password' : 'Confirm New Password'}
                   required
+                  minLength={PASSWORD_MIN_LENGTH}
+                  maxLength={PASSWORD_MAX_BYTES}
+                  onBlur={(event) => {
+                    const form = event.currentTarget.form
+                    const nextTarget = event.relatedTarget
+                    if (
+                      nextTarget instanceof HTMLButtonElement &&
+                      nextTarget.type === 'submit' &&
+                      nextTarget.form === form
+                    )
+                      return
+                    if (form) {
+                      const next = validateRecovery(mode, values(form))
+                      setErrors((previous) => ({ ...previous, [field]: next[field] }))
+                    }
+                  }}
+                  onPaste={(event) =>
+                    guardPasswordPaste(event, (message) =>
+                      setErrors((previous) => ({ ...previous, [field]: message })),
+                    )
+                  }
                   aria-invalid={Boolean(errors[field])}
                   aria-describedby={description}
                 />
               )}
               {field === 'newPassword' && (
                 <p id="new-password-help" className="mt-2 text-xs text-slate">
-                  Use 8 to 128 characters.
+                  {passwordHelp}
                 </p>
               )}
               <AuthFieldError id={`${field}-error`} message={errors[field]} />

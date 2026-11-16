@@ -60,7 +60,8 @@ a {
 /* Custom Professional Animations & Keyframes */
 
 @keyframes subtleFloat {
-  0%, 100% {
+  0%,
+  100% {
     transform: translateY(0);
   }
   50% {
@@ -69,7 +70,8 @@ a {
 }
 
 @keyframes subtleFloatSlow {
-  0%, 100% {
+  0%,
+  100% {
     transform: translateY(0);
   }
   50% {
@@ -87,7 +89,8 @@ a {
 }
 
 @keyframes pulseGlow {
-  0%, 100% {
+  0%,
+  100% {
     opacity: 0.5;
     transform: scale(0.98);
   }
@@ -146,7 +149,8 @@ a {
 }
 
 @keyframes floatParticle {
-  0%, 100% {
+  0%,
+  100% {
     transform: translateY(0px) translateX(0px) rotate(0deg);
   }
   33% {
@@ -158,7 +162,8 @@ a {
 }
 
 @keyframes floatParticleSlow {
-  0%, 100% {
+  0%,
+  100% {
     transform: translateY(0px) translateX(0px) rotate(0deg);
   }
   50% {
@@ -178,7 +183,8 @@ a {
 }
 
 @keyframes gentleBounce {
-  0%, 100% {
+  0%,
+  100% {
     transform: translateY(0);
   }
   50% {
@@ -187,7 +193,8 @@ a {
 }
 
 @keyframes liquidWave {
-  0%, 100% {
+  0%,
+  100% {
     transform: translateX(0) scaleY(1);
   }
   50% {
@@ -238,7 +245,8 @@ a {
 }
 
 @keyframes sparkleTwinkle {
-  0%, 100% {
+  0%,
+  100% {
     transform: scale(0.8) rotate(0deg);
     opacity: 0.5;
   }
@@ -334,6 +342,32 @@ a {
   }
 }
 
+@keyframes ppeCalloutIn {
+  0% {
+    opacity: 0;
+    transform: translateY(6px) scale(0.985);
+  }
+  100% {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes ppePinHighlight {
+  0% {
+    box-shadow: 0 0 0 0 rgba(27, 58, 107, 0.55);
+    transform: scale(1);
+  }
+  45% {
+    box-shadow: 0 0 0 9px rgba(168, 197, 224, 0.45);
+    transform: scale(1.12);
+  }
+  100% {
+    box-shadow: 0 0 0 4px rgba(168, 197, 224, 0.7);
+    transform: scale(1.06);
+  }
+}
+
 .animate-spin-slow {
   animation: spinSlow 20s linear infinite;
 }
@@ -376,6 +410,14 @@ a {
 
 .animate-subtle-scale {
   animation: subtleScaleIn 0.35s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.animate-ppe-callout {
+  animation: ppeCalloutIn 0.24s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.animate-ppe-pin-highlight {
+  animation: ppePinHighlight 0.45s cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
 /* Stagger delay tokens for smooth stepped cascade */
@@ -468,6 +510,8 @@ a {
   .animate-section-enter,
   .animate-card-reveal,
   .animate-subtle-scale,
+  .animate-ppe-callout,
+  .animate-ppe-pin-highlight,
   .animate-fade-in-up,
   .animate-scale-in,
   .animate-slide-in-right,
@@ -504,15 +548,29 @@ a {
 }
 
 /* L12: scoped touch targets; keep dense desktop controls while allowing mobile toolbar scrolling. */
-[data-lab-workspace] button, [data-lab-workspace] summary,
-[data-lab-workspace] select, [data-lab-workspace] input:not([type=checkbox]):not([type=radio]) { min-height: 44px; }
-[data-lab-workspace] button { min-width: 44px; }
-[data-lab-workspace] [role=toolbar] { max-width: calc(100vw - 16px); overflow-x: auto; }
-[data-lab-workspace] [role=toolbar] > button { flex-shrink: 0; }
+[data-lab-workspace] button,
+[data-lab-workspace] summary,
+[data-lab-workspace] select,
+[data-lab-workspace] input:not([type='checkbox']):not([type='radio']) {
+  min-height: 44px;
+}
+[data-lab-workspace] button {
+  min-width: 44px;
+}
+[data-lab-workspace] [role='toolbar'] {
+  max-width: calc(100vw - 16px);
+  overflow-x: auto;
+}
+[data-lab-workspace] [role='toolbar'] > button {
+  flex-shrink: 0;
+}
 
 /* I17: field boundaries must be distinguishable on the light student/admin surfaces.
    The immersive lab keeps its own dark controls. Decorative separators stay light. */
-:where(main:not(:has([data-lab-workspace]))) :where(input:not([type="checkbox"]):not([type="radio"]), select, textarea):not(:disabled):not([aria-invalid="true"]) {
+:where(main:not(:has([data-lab-workspace])))
+  :where(input:not([type='checkbox']):not([type='radio']), select, textarea):not(:disabled):not(
+    [aria-invalid='true']
+  ) {
   border-color: var(--color-line-strong);
 }
 main:not(:has([data-lab-workspace])) :is(input, textarea)::placeholder {

@@ -16,7 +16,7 @@ export function HomePage() {
         aria-labelledby="home-title"
         className="overflow-hidden rounded-2xl border border-line bg-white shadow-card lg:grid lg:grid-cols-[minmax(0,1.16fr)_minmax(0,0.94fr)]"
       >
-        <div className="flex flex-col justify-center px-5 py-8 sm:px-10 sm:py-10 xl:px-12 xl:py-12">
+        <div className="flex flex-col justify-center px-5 py-6 sm:px-10 sm:py-10 xl:px-12 xl:py-12">
           <p className="mb-4 text-sm font-semibold text-teal-dark">STEM Virtual Lab</p>
           <h1
             id="home-title"

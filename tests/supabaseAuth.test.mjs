@@ -187,6 +187,31 @@ test('login delegates to SDK and safely rejects invalid credentials and unverifi
   })
   await assert.rejects(() => auth.signIn(credentials), /Incorrect email or password/)
 })
+
+test('new password boundaries stop invalid signup requests and preserve the exact accepted password', async () => {
+  const f = fixture()
+  const auth = createAuthService(f.api, 'https://school.example')
+  for (const password of [
+    'x',
+    '1234567',
+    'x'.repeat(73),
+    'é'.repeat(37),
+    '😀'.repeat(4),
+    '😀'.repeat(19),
+  ])
+    await assert.rejects(() => auth.register({ ...registration, password }), /Check your details/)
+  assert.equal(f.calls.length, 0, 'No invalid password should reach the SDK')
+  for (const password of [
+    'x'.repeat(8),
+    'x'.repeat(72),
+    'é'.repeat(36),
+    '😀'.repeat(18),
+    ' a passphrase ',
+  ]) {
+    await auth.register({ ...registration, password })
+    assert.equal(f.calls.at(-1)[1].password, password)
+  }
+})
 test('restoration verifies user with provider, loads scoped profile, and logout clears it', async () => {
   const f = fixture(session()),
     auth = createAuthService(f.api, 'https://school.example'),
@@ -265,6 +290,9 @@ test('password changes require a verified PASSWORD_RECOVERY event, and logout fo
   f.emit('PASSWORD_RECOVERY', session())
   await until(() => auth.getSnapshot().recoveryReady)
   await assert.rejects(() => auth.changePassword('short', 'short'), /Check/)
+  for (const password of ['x'.repeat(73), 'é'.repeat(37), '😀'.repeat(19)])
+    await assert.rejects(() => auth.changePassword(password, password), /Check/)
+  assert.ok(!f.calls.some((call) => call[0] === 'password'))
   assert.deepEqual(await auth.changePassword('unit-password', 'unit-password'), { signedOut: true })
   assert.deepEqual(f.calls.find((call) => call[0] === 'password')[1], { password: 'unit-password' })
   assert.equal(auth.getSnapshot().status, 'anonymous')

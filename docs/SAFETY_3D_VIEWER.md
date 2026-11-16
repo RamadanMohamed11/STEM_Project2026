@@ -1,5 +1,7 @@
 # Safety-6 — Student and equipment views
 
+Current implementation: [SEVEN_TASK_REFINEMENTS.md](SEVEN_TASK_REFINEMENTS.md) documents the combined A + C viewer, Task 7 explanations, close-up camera targets, viewport-adjacent controls and focus restoration. The original Safety-6 record below is historical; its Task 7 deferrals are now implemented.
+
 Date: 2026-11-16. Owner selected **A + C** from [the design comparison](PPE_DESIGN_OPTIONS.md).
 
 ## Experience
@@ -8,7 +10,7 @@ Date: 2026-11-16. Owner selected **A + C** from [the design comparison](PPE_DESI
 
 The initial view is a small WebP render of the actual model. **Explore in 3D** loads the rendering module and selected GLB on demand. Students can drag with a mouse or touch, or use **Left**, **Reset View** and **Right** with Tab, Enter or Space. Rotation is in 30-degree steps with the buttons. There is no automatic spin, animation, zoom or pan. Closing returns focus to Explore in 3D.
 
-Both models illustrate the current activity's PPE. The glove qualification remains visible: gloves are not needed for every activity. The existing PPE guide remains the source of explanations. Per-item hotspots, animated explanations and equipment selection inside the 3D scene are **Task 7**, and are not implemented here.
+Both models illustrate the current activity's PPE. The glove qualification remains visible: gloves are not needed for every activity. The existing PPE guide remains the source of explanations. Task 7 adds per-item hotspots, direct 3D equipment selection, one-shot highlight and camera framing, an animated explanation card, keyboard inspector controls and full poster/fallback parity without changing lab-readiness state.
 
 ## Learning state stays explicit
 
@@ -99,3 +101,10 @@ Ignored evidence: `artifacts/safety6-browser-report.json`, `artifacts/safety6-fi
 The long `browserSmartTransfers.py` chemistry regression was not rerun for this isolated Safety presentation task; scientific/scene files and dependencies have no diff. The preview lab check is a rendering/inventory smoke check, not a claim of a new full browser chemistry regression. Physical phone/GPU testing and academic approval remain outstanding.
 
 The full automated checks ran against the current workspace, which also contains unfinished Task 4 authentication/password-policy changes. Those pre-existing changes are excluded from the Safety-6 commit and are not declared complete by this task. This deliverable is committed locally only; no push or production deployment was performed.
+
+## Task 7 PPE inspection and explanations (16 November 2026)
+
+- **Interaction model**: Five numbered markers (`1` Goggles, `2` Lab Coat, `3` Gloves, `4` Shoes, `5` Hair & Tie), direct 3D mesh raycast picking (`getPPEItemForMeshName`), and a five-button `"Inspect protective equipment"` keyboard strip (`Tab`, `Enter`/`Space`, `Arrow` keys, `Escape` to close) drive `PPEExplanationCard` directly from `ppeGuide` without mutating `useLabReadinessStore`.
+- **Highlight & motion**: Clicking an item triggers a one-shot 420 ms emissive highlight pulse (plus subtle equipment lift/scale on the laid-out view) and shortest-arc camera framing (including rotating behind the student to show the hair tie), canceling on pointer orbit or view commands and respecting `prefers-reduced-motion: reduce`.
+- **Poster / unavailable-3D parity**: Markers, keyboard inspector buttons, and `PPEExplanationCard` operate identically on the static WebP poster and unavailable-3D fallback view before or without WebGL.
+- **Verification**: `npm run typecheck`, `npm run lint`, `npm test` (**549/549 passed**, `174.0s`), `npm run build` (`vite` built in `1.91s`), changed-file Prettier formatting and `git diff --check` passed. Real browser checks on `/safety#lab-ready` passed at desktop (`1280×800`) and mobile (`375×812`) with `0px` horizontal overflow and **0** console/page errors after the final `PPECanvas.tsx` update; sandbox `page.route` interception was unavailable, so 404 GLB fallback was verified via the pre-3D static poster view and source inspection.

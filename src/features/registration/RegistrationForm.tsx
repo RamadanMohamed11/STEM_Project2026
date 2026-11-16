@@ -5,10 +5,17 @@ import { Link } from 'react-router'
 import { routePaths } from '@/app/paths'
 import { sampleGrades } from '@/features/curriculum/data/sampleCurriculum'
 import {
+  guardPasswordPaste,
+  validateNewPassword,
+  PASSWORD_MIN_LENGTH,
+  PASSWORD_MAX_BYTES,
+} from '@/features/auth/passwordPolicy'
+import {
   validateRegistration,
   type RegistrationValues,
   type RegistrationErrors,
 } from './validation'
+import { PasswordFeedback } from './PasswordFeedback'
 
 function readValues(form: HTMLFormElement): RegistrationValues {
   const data = new FormData(form)
@@ -21,7 +28,7 @@ function readValues(form: HTMLFormElement): RegistrationValues {
 }
 
 const fieldClass =
-  'mt-2 min-h-12 w-full rounded-lg border border-line-strong bg-white px-3 py-2 text-base text-ink focus-visible:outline-teal aria-invalid:border-danger'
+  'mt-2 min-h-12 w-full rounded-lg border border-line-strong bg-white px-3 py-2 text-base text-ink focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-teal aria-invalid:border-danger'
 
 /** Validated registration through the central Supabase authentication service. */
 export function RegistrationForm() {
@@ -33,6 +40,8 @@ export function RegistrationForm() {
   const [errors, setErrors] = useState<RegistrationErrors>({})
   const [visible, setVisible] = useState(false)
   const [checked, setChecked] = useState(false)
+  const [passwordReady, setPasswordReady] = useState(false)
+  const [capsLock, setCapsLock] = useState(false)
   const submitted = useRef(false)
 
   async function submit(event: FormEvent<HTMLFormElement>) {
@@ -70,6 +79,9 @@ export function RegistrationForm() {
       setPending(false)
       const password = form.elements.namedItem('password')
       if (password instanceof HTMLInputElement) password.value = ''
+      setPasswordReady(false)
+      setCapsLock(false)
+      setVisible(false)
     }
   }
 
@@ -80,22 +92,27 @@ export function RegistrationForm() {
       onSubmit={submit}
       aria-label="Student registration"
       aria-describedby="registration-notice"
-      onChange={() => {
+      onChange={(event) => {
         if (pending) return
         submitted.current = false
         setChecked(false)
         setMessage('')
         setRequestError('')
+        const control = event.target
+        if (control instanceof HTMLInputElement || control instanceof HTMLSelectElement) {
+          const name = control.name as keyof RegistrationValues
+          if (errors[name] && control.form) {
+            const next = validateRegistration(readValues(control.form), sampleGrades)
+            setErrors((previous) => ({ ...previous, [name]: next[name] }))
+          }
+        }
       }}
       className="space-y-5"
     >
-      <p
-        id="registration-notice"
-        className="rounded-lg border border-line bg-teal-soft p-4 text-sm leading-relaxed text-ink"
-      >
+      <p id="registration-notice" className="text-sm leading-relaxed text-slate">
         {state.status === 'unavailable'
-          ? 'Account creation is coming soon. You cannot create an account yet. Supabase is not configured. No account will be created.'
-          : 'Create your student account to start learning.'}
+          ? 'Account creation is unavailable right now. You can still explore the lab.'
+          : 'All fields are required.'}
       </p>
       <fieldset disabled={pending} className="min-w-0 space-y-5">
         {(['fullName', 'email', 'password', 'grade'] as const).map((name) => {
@@ -118,7 +135,16 @@ export function RegistrationForm() {
             'aria-describedby': describedBy,
             className: fieldClass,
             onBlur: (event: FocusEvent<HTMLInputElement | HTMLSelectElement>) => {
+              if (name === 'password') setCapsLock(false)
               const form = event.currentTarget.form
+              // Let submit validate/focus fields without moving its button during a pointer click.
+              const nextTarget = event.relatedTarget
+              if (
+                nextTarget instanceof HTMLButtonElement &&
+                nextTarget.type === 'submit' &&
+                nextTarget.form === form
+              )
+                return
               if (form) {
                 const next = validateRegistration(readValues(form), sampleGrades)
                 setErrors((previous) => ({ ...previous, [name]: next[name] }))
@@ -157,6 +183,34 @@ export function RegistrationForm() {
                     }
                     autoCapitalize={name === 'fullName' ? 'words' : 'none'}
                     spellCheck={name === 'fullName'}
+                    minLength={name === 'password' ? PASSWORD_MIN_LENGTH : undefined}
+                    maxLength={name === 'password' ? PASSWORD_MAX_BYTES : undefined}
+                    onInput={
+                      name === 'password'
+                        ? (event) =>
+                            setPasswordReady(
+                              !validateNewPassword(event.currentTarget.value, 'Enter a password.'),
+                            )
+                        : undefined
+                    }
+                    onKeyDown={
+                      name === 'password'
+                        ? (event) => setCapsLock(event.getModifierState('CapsLock'))
+                        : undefined
+                    }
+                    onKeyUp={
+                      name === 'password'
+                        ? (event) => setCapsLock(event.getModifierState('CapsLock'))
+                        : undefined
+                    }
+                    onPaste={
+                      name === 'password'
+                        ? (event) =>
+                            guardPasswordPaste(event, (message) =>
+                              setErrors((previous) => ({ ...previous, password: message })),
+                            )
+                        : undefined
+                    }
                     className={`${fieldClass} ${name === 'password' ? 'pr-24' : ''}`}
                   />
                   {name === 'password' && (
@@ -166,7 +220,7 @@ export function RegistrationForm() {
                       aria-pressed={visible}
                       aria-label={visible ? 'Hide password' : 'Show password'}
                       onClick={() => setVisible((value) => !value)}
-                      className="absolute right-1 top-2.5 min-h-11 rounded-md px-3 text-sm font-semibold text-teal-dark hover:bg-teal-soft"
+                      className="absolute right-1 top-2.5 min-h-11 rounded-md px-3 text-sm font-semibold text-teal-dark hover:bg-teal-soft focus-visible:outline-3 focus-visible:outline-teal focus-visible:outline-offset-2"
                     >
                       {visible ? 'Hide' : 'Show'}
                     </button>
@@ -174,9 +228,7 @@ export function RegistrationForm() {
                 </div>
               )}
               {name === 'password' && (
-                <p id="password-help" className="mt-2 text-xs text-slate">
-                  Use 8 to 128 characters. Avoid passwords you use elsewhere.
-                </p>
+                <PasswordFeedback ready={passwordReady} capsLock={capsLock} />
               )}
               {error && (
                 <p id={`${name}-error`} className="mt-2 text-sm text-danger" aria-live="polite">
@@ -189,7 +241,7 @@ export function RegistrationForm() {
         <button
           type="submit"
           disabled={pending || checked || state.status === 'loading'}
-          className="min-h-12 w-full rounded-lg bg-teal px-5 py-3 text-sm font-semibold text-white hover:bg-teal-dark disabled:cursor-not-allowed disabled:bg-slate"
+          className="min-h-12 w-full rounded-lg bg-teal px-5 py-3 text-sm font-semibold text-white hover:bg-teal-dark focus-visible:outline-3 focus-visible:outline-teal focus-visible:outline-offset-2 disabled:cursor-not-allowed disabled:bg-slate"
         >
           {pending ? 'Creating Account…' : 'Create Account'}
         </button>
@@ -206,14 +258,14 @@ export function RegistrationForm() {
         Already have an account?{' '}
         <Link
           to={routePaths.login}
-          className="inline-flex min-h-11 items-center px-1.5 font-semibold text-teal-dark hover:underline"
+          className="inline-flex min-h-11 items-center rounded-md px-1.5 font-semibold text-teal-dark hover:underline focus-visible:outline-3 focus-visible:outline-teal focus-visible:outline-offset-2"
         >
           Log In
         </Link>
       </p>
       <Link
         to={routePaths.safety}
-        className="inline-flex min-h-11 items-center text-sm font-semibold text-teal-dark hover:underline"
+        className="inline-flex min-h-11 items-center rounded-md text-sm font-semibold text-teal-dark hover:underline focus-visible:outline-3 focus-visible:outline-teal focus-visible:outline-offset-2"
       >
         Review Safety
       </Link>

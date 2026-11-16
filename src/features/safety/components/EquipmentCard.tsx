@@ -19,10 +19,10 @@ export function EquipmentCard({ item, isSelected, onSelect }: EquipmentCardProps
       }`}
     >
       <div>
-        <div className="flex items-start justify-between gap-3">
+        <div className="flex flex-wrap items-start justify-between gap-3">
           <EquipmentVisual visualKey={item.visualKey} className="size-20 shrink-0 sm:size-24" />
-          <div className="flex items-center gap-2">
-            <span className="rounded-full border border-line bg-canvas px-2.5 py-0.5 text-[11px] font-semibold text-slate">
+          <div className="ml-auto flex min-w-0 max-w-full flex-wrap items-center justify-end gap-2">
+            <span className="max-w-full rounded-full border border-line bg-canvas px-2.5 py-0.5 text-[11px] font-semibold text-slate">
               {item.categoryLabel}
             </span>
             <ToolNotePopover
@@ -32,17 +32,11 @@ export function EquipmentCard({ item, isSelected, onSelect }: EquipmentCardProps
           </div>
         </div>
 
-        <h3 className="mt-4 text-lg font-bold text-navy group-hover:text-teal-dark">
-          {item.name}
-        </h3>
+        <h3 className="mt-4 text-lg font-bold text-navy group-hover:text-teal-dark">{item.name}</h3>
 
-        <p className="mt-1 text-xs font-medium text-teal-dark">
-          {item.shortPurpose}
-        </p>
+        <p className="mt-1 text-xs font-medium text-teal-dark">{item.shortPurpose}</p>
 
-        <p className="mt-2.5 text-xs leading-relaxed text-ink/75 sm:text-sm">
-          {item.description}
-        </p>
+        <p className="mt-2.5 text-xs leading-relaxed text-ink/75 sm:text-sm">{item.description}</p>
       </div>
 
       <div className="mt-5 border-t border-line/70 pt-3">
