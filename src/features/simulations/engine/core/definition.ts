@@ -180,6 +180,12 @@ export function validateChemistryDefinition(input: unknown): DefinitionIssue[] {
       !isPositive(substance.acidBase.dissociationConstant)
     )
       add(`${path}.acidBase`, 'Invalid dissociation constant.')
+    if (
+      substance.conductivity &&
+      (!isPositive(substance.molarMassGPerMol) ||
+        !isNonNegative(substance.conductivity.molarContribution))
+    )
+      add(path, 'Conductivity needs a molar mass and nonnegative ion contribution.')
     if (substance.phase !== undefined && !['aqueous', 'organic'].includes(substance.phase))
       add(`${path}.phase`, 'Invalid liquid phase.')
     if (substance.densityGPerMl !== undefined && !isPositive(substance.densityGPerMl))

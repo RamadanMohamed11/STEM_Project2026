@@ -168,6 +168,7 @@ const REGISTERED_SIMULATIONS: readonly RegisteredSimulationDescriptor[] = [
     'exp-flame-tests-008',
     'exp-oxides-009',
     'exp-halogen-displacement-010',
+    'exp-conductivity-011',
   ].map((id) => ({
     simulationId: id,
     experimentId: id,
@@ -189,7 +190,9 @@ const REGISTERED_SIMULATIONS: readonly RegisteredSimulationDescriptor[] = [
                     ? 'Flame Emission Workbench'
                     : id === 'exp-oxides-009'
                       ? 'Oxide Comparison Workbench'
-                      : 'Halogen Displacement Workbench',
+                      : id === 'exp-halogen-displacement-010'
+                        ? 'Halogen Displacement Workbench'
+                        : 'Conductivity Workbench',
   })),
 ]
 

@@ -156,7 +156,7 @@ function beakerSpec(id: string, label_: string, capacity: number, r: number, h: 
     label: label_,
     footprintRadius: r * 1.12 + 0.03,
     height: h + 0.02,
-    maxInstances: 3,
+    maxInstances: id === 'beaker-100' ? 4 : 3,
     parts: [
       { kind: 'glass', outer, wall: 0.014 },
       {

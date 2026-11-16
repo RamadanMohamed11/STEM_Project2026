@@ -660,17 +660,22 @@ const rawEgyptianExperiments: readonly Experiment[] = [
     slug: 'electrical-conductivity-aqueous-solutions',
     title: 'Electrical Conductivity of Aqueous Solutions',
     shortDescription:
-      'Test electrical conductivity of aqueous sodium chloride, hydrochloric acid, acetic acid, and sugar solutions using a conductivity apparatus.',
+      'Compare actual conductivity readings for prepared dilute samples and observe the effect of dilution.',
     categoryId: 'chemistry',
     difficulty: 'beginner',
     estimatedDurationMinutes: 15,
-    status: 'planned',
+    status: 'demo',
     illustration: 'liquid-volume',
     safety: {
       level: 'low',
+      hazards: ['irritant'],
       requiresSupervision: true,
-      note: 'Low-voltage DC circuit; disconnect power before rinsing electrodes between solutions to prevent mild shock and cross-contamination.',
-      recommendedPpe: ['Safety glasses', 'Dry rubber-insulated gloves'],
+      note: 'Use prepared dilute samples and a low-voltage AC tester. Switch off before moving or rinsing electrodes; keep the supply dry.',
+      recommendedPpe: [
+        'Safety goggles',
+        'Laboratory coat',
+        'Suitable gloves when required by the activity risk assessment',
+      ],
     },
   },
 

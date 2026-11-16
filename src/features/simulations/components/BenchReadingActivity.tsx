@@ -1,4 +1,5 @@
 import { TemperatureActivity } from './CalorimetryActivity'
+import { ConductivityReading } from './ConductivityActivity'
 import { FlameReading, PhaseReading } from './BenchProtocolActivities'
 import { BuretteActivity } from './TitrationActivity'
 import { OpticalActivity } from './OpticalActivity'
@@ -19,6 +20,8 @@ export function BenchReadingActivity({
   activity: Activity
   disabled: boolean
 }) {
+  if (activity.kind === 'conductivity')
+    return <ConductivityReading session={session} disabled={disabled} />
   if (activity.kind === 'flame') return <FlameReading session={session} disabled={disabled} />
   if (activity.kind === 'phase')
     return <PhaseReading session={session} containerId={activity.containerId} disabled={disabled} />

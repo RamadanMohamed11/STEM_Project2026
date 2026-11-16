@@ -242,6 +242,7 @@ function validMeasurements(log: LabSessionSnapshot['measurements']) {
   )
     return false
   const instrumentQuantity = {
+    'conductivity-meter': 'conductivity',
     'flame-view': 'flame-color',
     'layer-view': 'layer-color',
     burette: 'titrant-volume',
@@ -271,6 +272,7 @@ function validMeasurements(log: LabSessionSnapshot['measurements']) {
         (r.quantity !== 'flame-color' || [1, 2, 3, 4].includes(r.value)) &&
         (r.quantity !== 'layer-color' || [1, 2, 3, 11, 12, 13].includes(r.value)) &&
         (r.quantity !== 'visibility' || r.value === 0 || r.value === 1) &&
+        (r.quantity !== 'conductivity' || (r.value >= 0 && r.value <= 100)) &&
         (r.quantity !== 'titrant-volume' || (r.value >= 0 && r.value <= 50)),
     )
   )

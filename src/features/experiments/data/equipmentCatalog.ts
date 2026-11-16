@@ -343,7 +343,7 @@ export const equipmentCatalog: readonly EquipmentCatalogItem[] = [
     id: 'conductivity-apparatus',
     name: 'Electrical Conductivity Apparatus',
     category: 'measuring',
-    use: 'Tests the electrolytic conductivity of solutions by passing DC current through inert electrodes to illuminate a test bulb.',
+    use: 'Compares electrical conductivity using separated electrodes and a low-voltage AC source; the virtual meter shows model conductivity.',
     handling:
       'Immerse electrodes into test solution; switch on power to observe bulb brightness; switch off and rinse electrodes with distilled water.',
     safetyNote:

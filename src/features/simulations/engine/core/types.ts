@@ -11,6 +11,8 @@ export type PhysicalState = 'solid' | 'liquid' | 'aqueous' | 'gas' | 'dissolved'
 export type QuantityUnit = 'g' | 'mL'
 
 export interface SubstanceDefinition {
+  /** Limiting ion contribution in S·cm²/mol; the meter handles H+/OH− separately. */
+  conductivity?: { molarContribution: number }
   id: string
   name: string
   formula: string

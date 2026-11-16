@@ -27,6 +27,7 @@ export type BenchReadingActivity =
   | { kind: 'temperature'; containerId: string; phase: 'baseline' | 'final' }
   | { kind: 'flame'; containerId: string; sampleId: string }
   | { kind: 'phase'; containerId: string; trialId: string }
+  | { kind: 'conductivity'; containerId: string }
 
 export interface CalorimetryTrial {
   id: string
@@ -43,6 +44,14 @@ export interface CalorimetryTrial {
 
 /** Immutable configuration only. Live chemistry stays in useBenchLiquidsStore. */
 export interface BenchAdapterDefinition {
+  conductivity?: {
+    apparatusId: string
+    waterId: string
+    wasteId: string
+    voltageRms: number
+    cellConstantPerCm: number
+    sampleIds: readonly string[]
+  }
   kind: 'bench'
   core: CoreExperimentDefinition
   initialLayout: BenchSnapshot
@@ -170,6 +179,7 @@ export function validateBenchAdapter(adapter: BenchAdapterDefinition): string[] 
       adapter.flame,
       adapter.displacement,
       adapter.oxideComparison,
+      adapter.conductivity,
     ].filter(Boolean).length > 1
   )
     issues.push('Use one reviewed protocol per adapter.')
@@ -317,6 +327,19 @@ export function validateBenchAdapter(adapter: BenchAdapterDefinition): string[] 
     )
       issues.push(`Invalid transfer amount: ${id}`)
   }
+  if (adapter.conductivity) {
+    const c = adapter.conductivity
+    if (
+      instanceTypeId(c.apparatusId) !== 'conductivity-apparatus' ||
+      !initialLayout.placedIds.includes(c.apparatusId) ||
+      ![c.waterId, c.wasteId, ...c.sampleIds].every(hasContainer) ||
+      !positive(c.voltageRms) ||
+      c.voltageRms > 2 ||
+      !positive(c.cellConstantPerCm) ||
+      new Set(c.sampleIds).size !== c.sampleIds.length
+    )
+      issues.push('Invalid low-voltage conductivity setup.')
+  }
   for (const id of initialLayout.placedIds) {
     if (!core.allowedEquipment.includes(id)) issues.push(`Equipment is not allowed: ${id}`)
   }
@@ -424,7 +447,9 @@ export function validateBenchAdapter(adapter: BenchAdapterDefinition): string[] 
         (!adapter.titration || activity.containerId !== adapter.titration.buretteId)) ||
       (activity.kind === 'temperature' && !adapter.calorimetry && !adapter.neutralization) ||
       (activity.kind === 'flame' && !adapter.flame) ||
-      (activity.kind === 'phase' && !adapter.displacement)
+      (activity.kind === 'phase' && !adapter.displacement) ||
+      (activity.kind === 'conductivity' &&
+        !adapter.conductivity?.sampleIds.includes(activity.containerId))
     )
       issues.push(`Missing reading protocol: ${stepId}`)
   }

@@ -6,7 +6,40 @@ import { useLabSceneStore } from '../state/useLabSceneStore'
 import { BENCH_TOP } from './sceneConfig'
 
 export function BenchExperimentVisuals({ session }: { session: BenchAdapterSession }) {
-  return session.adapter.optics ? <OpticalBeam session={session} /> : null
+  return session.adapter.optics ? (
+    <OpticalBeam session={session} />
+  ) : session.adapter.conductivity ? (
+    <CircuitVisual session={session} />
+  ) : null
+}
+
+function CircuitVisual({ session }: { session: BenchAdapterSession }) {
+  const bulb = useRef<Mesh>(null),
+    wire = useRef<Mesh>(null),
+    material = useRef<MeshBasicMaterial>(null)
+  useFrame(() => {
+    const c = session.adapter.conductivity!,
+      p = useLabSceneStore.getState().positions[c.apparatusId]
+    if (!p || !bulb.current || !material.current || !wire.current) return
+    bulb.current.position.set(p.x + 0.06, BENCH_TOP + 0.15, p.z - 0.08)
+    material.current.color.set(session.conductivityResult()?.ready ? '#ffe08a' : '#293a4c')
+    const intensity = session.conductivityResult()?.currentMa ?? 0
+    material.current.color.multiplyScalar(intensity > 0 ? Math.min(1, 0.08 + intensity) : 0.4)
+    wire.current.position.set(p.x + 0.22, BENCH_TOP + 0.1, p.z - 0.06)
+    wire.current.visible = session.circuitState().connected
+  })
+  return (
+    <group raycast={() => undefined}>
+      <mesh ref={bulb} name="conductivity-live-bulb">
+        <sphereGeometry args={[0.052, 14, 10]} />
+        <meshBasicMaterial ref={material} />
+      </mesh>
+      <mesh ref={wire} name="conductivity-closed-wire" rotation={[0, 0, Math.PI / 2]}>
+        <cylinderGeometry args={[0.006, 0.006, 0.28, 8]} />
+        <meshBasicMaterial color="#52ba9e" />
+      </mesh>
+    </group>
+  )
 }
 
 function OpticalBeam({ session }: { session: BenchAdapterSession }) {

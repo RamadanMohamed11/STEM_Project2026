@@ -17,6 +17,7 @@ import {
 } from '../state/benchAdapterSession'
 import { BenchLearningResults } from './BenchLearningResults'
 import { CalorimetryControls } from './CalorimetryActivity'
+import { ConductivityControls } from './ConductivityActivity'
 import { NeutralizationControls, FlameControls, PhaseControls } from './BenchProtocolActivities'
 import { TitrationControls } from './TitrationActivity'
 import { BenchReadingActivity } from './BenchReadingActivity'
@@ -94,7 +95,9 @@ function ActiveBenchLaboratory({
   const showPour =
     !session.adapter.flame &&
     (mode === 'free' ||
-      (session.adapter.neutralization || session.adapter.displacement
+      (session.adapter.neutralization ||
+      session.adapter.displacement ||
+      session.adapter.conductivity
         ? expected?.kind === 'transfer' &&
           readings.some((r) => r.id === expected.from && r.unit === 'mL') &&
           !session.adapter.displacement?.trials.some((t) => t.halogenStockId === expected.from)
@@ -226,6 +229,7 @@ function ActiveBenchLaboratory({
             ))}
         </dl>
         {session.adapter.calorimetry && <CalorimetryControls session={session} />}
+        {session.adapter.conductivity && <ConductivityControls session={session} />}
         {session.adapter.neutralization && <NeutralizationControls session={session} />}
         {session.adapter.flame && <FlameControls session={session} />}
         {session.adapter.displacement && <PhaseControls session={session} />}

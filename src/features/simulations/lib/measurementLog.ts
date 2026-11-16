@@ -15,6 +15,7 @@ export type Instrument =
   | 'burette'
   | 'flame-view'
   | 'layer-view'
+  | 'conductivity-meter'
 export type Quantity =
   | 'mass'
   | 'temperature'
@@ -25,6 +26,7 @@ export type Quantity =
   | 'titrant-volume'
   | 'flame-color'
   | 'layer-color'
+  | 'conductivity'
 
 export interface MeasurementRow {
   id: string
@@ -40,6 +42,7 @@ export interface MeasurementRow {
 }
 
 export const INSTRUMENT_LABELS: Readonly<Record<Instrument, string>> = {
+  'conductivity-meter': 'Conductivity meter',
   'flame-view': 'Flame observation',
   'layer-view': 'Layer observation',
   burette: 'Burette',
@@ -52,6 +55,7 @@ export const INSTRUMENT_LABELS: Readonly<Record<Instrument, string>> = {
 }
 
 export const QUANTITY_UNITS: Readonly<Record<Quantity, string>> = {
+  conductivity: 'mS/cm',
   'flame-color': '',
   'layer-color': '',
   'titrant-volume': 'mL',
@@ -65,6 +69,7 @@ export const QUANTITY_UNITS: Readonly<Record<Quantity, string>> = {
 
 /** Display precision per quantity (balance 0.01 g, thermometer 0.1 °C, pH paper whole numbers). */
 export const QUANTITY_DECIMALS: Readonly<Record<Quantity, number>> = {
+  conductivity: 3,
   'flame-color': 0,
   'layer-color': 0,
   'titrant-volume': 2,

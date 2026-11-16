@@ -277,24 +277,30 @@ export const halogenDisplacementLearning: ExperimentLearningContent = {
 export const conductivityLearning: ExperimentLearningContent = {
   reviewStatus: 'draft',
   about: [
-    'Test the electrical conductivity of various solid, molten, and aqueous substances using a closed circuit with an indicator lamp.',
-    'Strong electrolytes (aqueous NaCl) completely dissociate into mobile ions that conduct current strongly.',
-    'Weak electrolytes (acetic acid) partially dissociate to conduct current weakly, while non-electrolytes (sugar solution) contain no mobile ions and do not conduct.',
+    'Compare prepared water, 0.010 M salt, 0.010 M acetic acid and 0.010 M sugar samples using a low-voltage AC circuit.',
+    'Mobile ions carry charge through the solution. Salt supplies ions; acetic acid partly ionizes. Dissolved sugar molecules do not supply comparable mobile ions.',
+    'Record actual meter readings, rinse between samples and measure the same salt sample again after adding water. Conductivity depends on ion identity and concentration; it is not the same as pH.',
   ],
   objectives: [
     {
-      id: 'cond-circuit',
-      text: 'Assemble and operate a safe electrolyte testing circuit with carbon electrodes.',
+      id: 'conductivity-1',
+      text: 'Connect a low-voltage circuit and place clean electrodes in liquid.',
     },
     {
-      id: 'cond-classification',
-      text: 'Classify substances into strong electrolytes, weak electrolytes, and non-electrolytes.',
+      id: 'conductivity-2',
+      text: 'Compare the conductivity of four prepared samples.',
     },
     {
-      id: 'cond-mechanism',
-      text: 'Explain electrical conduction in solutions through the migration of mobile hydrated ions.',
+      id: 'conductivity-3',
+      text: 'Explain why equal pH does not mean equal conductivity.',
+    },
+    {
+      id: 'conductivity-4',
+      text: 'Observe the effect of dilution while keeping dissolved salt amount unchanged.',
     },
   ],
+  modelNote:
+    'Draft dilute-solution model at 25 °C. The meter uses limiting ionic contributions, water autoionization and partial ionization of acetic acid (Ka 1.8 × 10⁻⁵). Cell constant 1 cm⁻¹ and 1.0 V RMS AC are assumed. Real ion interactions, frequency response and electrode film are omitted. Values are model estimates, not instrument calibration. Solid, molten and concentrated-acid tests are not included.',
 }
 
 /** 12. Reaction of Sodium with Water (Grade 2 Term 2) */

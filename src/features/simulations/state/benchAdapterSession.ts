@@ -34,6 +34,12 @@ import {
 import { indicatorResult, type IndicatorId } from '../lib/indicators.ts'
 import { phaseObservation, FLAME_COLORS } from '../lib/protocolObservations.ts'
 import {
+  freshCircuit,
+  solutionConductivity,
+  type ConductivityCircuit,
+} from '../lib/conductivity.ts'
+import { getVesselFill } from '../three/models/library/modelSpecs.ts'
+import {
   opticalObservation,
   freshLight,
   sameBenchContents,
@@ -48,7 +54,7 @@ import {
 
 type Evidence = { stepId: string; kind: 'transfer' | 'observe'; readingId?: string }
 interface BenchAdapterSnapshot {
-  schemaVersion: 2 | 3 | 4
+  schemaVersion: 2 | 3 | 4 | 5
   kind: 'bench-adapter'
   experimentId: string
   definitionId: string
@@ -56,6 +62,7 @@ interface BenchAdapterSnapshot {
   evidence: Evidence[]
   resumeIssue: boolean
   auxiliary?: {
+    circuit?: ConductivityCircuit
     flameExposureS?: number
     flameExposureStep?: string
     light: LightState
@@ -88,8 +95,18 @@ export function decodeBenchAdapterSession(
     if (
       !s ||
       s.kind !== 'bench-adapter' ||
-      ![2, 3, 4].includes(s.schemaVersion) ||
-      (s.schemaVersion !== 4 &&
+      ![2, 3, 4, 5].includes(s.schemaVersion) ||
+      (adapter.conductivity &&
+        (s.schemaVersion !== 5 ||
+          !s.auxiliary?.circuit ||
+          !['connected', 'powered', 'immersed', 'clean'].every(
+            (k) => typeof s.auxiliary!.circuit![k as keyof ConductivityCircuit] === 'boolean',
+          ) ||
+          !(
+            s.auxiliary.circuit.targetId === '' ||
+            adapter.conductivity.sampleIds.includes(s.auxiliary.circuit.targetId)
+          ))) ||
+      (s.schemaVersion < 4 &&
         !!(
           adapter.flame ||
           adapter.neutralization ||
@@ -204,6 +221,8 @@ export function createBenchAdapterSession(
   let resumeIssue = false
   let restored = false
   let light = freshLight()
+  let circuit = freshCircuit()
+  let rinsing = false
   let flameExposureS = 0,
     flameExposureStep = ''
   let valveOpen = false
@@ -248,8 +267,9 @@ export function createBenchAdapterSession(
       a = safety.getState()
     const layout = s.dragStart ?? s
     return {
-      schemaVersion: 4,
+      schemaVersion: 5,
       auxiliary: {
+        circuit: { ...circuit },
         light: { ...light },
         valveOpen,
         endpointSinceS,
@@ -345,6 +365,8 @@ export function createBenchAdapterSession(
       tapReceipt = null
   }
   const suspend = () => {
+    rinsing = false
+    circuit = { ...circuit, powered: false }
     if (adapter.flame) bench.getState().setLit(adapter.flame.burnerId, false)
     valveOpen = false
     bench.setState({ stirring: [] })
@@ -403,6 +425,8 @@ export function createBenchAdapterSession(
       autoRecord: null,
     })
     light = saved?.auxiliary?.light ?? freshLight()
+    circuit = { ...(saved?.auxiliary?.circuit ?? freshCircuit()), powered: false }
+    rinsing = false
     flameExposureS = saved?.auxiliary?.flameExposureS ?? 0
     flameExposureStep = saved?.auxiliary?.flameExposureStep ?? ''
     valveOpen = false
@@ -429,6 +453,88 @@ export function createBenchAdapterSession(
         .getState()
         .rows.find((row) => row.id === evidence.find((e) => e.stepId === stepId)?.readingId),
     lightState: () => light,
+    circuitState: () => circuit,
+    conductivityResult() {
+      const c = adapter.conductivity,
+        p = scene.getState().positions,
+        target = circuit.targetId
+      if (!c) return null
+      const aligned = !!(
+        p[c.apparatusId] &&
+        p[target] &&
+        scene.getState().placedIds.includes(c.apparatusId) &&
+        scene.getState().placedIds.includes(target) &&
+        Math.hypot(
+          p[c.apparatusId].x + 0.26 - p[target].x,
+          p[c.apparatusId].z - 0.1 - p[target].z,
+        ) < 0.05
+      )
+      const volume = readVolumeMl(core.chemistry, bench.getState().lab, target),
+        fill = getVesselFill(target.split('~')[0])
+      const contact = aligned && circuit.immersed && !!fill && fill.heightForVolume(volume) > 0.17
+      const kappa = solutionConductivity(core.chemistry, bench.getState().lab, target)
+      const ready =
+        matches() &&
+        circuit.connected &&
+        circuit.powered &&
+        circuit.clean &&
+        contact &&
+        kappa !== null
+      return {
+        ready,
+        kappa: ready ? kappa : null,
+        currentMa: ready ? (kappa! * c.voltageRms) / c.cellConstantPerCm : null,
+        contact,
+      }
+    },
+    operateCircuit(action: 'connect' | 'power' | 'place' | 'lift' | 'rinse', id?: string) {
+      const c = adapter.conductivity
+      if (!matches() || !c) return false
+      const fail = (s: string) => {
+        message = s
+        publish()
+        return false
+      }
+      if (bench.getState().pour) return fail('Wait for the liquid transfer to finish.')
+      if (action === 'connect') {
+        if (circuit.powered) return fail('Switch off before changing the circuit.')
+        circuit = { ...circuit, connected: !circuit.connected }
+      } else if (action === 'power') {
+        if (!circuit.powered && !circuit.connected) return fail('Connect the circuit first.')
+        circuit = { ...circuit, powered: !circuit.powered }
+      } else {
+        if (circuit.powered) return fail('Switch off before moving or rinsing electrodes.')
+        if (action === 'place') {
+          if (!id || !c.sampleIds.includes(id) || !scene.getState().positions[id])
+            return fail('Choose a sample beaker.')
+          if (circuit.immersed) return fail('Lift the electrodes before changing samples.')
+          if (!circuit.clean) return fail('Rinse the electrodes before testing another sample.')
+          const p = scene.getState().positions[id]
+          scene.setState((s) => ({
+            positions: { ...s.positions, [c.apparatusId]: { x: p.x - 0.26, z: p.z + 0.1 } },
+          }))
+          circuit = { ...circuit, targetId: id, immersed: true }
+        } else if (action === 'lift') {
+          circuit = { ...circuit, clean: circuit.immersed ? false : circuit.clean, immersed: false }
+          scene.setState((s) => ({
+            positions: {
+              ...s.positions,
+              [c.apparatusId]: adapter.initialLayout.positions[c.apparatusId],
+            },
+          }))
+        } else {
+          if (circuit.immersed) return fail('Lift the electrodes before rinsing.')
+          rinsing = true
+          if (!bench.getState().pourAmount(c.waterId, c.wasteId, 5)) {
+            rinsing = false
+            return fail('Not enough rinse water or waste space. Reset for a fresh trial.')
+          }
+        }
+      }
+      message = ''
+      changed()
+      return true
+    },
     currentDisplacementTrial: () =>
       adapter.displacement?.trials.find((t) =>
         core.guidedSteps?.[evidence.length]?.id.endsWith(t.id),
@@ -783,6 +889,20 @@ export function createBenchAdapterSession(
           return false
         }
       }
+      if (activity.kind === 'conductivity') {
+        const actual = session.conductivityResult()
+        if (
+          command.kind !== 'conductivity-reading' ||
+          circuit.targetId !== activity.containerId ||
+          !actual?.ready ||
+          Math.abs(command.value - actual.kappa!) > 0.00051
+        ) {
+          message =
+            'Use a connected circuit and clean, immersed electrodes. Switch on and copy the current meter reading.'
+          publish()
+          return false
+        }
+      }
       if (activity.kind === 'phase') {
         const actual = session.phaseResult(activity.containerId)
         if (
@@ -934,6 +1054,18 @@ export function createBenchAdapterSession(
           if (!b.pour && p.pour && pending) {
             const operation = pending
             pending = null
+            if (
+              rinsing &&
+              adapter.conductivity &&
+              operation.from === adapter.conductivity.waterId &&
+              operation.to === adapter.conductivity.wasteId
+            ) {
+              const delivered =
+                (b.lab.containers[operation.to]?.contents.water ?? 0) -
+                (operation.before.water ?? 0)
+              circuit = { ...circuit, clean: delivered >= 5 - 1e-6 }
+              rinsing = false
+            }
             const action = core.guidedSteps?.[evidence.length]?.expectedAction
             if (
               operation.guided &&
@@ -1003,6 +1135,11 @@ export function createBenchAdapterSession(
           publish()
         }
         return ok
+      }
+      if (adapter.conductivity && (circuit.powered || circuit.immersed)) {
+        message = 'Switch off and lift the electrodes before pouring.'
+        publish()
+        return false
       }
       if (
         !core.allowedEquipment.includes(command.from) ||
