@@ -157,24 +157,30 @@ export const heatDissolutionLearning: ExperimentLearningContent = {
 export const heatNeutralizationLearning: ExperimentLearningContent = {
   reviewStatus: 'draft',
   about: [
-    'Measure the standard molar enthalpy of neutralization when equal volumes of strong monoprotic acid and base are mixed.',
-    'For any strong acid and strong base, the net ionic reaction is the combination of hydronium and hydroxide ions into liquid water.',
-    'Because strong electrolytes are fully dissociated, the standard heat of neutralization has a constant negative value of approximately -57.3 kJ/mol.',
+    'Compare the recorded temperatures of prepared acid and base stocks before and after mixing in an insulated cup. Each nominal 50 mL stock is 1.0 M.',
+    'Neutralization begins during the actual pour. The temperature rise follows the amount of acid and base that react, not a preset animation.',
+    'Use your recorded temperatures, model solution mass and cup heat capacity to estimate molar heat of neutralization. Heat loss and reading time affect the result.',
   ],
   objectives: [
     {
-      id: 'neut-net-ionic',
-      text: 'Identify the net ionic reaction common to strong acid-strong base neutralizations.',
+      id: 'heatNeutralization-1',
+      text: 'Record both starting temperatures and the final cup temperature.',
     },
     {
-      id: 'neut-temperature',
-      text: 'Measure peak temperature rise when combining equimolar acid and base solutions.',
+      id: 'heatNeutralization-2',
+      text: 'Explain why acid–base neutralization releases heat.',
     },
     {
-      id: 'neut-enthalpy',
-      text: 'Calculate the molar heat of neutralization per mole of water produced.',
+      id: 'heatNeutralization-3',
+      text: 'Estimate heat per mole of water formed from actual readings.',
+    },
+    {
+      id: 'heatNeutralization-4',
+      text: 'Explain why a measured estimate need not equal a reference value.',
     },
   ],
+  modelNote:
+    'Draft model: approximate solution specific heat 4.18 J/g·°C, cup heat capacity 10 J/°C and reference reaction heat −57.3 kJ/mol near room temperature. The engine conserves full solution mass and thermally mixes incoming portions. Carrier-volume approximations omit contraction and dilution heat. No exact final temperature or official curriculum approval is claimed.',
 }
 
 /** 8. Flame Test Identification of Alkali Metals (Grade 2 Term 1) */

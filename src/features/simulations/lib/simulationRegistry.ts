@@ -1,4 +1,5 @@
 import { titrationBenchAdapter } from '../data/titrationBenchAdapter.ts'
+import { neutralizationBenchAdapter } from '../data/neutralizationBenchAdapter.ts'
 import { calorimetryBenchAdapter } from '../data/calorimetryBenchAdapter.ts'
 import { colloidsBenchAdapter } from '../data/colloidsBenchAdapter.ts'
 import { volumeBenchAdapter } from '../data/volumeBenchAdapter.ts'
@@ -67,6 +68,7 @@ const benchAdapters: readonly BenchAdapterDefinition[] = [
   colloidsBenchAdapter,
   titrationBenchAdapter,
   calorimetryBenchAdapter,
+  neutralizationBenchAdapter,
 ]
 
 export function isBenchAdapterForExperiment(
@@ -112,11 +114,14 @@ export const previewExperimentId = saltExperimentDefinition.experimentId
 /** All generic core experiment definitions available to the data-driven engine (L1 + L11). */
 export const allCoreExperiments: readonly CoreExperimentDefinition[] = [
   saltCoreExperiment,
-  ...l11CoreExperiments.filter((def) => def.experimentId !== 'exp-heat-dissolution-006'),
+  ...l11CoreExperiments.filter(
+    (def) => def.experimentId !== 'exp-heat-dissolution-006',
+  ),
   calorimetryBenchAdapter.core,
   volumeBenchAdapter.core,
   phBenchAdapter.core,
   colloidsBenchAdapter.core,
+  neutralizationBenchAdapter.core,
 ]
 
 export const coreExperimentRegistry: ReadonlyMap<string, CoreExperimentDefinition> = new Map(

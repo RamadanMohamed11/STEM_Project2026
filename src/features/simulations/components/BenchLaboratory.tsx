@@ -17,6 +17,7 @@ import {
 } from '../state/benchAdapterSession'
 import { BenchLearningResults } from './BenchLearningResults'
 import { CalorimetryControls } from './CalorimetryActivity'
+import { NeutralizationControls, FlameControls, PhaseControls } from './BenchProtocolActivities'
 import { TitrationControls } from './TitrationActivity'
 import { BenchReadingActivity } from './BenchReadingActivity'
 import { useMeasurementLogStore } from '../state/useMeasurementLogStore'
@@ -91,10 +92,15 @@ function ActiveBenchLaboratory({
   const step = session.core.guidedSteps?.[status.stepIndex]
   const expected = step?.expectedAction
   const showPour =
-    mode === 'free' ||
-    (session.adapter.calorimetry
-      ? expected?.kind === 'transfer' && expected.substanceId === 'water'
-      : !session.adapter.titration || status.stepIndex === 0)
+    !session.adapter.flame &&
+    (mode === 'free' ||
+      (session.adapter.neutralization || session.adapter.displacement
+        ? expected?.kind === 'transfer' &&
+          readings.some((r) => r.id === expected.from && r.unit === 'mL') &&
+          !session.adapter.displacement?.trials.some((t) => t.halogenStockId === expected.from)
+        : session.adapter.calorimetry
+          ? expected?.kind === 'transfer' && expected.substanceId === 'water'
+          : !session.adapter.titration || status.stepIndex === 0))
   const [custom, setCustom] = useState<{ from: string; to: string; amount: string } | null>(null)
   const from =
     custom?.from ??
@@ -107,16 +113,15 @@ function ActiveBenchLaboratory({
     (expected?.kind === 'transfer' && readings.some((r) => r.id === expected.to && r.unit === 'mL')
       ? expected.to
       : (readings.filter((r) => r.unit === 'mL')[1]?.id ?? ''))
+  const defaultAmount =
+    expected?.kind === 'transfer' && status.stepIndex > 0
+      ? Math.min(
+          session.adapter.initialPourMl ?? 40,
+          readings.find((r) => r.id === from)?.volumeMl ?? 0,
+        )
+      : (session.adapter.initialPourMl ?? 40)
   const amount =
-    custom?.amount ??
-    String(
-      expected?.kind === 'transfer' && status.stepIndex > 0
-        ? Math.min(
-            session.adapter.initialPourMl ?? 40,
-            readings.find((r) => r.id === from)?.volumeMl ?? 0,
-          )
-        : (session.adapter.initialPourMl ?? 40),
-    )
+    custom?.amount ?? String(session.adapter.transferAmountsMl?.[step?.id ?? ''] ?? defaultAmount)
   const update = (patch: Partial<{ from: string; to: string; amount: string }>) =>
     setCustom({ from, to, amount, ...patch })
   const [optionsOpen, setOptionsOpen] = useState(false)
@@ -167,7 +172,7 @@ function ActiveBenchLaboratory({
           {readings
             .map(
               (r) =>
-                `${r.label}: ${r.unit === 'g' ? r.massG.toFixed(2) + ' grams' : r.volumeMl.toFixed(1) + ' millilitres'}`,
+                `${r.label}: ${r.unit === 'g' ? r.massG.toFixed(session?.adapter.flame ? 3 : 2) + ' grams' : r.volumeMl.toFixed(1) + ' millilitres'}`,
             )
             .join('. ')}
           . Use the experiment controls to transfer liquid.
@@ -177,7 +182,7 @@ function ActiveBenchLaboratory({
           benchSession={session}
           descriptionId="adapter-bench-description"
         />
-        <BenchLiquidsController />
+        <BenchLiquidsController session={session} />
         <SafetyAlertToast />
       </div>
       <section
@@ -211,13 +216,19 @@ function ActiveBenchLaboratory({
                 <dt>{r.label}</dt>
                 <dd>
                   <output aria-label={`${r.label} ${r.unit === 'g' ? 'mass' : 'volume'}`}>
-                    {r.unit === 'g' ? r.massG.toFixed(2) : r.volumeMl.toFixed(1)} {r.unit}
+                    {r.unit === 'g'
+                      ? r.massG.toFixed(session?.adapter.flame ? 3 : 2)
+                      : r.volumeMl.toFixed(1)}{' '}
+                    {r.unit}
                   </output>
                 </dd>
               </div>
             ))}
         </dl>
         {session.adapter.calorimetry && <CalorimetryControls session={session} />}
+        {session.adapter.neutralization && <NeutralizationControls session={session} />}
+        {session.adapter.flame && <FlameControls session={session} />}
+        {session.adapter.displacement && <PhaseControls session={session} />}
         {session.adapter.titration && <TitrationControls session={session} />}
         {activity && (
           <BenchReadingActivity
@@ -348,8 +359,10 @@ export function BenchAdapterResults({
               <div key={r.id}>
                 <dt>{r.label}</dt>
                 <dd>
-                  {r.unit === 'g' ? r.massG.toFixed(2) : r.volumeMl.toFixed(1)} {r.unit} ·{' '}
-                  {r.temperatureC.toFixed(1)} °C
+                  {r.unit === 'g'
+                    ? r.massG.toFixed(session?.adapter.flame ? 3 : 2)
+                    : r.volumeMl.toFixed(1)}{' '}
+                  {r.unit} · {r.temperatureC.toFixed(1)} °C
                 </dd>
               </div>
             ))}

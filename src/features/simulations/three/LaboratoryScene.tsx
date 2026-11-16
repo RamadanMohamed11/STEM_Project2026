@@ -127,7 +127,7 @@ export default function LaboratoryScene({
           <WasteBinMarker />
           <BenchPourEffects />
           {benchSession && <BenchExperimentVisuals session={benchSession} />}
-          <BenchHeatingEffects />
+          <BenchHeatingEffects session={benchSession} />
           <ReactionEffectsLayer resolve={benchEffectAnchor} />
           <EquipmentAffordanceHints />
           {saltEffects && <SimulationSceneEffects />}

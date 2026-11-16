@@ -2,12 +2,13 @@ import { useEffect } from 'react'
 import { useBenchLiquidsStore } from '../state/useBenchLiquidsStore'
 import { useLabSceneStore } from '../state/useLabSceneStore'
 import { useReactionEffectsStore } from '../state/useReactionEffectsStore'
+import type { BenchAdapterSession } from '../state/benchAdapterSession'
 
 /**
  * L5: keeps the practice-liquid containers in step with the bench and runs the pour clock.
  * Mount once beside the scene. Escape, a hidden tab or leaving the window straightens a pour.
  */
-export function BenchLiquidsController() {
+export function BenchLiquidsController({ session }: { session?: BenchAdapterSession } = {}) {
   useEffect(() => {
     const liquids = useBenchLiquidsStore.getState
     liquids().sync(useLabSceneStore.getState().placedIds)
@@ -16,8 +17,11 @@ export function BenchLiquidsController() {
     const loop = (now: number) => {
       const state = liquids()
       const dt = Math.min(100, now - last)
-      if (state.pour || state.readout) state.tick(dt)
-      state.react(dt, useLabSceneStore.getState().relationships)
+      if (!session || !document.hidden) {
+        if (state.pour || state.readout) state.tick(dt)
+        state.react(dt, useLabSceneStore.getState().relationships, session?.instrumentHeating())
+        session?.tickInstruments(dt)
+      }
       last = now
       frame = requestAnimationFrame(loop)
     }
@@ -41,6 +45,6 @@ export function BenchLiquidsController() {
       liquids().straighten()
       useReactionEffectsStore.getState().clear()
     }
-  }, [])
+  }, [session])
   return null
 }

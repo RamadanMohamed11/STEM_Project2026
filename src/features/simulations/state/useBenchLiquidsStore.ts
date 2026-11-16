@@ -100,7 +100,11 @@ interface BenchLiquidsState {
   straighten: () => void
   tick: (dtMs: number) => void
   /** L6/L7: runs the engine (heating, boiling, reactions); effect events drive the visuals. */
-  react: (dtMs: number, relationships?: Readonly<Record<string, SpatialRelationship>>) => void
+  react: (
+    dtMs: number,
+    relationships?: Readonly<Record<string, SpatialRelationship>>,
+    instrumentHeating?: Readonly<Record<string, number>>,
+  ) => void
   /** L7: light or put out a burner on the bench. */
   setLit: (
     burnerId: string,
@@ -310,7 +314,7 @@ export const useBenchLiquidsStore = create<BenchLiquidsState>()((set, get) => ({
       !state.configuration ||
       benchSolidCapacityG(from) === null ||
       !state.ids.includes(to) ||
-      !state.lidOpenIds.includes(to) ||
+      (instanceTypeId(to) === 'calorimeter' && !state.lidOpenIds.includes(to)) ||
       state.pour ||
       !Number.isFinite(g) ||
       g <= 0 ||
@@ -318,6 +322,7 @@ export const useBenchLiquidsStore = create<BenchLiquidsState>()((set, get) => ({
       state.definition.substances.find((s) => s.id === substanceId)?.state !== 'solid'
     )
       return false
+    if (state.checkHotTouch(from, {}) || state.checkHotTouch(to, {})) return false
     const source = state.definition.substances.find((s) => s.id === substanceId)
     if (source?.incompatibleWith?.some((id) => (state.lab.containers[to]?.contents[id] ?? 0) > 0))
       return false
@@ -596,14 +601,15 @@ export const useBenchLiquidsStore = create<BenchLiquidsState>()((set, get) => ({
     })
   },
 
-  react: (dtMs, relationships = {}) => {
+  react: (dtMs, relationships = {}, instrumentHeating = {}) => {
     const state = get()
     const { definition, lab } = state
     const dt = Math.min(0.25, Math.max(0, Number.isFinite(dtMs) ? dtMs / 1000 : 0))
     if (dt <= 0 || !state.ids.length) return
-    const heating = heatingConditions(state.ids, relationships, state.lit, (id) =>
-      benchVolumeMl(state, id),
-    )
+    const heating = {
+      ...heatingConditions(state.ids, relationships, state.lit, (id) => benchVolumeMl(state, id)),
+      ...instrumentHeating,
+    }
     const settled =
       !definition.reactions.length &&
       !definition.processes.some((p) => p.kind === 'dissolution') &&
@@ -622,12 +628,19 @@ export const useBenchLiquidsStore = create<BenchLiquidsState>()((set, get) => ({
     // An empty vessel has no boiling point to hold it; glass on a flame stays below ~300 °C here.
     let next = result.state
     for (const id of Object.keys(heating))
-      if ((next.containers[id]?.temperatureC ?? 0) > MAX_GLASS_C)
+      if (
+        (next.containers[id]?.temperatureC ?? 0) >
+        (definition.containers.find((c) => c.id === id)?.maxTemperatureC ?? MAX_GLASS_C)
+      )
         next = {
           ...next,
           containers: {
             ...next.containers,
-            [id]: { ...next.containers[id], temperatureC: MAX_GLASS_C },
+            [id]: {
+              ...next.containers[id],
+              temperatureC:
+                definition.containers.find((c) => c.id === id)?.maxTemperatureC ?? MAX_GLASS_C,
+            },
           },
         }
     set({ lab: next })
@@ -635,6 +648,7 @@ export const useBenchLiquidsStore = create<BenchLiquidsState>()((set, get) => ({
     // L9: continuous safety checks on heated vessels (boiling dry, closed containers).
     for (const id of Object.keys(heating)) {
       const container = definition.containers.find((entry) => entry.id === id)
+      if (container?.capacity.unit === 'g') continue // Heated solid tools are not dry liquid vessels.
       useLabSafetyStore.getState().report({
         type: 'heating',
         vesselId: id,

@@ -46,6 +46,9 @@ export function EquipmentRenderer({
       snapElevation(entry.id, state.relationships) +
       (benchSession?.adapter.titration?.flaskId === entry.id
         ? benchSession.adapter.titration.flaskLiftM
+        : 0) +
+      (benchSession?.adapter.flame?.loopId === entry.id && benchSession.flameInPosition()
+        ? 0.55
         : 0),
   )
   const waterMl = useSaltSimulationStore((state) =>
@@ -61,6 +64,13 @@ export function EquipmentRenderer({
     (state) => state.configuration?.containers.find((c) => c.id === entry.id)?.label,
   )
   const lidOpen = useBenchLiquidsStore((s) => s.lidOpenIds.includes(entry.id))
+  const phaseState = useBenchLiquidsStore((s) =>
+    benchSession?.adapter.displacement?.trials.some((t) => t.sampleId === entry.id)
+      ? s.lab.containers[entry.id]?.contents
+      : null,
+  )
+  const phaseMixing = useBenchLiquidsStore((s) => s.stirring.includes(entry.id))
+  const phase = phaseState && benchSession?.phaseResult(entry.id)
   const solidG = useBenchLiquidsStore((s) =>
     benchSolidCapacityG(entry.id) !== null
       ? Object.values(s.lab.containers[entry.id]?.contents ?? {}).reduce((sum, n) => sum + n, 0)
@@ -235,6 +245,17 @@ export function EquipmentRenderer({
                 liquidColor={benchTint}
                 lidOpen={lidOpen}
                 solidG={solidG}
+                layers={
+                  phase
+                    ? {
+                        aqueousMl: phase.aqueousMl,
+                        organicMl: phase.organicMl,
+                        aqueousColor: phase.aqueousColor,
+                        organicColor: phase.color,
+                        mixing: phaseMixing,
+                      }
+                    : undefined
+                }
                 stopcockOpen={
                   entry.id === benchSession?.adapter.titration?.buretteId
                     ? benchSession.titrationState().valveOpen
@@ -254,7 +275,7 @@ export function EquipmentRenderer({
               zIndexRange={[19, 0]}
             >
               <span
-                className={`whitespace-nowrap rounded bg-[#0d1b2a]/90 px-2 py-1 text-xs text-white ${selected || hovered ? '' : 'hidden sm:block'}`}
+                className={`whitespace-nowrap rounded bg-[#0d1b2a]/90 px-2 py-1 text-xs text-white ${selected || hovered ? '' : benchSession?.adapter.flame || benchSession?.adapter.displacement ? 'hidden' : 'hidden sm:block'}`}
               >
                 {adapterLabel}
                 {modelTemperature !== undefined ? ` · ${modelTemperature} °C` : ''}

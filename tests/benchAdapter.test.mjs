@@ -170,7 +170,7 @@ function setup() {
   }
 }
 
-test('adapter validation checks model mapping, supported actions and matching identity; production registers the six reviewed laboratories', () => {
+test('adapter validation checks model mapping, supported actions and matching identity; production registers the 7 reviewed laboratories', () => {
   assert.deepEqual(validateBenchAdapter(fixture), [])
   assert.deepEqual(getRegisteredExperimentIds(), [
     'exp-salt-water-001',
@@ -179,8 +179,9 @@ test('adapter validation checks model mapping, supported actions and matching id
     'exp-colloids-004',
     'exp-titration-005',
     'exp-heat-dissolution-006',
+    'exp-heat-neutralization-007',
   ])
-  assert.equal(allCoreExperiments.length, 10)
+  assert.equal(allCoreExperiments.length, 11)
   const volume = egyptianExperiments.find((e) => e.id === fixture.core.experimentId)
   assert.equal(
     isBenchAdapterForExperiment(volume, fixture),

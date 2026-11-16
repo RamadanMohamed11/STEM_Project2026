@@ -1,4 +1,5 @@
 import { TemperatureActivity } from './CalorimetryActivity'
+import { FlameReading, PhaseReading } from './BenchProtocolActivities'
 import { BuretteActivity } from './TitrationActivity'
 import { OpticalActivity } from './OpticalActivity'
 import { useState } from 'react'
@@ -18,6 +19,9 @@ export function BenchReadingActivity({
   activity: Activity
   disabled: boolean
 }) {
+  if (activity.kind === 'flame') return <FlameReading session={session} disabled={disabled} />
+  if (activity.kind === 'phase')
+    return <PhaseReading session={session} containerId={activity.containerId} disabled={disabled} />
   if (activity.kind === 'temperature')
     return (
       <TemperatureActivity
@@ -179,8 +183,9 @@ function IndicatorActivity({
     >
       <h2 className="font-semibold">Test the Indicator</h2>
       <p>
-        Prepared virtual samples: 0.001 M HCl, water, and 0.001 M NaOH. Do not mix samples. Colors
-        are a simplified guide.
+        {session.adapter.oxideComparison
+          ? 'Prepared virtual samples: water, an MgO-derived suspension, and dissolved CO₂. Do not mix samples. Colors are a simplified guide.'
+          : 'Prepared virtual samples: 0.001 M HCl, water, and 0.001 M NaOH. Do not mix samples. Colors are a simplified guide.'}
       </p>
       <div className="flex flex-wrap items-end gap-2">
         <label className="flex flex-col gap-1">

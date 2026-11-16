@@ -7,7 +7,7 @@
  * in grams (g). Quantities are simplified teaching models, not calibrated measurements.
  */
 
-export type PhysicalState = 'solid' | 'liquid' | 'aqueous' | 'gas'
+export type PhysicalState = 'solid' | 'liquid' | 'aqueous' | 'gas' | 'dissolved'
 export type QuantityUnit = 'g' | 'mL'
 
 export interface SubstanceDefinition {
@@ -26,7 +26,8 @@ export interface SubstanceDefinition {
   /** °C. Liquids at or above this temperature can evaporate (see EvaporationProcess). */
   boilingPointC?: number
   /** Simple strong acid/base model for pH readings. */
-  acidBase?: { type: 'acid' | 'base'; equivalentsPerMol: number }
+  acidBase?: { type: 'acid' | 'base'; equivalentsPerMol: number; dissociationConstant?: number }
+  phase?: 'aqueous' | 'organic'
   /** Hazard ids from the safety catalogue (e.g. 'corrosive', 'flammable'). */
   hazards?: readonly string[]
   /** L9: a concentrated reagent (e.g. conc. H₂SO₄): adding water to it is a safety mistake. */
@@ -67,6 +68,8 @@ export interface ContentEntry {
 }
 
 export interface ContainerDefinition {
+  /** Optional instrument temperature ceiling; ordinary glass keeps its existing limit. */
+  maxTemperatureC?: number
   /** Optional calorimeter model. Default containers retain the original temperature behavior. */
   thermal?: { specificHeatJPerG: number; cupHeatCapacityJPerK: number; coolingPerSecond: number }
   /** Engine id; usually equals the inventory/equipment id that represents it. */
@@ -113,7 +116,16 @@ export interface EvaporationProcess {
   rateMlPerSecond: number
 }
 
-export type PhysicalProcess = DissolutionProcess | EvaporationProcess
+export interface PartitionProcess {
+  kind: 'partition'
+  id: string
+  aqueousId: string
+  organicId: string
+  /** Illustrative organic/aqueous concentration ratio, not measured data. */
+  distributionRatio: number
+  ratePerSecond: number
+}
+export type PhysicalProcess = DissolutionProcess | EvaporationProcess | PartitionProcess
 
 export type EffectKind =
   'colorChange' | 'precipitate' | 'gas' | 'flame' | 'smoke' | 'heat' | 'explosion' | 'dissolve'
@@ -132,6 +144,8 @@ export interface ReactionConditions {
  * (in the substance's unit) and produces each product `amount`. Mass must be conserved.
  */
 export interface ReactionRule {
+  /** Heat per stoichiometric extent, used only in a configured calorimeter (negative releases heat). */
+  enthalpyKjPerExtent?: number
   id: string
   label: string
   /** Display only, e.g. 'AgNO₃(aq) + NaCl(aq) → AgCl(s) + NaNO₃(aq)'. */

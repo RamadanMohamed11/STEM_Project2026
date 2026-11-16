@@ -32,6 +32,7 @@ import {
 } from './labSessionPersistence.ts'
 
 import { indicatorResult, type IndicatorId } from '../lib/indicators.ts'
+import { phaseObservation, FLAME_COLORS } from '../lib/protocolObservations.ts'
 import {
   opticalObservation,
   freshLight,
@@ -47,7 +48,7 @@ import {
 
 type Evidence = { stepId: string; kind: 'transfer' | 'observe'; readingId?: string }
 interface BenchAdapterSnapshot {
-  schemaVersion: 2 | 3
+  schemaVersion: 2 | 3 | 4
   kind: 'bench-adapter'
   experimentId: string
   definitionId: string
@@ -55,6 +56,8 @@ interface BenchAdapterSnapshot {
   evidence: Evidence[]
   resumeIssue: boolean
   auxiliary?: {
+    flameExposureS?: number
+    flameExposureStep?: string
     light: LightState
     valveOpen?: boolean
     endpointSinceS?: number | null
@@ -85,9 +88,23 @@ export function decodeBenchAdapterSession(
     if (
       !s ||
       s.kind !== 'bench-adapter' ||
-      ![2, 3].includes(s.schemaVersion) ||
+      ![2, 3, 4].includes(s.schemaVersion) ||
+      (s.schemaVersion !== 4 &&
+        !!(
+          adapter.flame ||
+          adapter.neutralization ||
+          adapter.displacement ||
+          adapter.oxideComparison
+        )) ||
+      (adapter.flame &&
+        (!Number.isFinite(s.auxiliary?.flameExposureS) ||
+          Number(s.auxiliary?.flameExposureS) < 0 ||
+          Number(s.auxiliary?.flameExposureS) > adapter.flame.exposureSeconds ||
+          typeof s.auxiliary?.flameExposureStep !== 'string' ||
+          (s.auxiliary.flameExposureStep !== '' &&
+            !core.guidedSteps?.some((step) => step.id === s.auxiliary!.flameExposureStep)))) ||
       (s.schemaVersion === 2 && !!(adapter.optics || adapter.titration || adapter.calorimetry)) ||
-      (s.schemaVersion === 3 &&
+      (s.schemaVersion >= 3 &&
         (!s.auxiliary?.light ||
           typeof s.auxiliary.light.on !== 'boolean' ||
           !['through', 'above'].includes(s.auxiliary.light.alignment) ||
@@ -144,6 +161,25 @@ export function decodeBenchAdapterSession(
     )
       return null
     if (
+      s.evidence.some((e) => {
+        const activity = adapter.activities?.[e.stepId],
+          row = s.measurements.rows.find((r) => r.id === e.readingId)
+        if (activity?.kind === 'flame')
+          return (
+            row?.value !==
+            adapter.flame?.samples.find((sample) => sample.id === activity.sampleId)?.colorCode
+          )
+        if (activity?.kind === 'phase' && !s.resumeIssue) {
+          const actual = phaseObservation(adapter, s.bench.lab, activity.containerId)
+          return (
+            !actual?.ready || row?.value !== actual.colorCode + (actual.reactionOccurred ? 10 : 0)
+          )
+        }
+        return false
+      })
+    )
+      return null
+    if (
       s.evidence.length === core.guidedSteps?.length &&
       !evaluateCriteria(core.chemistry, s.bench.lab, core.successCriteria)
     )
@@ -168,6 +204,8 @@ export function createBenchAdapterSession(
   let resumeIssue = false
   let restored = false
   let light = freshLight()
+  let flameExposureS = 0,
+    flameExposureStep = ''
   let valveOpen = false
   let endpointSinceS: number | null = null
   let tapReceipt: { from: string; to: string; beforeMl: number; guided: boolean } | null = null
@@ -179,6 +217,7 @@ export function createBenchAdapterSession(
     from: string
     to: string
     before: Record<string, number>
+    sourceBefore: Record<string, number>
     guided: boolean
   } | null = null
   let freeLab: LabState | null = null
@@ -194,6 +233,9 @@ export function createBenchAdapterSession(
     matches() &&
     evidence.length === core.guidedSteps?.length &&
     !resumeIssue &&
+    (!adapter.flame ||
+      (!bench.getState().lit.includes(adapter.flame.burnerId) &&
+        (bench.getState().lab.containers[adapter.flame.loopId]?.temperatureC ?? 0) < 50)) &&
     evaluateCriteria(core.chemistry, bench.getState().lab, core.successCriteria) &&
     evidence.every(
       (e) =>
@@ -206,8 +248,15 @@ export function createBenchAdapterSession(
       a = safety.getState()
     const layout = s.dragStart ?? s
     return {
-      schemaVersion: 3,
-      auxiliary: { light: { ...light }, valveOpen, endpointSinceS, lidOpenIds: b.lidOpenIds },
+      schemaVersion: 4,
+      auxiliary: {
+        light: { ...light },
+        valveOpen,
+        endpointSinceS,
+        lidOpenIds: b.lidOpenIds,
+        flameExposureS,
+        flameExposureStep,
+      },
       kind: 'bench-adapter',
       experimentId: core.experimentId,
       definitionId: core.id,
@@ -296,6 +345,7 @@ export function createBenchAdapterSession(
       tapReceipt = null
   }
   const suspend = () => {
+    if (adapter.flame) bench.getState().setLit(adapter.flame.burnerId, false)
     valveOpen = false
     bench.setState({ stirring: [] })
     if (tapReceipt?.guided) resumeIssue = true
@@ -353,10 +403,13 @@ export function createBenchAdapterSession(
       autoRecord: null,
     })
     light = saved?.auxiliary?.light ?? freshLight()
+    flameExposureS = saved?.auxiliary?.flameExposureS ?? 0
+    flameExposureStep = saved?.auxiliary?.flameExposureStep ?? ''
     valveOpen = false
     endpointSinceS = saved?.auxiliary?.valveOpen ? null : (saved?.auxiliary?.endpointSinceS ?? null)
     tapReceipt = null
     bench.setState({ lidOpenIds: saved?.auxiliary?.lidOpenIds ?? [] })
+    if (adapter.flame) bench.getState().setLit(adapter.flame.burnerId, false)
     evidence = saved?.evidence ?? []
     resumeIssue = saved?.resumeIssue ?? false
     freeLab = null
@@ -376,6 +429,160 @@ export function createBenchAdapterSession(
         .getState()
         .rows.find((row) => row.id === evidence.find((e) => e.stepId === stepId)?.readingId),
     lightState: () => light,
+    currentDisplacementTrial: () =>
+      adapter.displacement?.trials.find((t) =>
+        core.guidedSteps?.[evidence.length]?.id.endsWith(t.id),
+      ) ?? adapter.displacement?.trials.at(-1),
+    phaseResult: (id: string) =>
+      phaseObservation(adapter, bench.getState().lab, id, bench.getState().stirring.includes(id)),
+    flameInPosition() {
+      const f = adapter.flame,
+        p = scene.getState().positions
+      return !!(
+        f &&
+        p[f.loopId] &&
+        p[f.burnerId] &&
+        scene.getState().placedIds.includes(f.loopId) &&
+        scene.getState().placedIds.includes(f.burnerId) &&
+        Math.hypot(p[f.loopId].x + 0.23 - p[f.burnerId].x, p[f.loopId].z - p[f.burnerId].z) < 0.05
+      )
+    },
+    flameResult() {
+      const f = adapter.flame
+      if (!f) return null
+      const samples = f.samples.filter(
+        (s) => (bench.getState().lab.containers[f.loopId]?.contents[s.substanceId] ?? 0) > 1e-9,
+      )
+      const sample = samples.length === 1 ? samples[0] : null
+      const emitting =
+        !!sample && session.flameInPosition() && bench.getState().lit.includes(f.burnerId)
+      return {
+        sample,
+        emitting,
+        colorCode: emitting ? sample!.colorCode : samples.length > 1 ? 5 : 0,
+        color: emitting ? sample!.color : '#318fef',
+        colorName: emitting ? sample!.colorName : FLAME_COLORS[samples.length > 1 ? 5 : 0],
+        exposureS: flameExposureS,
+        temperatureC: bench.getState().lab.containers[f.loopId]?.temperatureC ?? 25,
+      }
+    },
+    instrumentHeating() {
+      return adapter.flame &&
+        session.flameInPosition() &&
+        bench.getState().lit.includes(adapter.flame.burnerId)
+        ? { [adapter.flame.loopId]: 700 }
+        : {}
+    },
+    tickInstruments(dtMs: number) {
+      const activity = session.activity(),
+        f = adapter.flame
+      if (
+        !matches() ||
+        !f ||
+        activity?.kind !== 'flame' ||
+        !session.flameResult()?.emitting ||
+        safety.getState().mode !== 'guided'
+      )
+        return
+      const step = core.guidedSteps![evidence.length].id
+      if (flameExposureStep !== step) {
+        flameExposureS = 0
+        flameExposureStep = step
+      }
+      const next = Math.min(
+        f.exposureSeconds,
+        flameExposureS + Math.max(0, Math.min(0.25, dtMs / 1000)),
+      )
+      if (next !== flameExposureS) {
+        flameExposureS = next
+        changed()
+      }
+    },
+    holdFlameLoop(on: boolean) {
+      const f = adapter.flame,
+        p = f && scene.getState().positions[f.burnerId]
+      if (!matches() || !f || !p) return false
+      // A dedicated insulated-handle action; direct bare-hand hot movement remains blocked.
+      scene.setState((s) => ({
+        positions: {
+          ...s.positions,
+          [f.loopId]: on ? { x: p.x - 0.23, z: p.z } : adapter.initialLayout.positions[f.loopId],
+        },
+      }))
+      changed()
+      return true
+    },
+    transferFlameTrace(stockId?: string) {
+      const f = adapter.flame
+      if (!matches() || !f) return false
+      const fail = (text: string) => {
+        message = text
+        publish()
+        return false
+      }
+      if (
+        session.flameInPosition() ||
+        bench.getState().lit.includes(f.burnerId) ||
+        (bench.getState().lab.containers[f.loopId]?.temperatureC ?? 0) >= 50
+      )
+        return fail('Put out the burner, move the loop to rest and wait until it is below 50 °C.')
+      const sample = stockId
+        ? f.samples.find((s) => s.stockId === stockId)
+        : f.samples.find(
+            (s) => (bench.getState().lab.containers[f.loopId]?.contents[s.substanceId] ?? 0) > 0,
+          )
+      if (!sample) return fail('Choose an available sample trace.')
+      const from = stockId ?? f.loopId,
+        to = stockId ? f.loopId : f.wasteId
+      const action = core.guidedSteps?.[evidence.length]?.expectedAction
+      if (
+        safety.getState().mode === 'guided' &&
+        (resumeIssue || action?.kind !== 'transfer' || action.from !== from || action.to !== to)
+      )
+        return fail('Finish the current guided action first.')
+      if (stockId && readMassG(core.chemistry, bench.getState().lab, f.loopId) > 1e-9)
+        return fail('Clear the used trace before loading another sample.')
+      if (!bench.getState().transferSolid(from, to, sample.substanceId, sample.grams))
+        return fail('This trace transfer is unavailable.')
+      flameExposureS = 0
+      flameExposureStep = ''
+      validateAction({ kind: 'transfer', from, to })
+      changed()
+      return true
+    },
+    addHalogen() {
+      const trial = session.currentDisplacementTrial(),
+        action = core.guidedSteps?.[evidence.length]?.expectedAction
+      if (!matches() || !trial) return false
+      if (
+        safety.getState().mode === 'guided' &&
+        (resumeIssue ||
+          action?.kind !== 'transfer' ||
+          action.from !== trial.halogenStockId ||
+          action.to !== trial.sampleId)
+      ) {
+        message = 'Prepare the correct sample before adding its halogen.'
+        publish()
+        return false
+      }
+      const from = trial.halogenStockId,
+        to = trial.sampleId
+      tapReceipt = {
+        from,
+        to,
+        beforeMl: readVolumeMl(core.chemistry, bench.getState().lab, from),
+        guided: safety.getState().mode === 'guided',
+      }
+      if (!bench.getState().dispenseLiquid(from, to, trial.reagentMl)) {
+        tapReceipt = null
+        message = 'The prepared halogen dose is unavailable.'
+        publish()
+        return false
+      }
+      validateTap()
+      changed()
+      return true
+    },
     addSolid(from: string, to: string, g: number) {
       const trial = adapter.calorimetry?.trials.find((t) => t.stockId === from && t.cupId === to)
       if (!matches() || !trial) return false
@@ -560,6 +767,48 @@ export function createBenchAdapterSession(
           return false
         }
       }
+      if (activity.kind === 'flame') {
+        const f = session.flameResult(),
+          sample = adapter.flame!.samples.find((s) => s.id === activity.sampleId)
+        if (
+          !f?.emitting ||
+          f.sample?.id !== sample?.id ||
+          f.exposureS < adapter.flame!.exposureSeconds ||
+          command.kind !== 'flame-reading' ||
+          command.value !== f.colorCode
+        ) {
+          message =
+            'Use the correct sample in the lit flame for 3 model seconds, then match the observed color.'
+          publish()
+          return false
+        }
+      }
+      if (activity.kind === 'phase') {
+        const actual = session.phaseResult(activity.containerId)
+        if (
+          !actual?.ready ||
+          command.kind !== 'phase-reading' ||
+          command.value !== actual.colorCode ||
+          command.reactionOccurred !== actual.reactionOccurred
+        ) {
+          message =
+            'Mix until transfer is complete, stop mixing, and compare the upper layer with the original halogen color.'
+          publish()
+          return false
+        }
+      }
+      if (
+        adapter.neutralization &&
+        core.guidedSteps?.[evidence.length]?.id === adapter.neutralization.baseBaselineStepId
+      ) {
+        const first = session.stepReading(adapter.neutralization.baselineStepId)
+        if (!first || Math.abs(first.value - command.value) > 0.2) {
+          message =
+            'The two stocks need starting temperatures within 0.2 °C. Reset for a fresh trial.'
+          publish()
+          return false
+        }
+      }
       if (activity.kind === 'optical') {
         const observation = session.opticalResult(activity.containerId)
         if (!observation?.illuminated) {
@@ -587,8 +836,13 @@ export function createBenchAdapterSession(
           instrument: readingInstrument(activity),
           quantity: readingQuantity(activity),
           targetId: activity.containerId,
-          targetLabel: core.chemistry.containers.find((c) => c.id === activity.containerId)!.label,
-          value: command.value,
+          targetLabel:
+            activity.kind === 'flame'
+              ? (adapter.flame!.samples.find((s) => s.id === activity.sampleId)?.label ??
+                'Flame sample')
+              : core.chemistry.containers.find((c) => c.id === activity.containerId)!.label,
+          value:
+            command.value + (command.kind === 'phase-reading' && command.reactionOccurred ? 10 : 0),
         },
         Date.now(),
       )
@@ -674,6 +928,7 @@ export function createBenchAdapterSession(
               from: b.pour.sourceId,
               to: b.pour.targetId,
               before: { ...b.lab.containers[b.pour.targetId].contents },
+              sourceBefore: { ...b.lab.containers[b.pour.sourceId].contents },
               guided: safety.getState().mode === 'guided',
             }
           if (!b.pour && p.pour && pending) {
@@ -683,8 +938,11 @@ export function createBenchAdapterSession(
             if (
               operation.guided &&
               action?.kind === 'transfer' &&
-              (b.lab.containers[operation.to]?.contents[action.substanceId] ?? 0) >
-                (operation.before[action.substanceId] ?? 0)
+              ((b.lab.containers[operation.to]?.contents[action.substanceId] ?? 0) >
+                (operation.before[action.substanceId] ?? 0) ||
+                (adapter.neutralization &&
+                  (b.lab.containers[operation.from]?.contents[action.substanceId] ?? 0) <
+                    (operation.sourceBefore[action.substanceId] ?? 0)))
             )
               validateAction({ kind: 'transfer', from: operation.from, to: operation.to })
           }
@@ -763,6 +1021,40 @@ export function createBenchAdapterSession(
         const contents = bench.getState().lab.containers[command.to]?.contents ?? {}
         if ((contents[trial.soluteId] ?? 0) + (contents[trial.dissolvedId] ?? 0) > 0) {
           message = 'Do not pour water onto the solute. Reset Experiment for a fresh trial.'
+          publish()
+          return false
+        }
+      }
+      if (
+        adapter.neutralization &&
+        command.to === adapter.neutralization.cupId &&
+        !bench.getState().lidOpenIds.includes(command.to)
+      ) {
+        message = 'Open the cup lid before pouring.'
+        publish()
+        return false
+      }
+      if (
+        adapter.neutralization &&
+        safety.getState().mode === 'guided' &&
+        command.from === adapter.neutralization.baseId &&
+        core.guidedSteps?.[evidence.length]?.id !== 'mix-base'
+      ) {
+        message = 'Record both starting temperatures before mixing.'
+        publish()
+        return false
+      }
+      if (adapter.displacement) {
+        if (adapter.displacement.trials.some((t) => t.halogenStockId === command.from)) {
+          message = 'Use Add Halogen for the controlled reagent dose.'
+          publish()
+          return false
+        }
+        if (
+          (bench.getState().lab.containers[command.from]?.contents.cyclohexane ?? 0) > 0 &&
+          adapter.displacement.trials.some((t) => t.sampleId === command.from)
+        ) {
+          message = 'Keep the layered sample in its tube. Reset Experiment for fresh trials.'
           publish()
           return false
         }

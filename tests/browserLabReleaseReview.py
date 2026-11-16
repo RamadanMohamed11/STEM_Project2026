@@ -1,6 +1,7 @@
 """Final route/viewport/texture check after LAB-04–06; all scientific actions use UI."""
 import base64
 import json
+import argparse
 from pathlib import Path
 from playwright.sync_api import sync_playwright, expect
 
@@ -8,6 +9,9 @@ ROOT=Path(__file__).resolve().parents[1]
 OUT=ROOT/'output/playwright'
 OUT.mkdir(parents=True,exist_ok=True)
 report={'checks':[],'errors':[],'renderers':[]}
+parser=argparse.ArgumentParser()
+parser.add_argument('--url',default='http://127.0.0.1:5176')
+BASE=parser.parse_args().url
 
 def check(name,ok=True):
     assert ok,name
@@ -29,7 +33,7 @@ with sync_playwright() as p:
         page.on('pageerror',lambda e:report['errors'].append(str(e)))
         page.on('console',lambda m:report['errors'].append(m.text) if m.type=='error' else None)
         for id,title in [('exp-colloids-004','Distinguishing Solutions and Colloids'),('exp-titration-005','Acid-Base Neutralization Titration'),('exp-heat-dissolution-006','Measuring Heat of Solution in a Calorimeter')]:
-            page.goto('http://127.0.0.1:5176/experiments/'+id+'/lab',wait_until='networkidle')
+            page.goto(BASE+'/experiments/'+id+'/lab',wait_until='networkidle')
             if page.get_by_role('checkbox').count():
                 page.get_by_role('checkbox').check()
                 page.get_by_role('button',name='Continue to Laboratory',exact=True).press('Enter')
@@ -77,10 +81,10 @@ with sync_playwright() as p:
                 expect(page.get_by_text('The bench no longer matches the saved step.',exact=False)).to_be_visible()
                 page.on('dialog',lambda d:d.accept());press(page,'Reset Experiment')
                 check(f'{width}: Free-mode liquid controls remain valid during a solid step and cannot advance the guide')
-        page.goto('http://127.0.0.1:5176/experiments/not-a-real-experiment/lab',wait_until='networkidle')
+        page.goto(BASE+'/experiments/not-a-real-experiment/lab',wait_until='networkidle')
         expect(page.get_by_role('heading',name='Experiment not found',exact=True)).to_be_visible()
         check(f'{width}: unknown direct ID has no salt fallback',page.locator('canvas').count()==0)
-        page.goto('http://127.0.0.1:5176/experiments/exp-heat-neutralization-007/lab',wait_until='networkidle')
+        page.goto(BASE+'/experiments/exp-conductivity-011/lab',wait_until='networkidle')
         expect(page.get_by_role('heading',name='This lab is not available yet',exact=True)).to_be_visible()
         check(f'{width}: planned direct laboratory stays unavailable',page.locator('canvas').count()==0)
         context.close()

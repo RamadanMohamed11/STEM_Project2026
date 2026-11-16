@@ -21,9 +21,10 @@ import { snapElevation } from './benchLayout'
 import { FLAME_FRAGMENT, FLAME_VERTEX } from './effects/reaction/flameShader'
 import { usePrefersReducedMotion } from './effects/reaction/usePrefersReducedMotion'
 import { BENCH_TOP } from './sceneConfig'
+import type { BenchAdapterSession } from '../state/benchAdapterSession'
 
 /** Flame of one lit burner, standing on its barrel / wick, flickering. */
-function BurnerFlame({ id }: { id: string }) {
+function BurnerFlame({ id, session }: { id: string; session?: BenchAdapterSession }) {
   const source = heatSourceOf(id)
   const group = useRef<Group>(null)
   const material = useRef<ShaderMaterial>(null)
@@ -45,6 +46,9 @@ function BurnerFlame({ id }: { id: string }) {
     root.position.set(at.x, BENCH_TOP + source.flameBaseY, at.z)
     root.rotation.y = Math.atan2(camera.position.x - at.x, camera.position.z - at.z)
     const live = material.current?.uniforms
+    const tint = session?.adapter.flame?.burnerId === id ? session.flameResult()?.color : undefined
+    if (live) live.uColor.value.set(tint ?? source.flameColor)
+    if (light.current) light.current.color.set(tint ?? source.flameColor)
     if (live) live.uTime.value = clock.elapsedTime * (reduced ? 0.4 : 1)
     if (light.current)
       light.current.intensity = 1.6 + (reduced ? 0 : 0.3 * Math.sin(clock.elapsedTime * 15))
@@ -118,13 +122,13 @@ function TemperatureTag({ id }: { id: string }) {
 }
 
 /** L7 visuals: lit burner flames and temperature tags. Boiling bubbles/steam come from L6 effects. */
-export function BenchHeatingEffects() {
+export function BenchHeatingEffects({ session }: { session?: BenchAdapterSession } = {}) {
   const lit = useBenchLiquidsStore((state) => state.lit)
   const ids = useBenchLiquidsStore((state) => state.ids)
   return (
     <>
       {lit.map((id) => (
-        <BurnerFlame key={id} id={id} />
+        <BurnerFlame key={id} id={id} session={session} />
       ))}
       {ids.map((id) => (
         <TemperatureTag key={id} id={id} />

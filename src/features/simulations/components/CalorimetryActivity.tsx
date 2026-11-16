@@ -61,8 +61,8 @@ export function TemperatureActivity({
     (s.lab.containers[containerId]?.temperatureC ?? 25).toFixed(1),
   )
   const solid = useBenchLiquidsStore((s) => {
-    const trial = session.adapter.calorimetry!.trials.find((t) => t.cupId === containerId)!
-    return (s.lab.containers[containerId]?.contents[trial.soluteId] ?? 0).toFixed(2)
+    const trial = session.adapter.calorimetry?.trials.find((t) => t.cupId === containerId)
+    return trial ? (s.lab.containers[containerId]?.contents[trial.soluteId] ?? 0).toFixed(2) : null
   })
   return (
     <form
@@ -75,8 +75,8 @@ export function TemperatureActivity({
       <h2 className="font-semibold">Record the Thermometer</h2>
       <p>
         Current model thermometer:{' '}
-        <output aria-label="Current model temperature">{temperature} °C</output>. Undissolved solid:{' '}
-        {solid} g.
+        <output aria-label="Current model temperature">{temperature} °C</output>.{' '}
+        {solid !== null && <>Undissolved solid: {solid} g.</>}
       </p>
       <div className="flex flex-wrap items-end gap-2">
         <label className="flex flex-col gap-1">

@@ -10,6 +10,7 @@ import { Spatula } from './Spatula'
 import { WeighingBoat } from './WeighingBoat'
 import { WaterContainer } from './WaterContainer'
 import { LibraryModel } from './library/LibraryModel'
+import type { VesselLayers } from './VesselContents'
 
 export {
   Beaker,
@@ -23,6 +24,7 @@ export {
 }
 
 export interface EquipmentModelProps {
+  layers?: VesselLayers
   visual: EquipmentVisual | 'spatula' | 'weighing-boat' | 'library'
   /** L4: library model id when visual is 'library'. */
   modelId?: string
@@ -46,6 +48,7 @@ export interface EquipmentModelProps {
 export function EquipmentModel({
   visual,
   modelId,
+  layers,
   liquidMl,
   liquidColor,
   stopcockOpen,
@@ -90,6 +93,7 @@ export function EquipmentModel({
             stopcockOpen,
             lidOpen,
             solidG,
+            layers,
           })
         : null
   }

@@ -14,27 +14,37 @@ export type ReadingCommand =
   | { kind: 'optical-reading'; value: number }
   | { kind: 'burette-reading'; value: number; eyeLevel: boolean; bottom: boolean }
   | { kind: 'temperature-reading'; value: number }
+  | { kind: 'flame-reading'; value: number }
+  | { kind: 'phase-reading'; value: number; reactionOccurred: boolean }
 
 export const readingInstrument = (activity: BenchReadingActivity) =>
-  activity.kind === 'temperature'
-    ? ('thermometer' as const)
-    : activity.kind === 'burette'
-      ? ('burette' as const)
-      : activity.kind === 'volume'
-        ? ('graduated-cylinder' as const)
-        : activity.kind === 'optical'
-          ? ('light-source' as const)
-          : ('ph-paper' as const)
+  activity.kind === 'flame'
+    ? ('flame-view' as const)
+    : activity.kind === 'phase'
+      ? ('layer-view' as const)
+      : activity.kind === 'temperature'
+        ? ('thermometer' as const)
+        : activity.kind === 'burette'
+          ? ('burette' as const)
+          : activity.kind === 'volume'
+            ? ('graduated-cylinder' as const)
+            : activity.kind === 'optical'
+              ? ('light-source' as const)
+              : ('ph-paper' as const)
 export const readingQuantity = (activity: BenchReadingActivity) =>
-  activity.kind === 'temperature'
-    ? ('temperature' as const)
-    : activity.kind === 'burette'
-      ? ('titrant-volume' as const)
-      : activity.kind === 'volume'
-        ? ('volume' as const)
-        : activity.kind === 'optical'
-          ? ('visibility' as const)
-          : ('pH' as const)
+  activity.kind === 'flame'
+    ? ('flame-color' as const)
+    : activity.kind === 'phase'
+      ? ('layer-color' as const)
+      : activity.kind === 'temperature'
+        ? ('temperature' as const)
+        : activity.kind === 'burette'
+          ? ('titrant-volume' as const)
+          : activity.kind === 'volume'
+            ? ('volume' as const)
+            : activity.kind === 'optical'
+              ? ('visibility' as const)
+              : ('pH' as const)
 
 /** Validate a student's reading against the current engine, never a pre-filled answer. */
 export function checkBenchReading(
@@ -44,6 +54,16 @@ export function checkBenchReading(
   lab: LabState,
 ): string | null {
   const volume = readVolumeMl(chemistry, lab, activity.containerId)
+  if (activity.kind === 'flame')
+    return command.kind === 'flame-reading' && [1, 2, 3, 4].includes(command.value)
+      ? null
+      : 'Choose a flame color.'
+  if (activity.kind === 'phase')
+    return command.kind === 'phase-reading' &&
+      [1, 2, 3].includes(command.value) &&
+      typeof command.reactionOccurred === 'boolean'
+      ? null
+      : 'Choose the layer color and reaction outcome.'
   if (volume <= 0) return 'Add a sample before recording a reading.'
   if (!Number.isFinite(command.value)) return 'Enter a valid reading.'
   if (activity.kind === 'temperature') {

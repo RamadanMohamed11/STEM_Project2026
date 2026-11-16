@@ -7,6 +7,7 @@ import {
   withContents,
   withTemperature,
 } from './state.ts'
+import { partitionTarget } from './phases.ts'
 import type {
   ChemistryDefinition,
   DissolutionProcess,
@@ -244,6 +245,20 @@ function applyReaction(
       changes[product.substanceId] = (changes[product.substanceId] ?? 0) + product.amount * extent
     next = withContents(next, containerId, changes)
 
+    const thermal = definition.containers.find((c) => c.id === containerId)?.thermal
+    if (thermal && rule.enthalpyKjPerExtent !== undefined) {
+      const capacity =
+        readMassG(definition, next, containerId) * thermal.specificHeatJPerG +
+        thermal.cupHeatCapacityJPerK
+      if (capacity > 0)
+        next = withTemperature(
+          next,
+          containerId,
+          next.containers[containerId].temperatureC -
+            (rule.enthalpyKjPerExtent * extent * 1000) / capacity,
+        )
+    }
+
     if (rule.temperatureChangeCPer100Ml) {
       const volume = Math.max(10, readVolumeMl(definition, next, containerId))
       const current = next.containers[containerId].temperatureC
@@ -311,10 +326,20 @@ export function simulateTick(
   let next = updateTemperatures(definition, state, dtSeconds, conditions)
 
   for (const process of definition.processes)
-    next =
-      process.kind === 'dissolution'
-        ? applyDissolution(definition, next, process, dtSeconds, conditions, containerIds, events)
-        : applyEvaporation(definition, next, process, dtSeconds, conditions, containerIds, events)
+    if (process.kind === 'partition') {
+      for (const id of containerIds) {
+        if (!conditions.stirring?.includes(id)) continue
+        const target = partitionTarget(definition, next, id, process)
+        if (target.aqueousMl <= 0 || target.organicMl <= 0) continue
+        const current = amountOf(next, id, process.organicId)
+        const delta = (target.organicG - current) * Math.min(1, process.ratePerSecond * dtSeconds)
+        next = withContents(next, id, { [process.aqueousId]: -delta, [process.organicId]: delta })
+      }
+    } else
+      next =
+        process.kind === 'dissolution'
+          ? applyDissolution(definition, next, process, dtSeconds, conditions, containerIds, events)
+          : applyEvaporation(definition, next, process, dtSeconds, conditions, containerIds, events)
 
   for (const rule of definition.reactions)
     next = applyReaction(definition, next, rule, dtSeconds, conditions, containerIds, events)

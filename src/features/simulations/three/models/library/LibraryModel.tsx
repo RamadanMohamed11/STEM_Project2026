@@ -2,7 +2,7 @@ import { useEffect, useMemo } from 'react'
 import { Vector2 } from 'three'
 import { GlassVesselShell } from '../GlassVesselShell'
 import { SurfaceLabel } from '../SurfaceLabel'
-import { ProfiledVesselContents } from '../VesselContents'
+import { ProfiledVesselContents, LayeredVesselContents, type VesselLayers } from '../VesselContents'
 import { VesselMarkings } from '../VesselMarkings'
 import {
   buildPartGeometry,
@@ -125,6 +125,7 @@ function GlassPart({
 }
 
 interface LibraryModelProps {
+  layers?: VesselLayers
   id: string
   selected: boolean
   /** Liquid in the vessel (mL). Defaults to the spec's static display contents, if any. */
@@ -144,6 +145,7 @@ export function LibraryModel({
   stopcockOpen = false,
   lidOpen = false,
   solidG = 0,
+  layers,
 }: LibraryModelProps) {
   const spec = getLibraryModel(id)
   if (!spec) return null
@@ -153,6 +155,12 @@ export function LibraryModel({
 
   return (
     <group name={`library-model-${id}`}>
+      {id === 'platinum-wire' && solidG > 0 && (
+        <mesh position={[0.23, 0.012, 0]}>
+          <sphereGeometry args={[0.008, 8, 6]} />
+          <meshStandardMaterial color={color ?? 'white'} />
+        </mesh>
+      )}
       {id === 'burette' && fill && (
         <VesselMarkings
           reverse
@@ -166,8 +174,10 @@ export function LibraryModel({
           textHeight={0.025}
         />
       )}
-      {['naoh-solid-portion', 'ammonium-nitrate-portion'].includes(id) &&
-        Array.from({ length: Math.max(0, Math.min(20, Math.ceil(solidG * 5))) }).map((_, i) => (
+      {['naoh-solid-portion', 'ammonium-nitrate-portion', 'watch-glass'].includes(id) &&
+        Array.from({
+          length: Math.max(0, Math.min(20, Math.ceil(solidG * (id === 'watch-glass' ? 1000 : 5)))),
+        }).map((_, i) => (
           <mesh
             key={'grain' + i}
             position={[
@@ -177,7 +187,7 @@ export function LibraryModel({
             ]}
           >
             <boxGeometry args={[0.035, 0.03, 0.035]} />
-            <meshStandardMaterial color="white" roughness={0.9} />
+            <meshStandardMaterial color={color ?? 'white'} roughness={0.9} />
           </mesh>
         ))}
       {id === 'calorimeter' && lidOpen && volume > 0 && (
@@ -194,9 +204,14 @@ export function LibraryModel({
           case 'glass':
             return (
               <GlassPart key={index} part={part} selected={selected}>
-                {fill && spec.vessel?.part === index && volume > 0 && (
-                  <ProfiledVesselContents volumeMl={volume} fill={fill} color={color} />
-                )}
+                {fill &&
+                  spec.vessel?.part === index &&
+                  volume > 0 &&
+                  (layers ? (
+                    <LayeredVesselContents fill={fill} layers={layers} />
+                  ) : (
+                    <ProfiledVesselContents volumeMl={volume} fill={fill} color={color} />
+                  ))}
               </GlassPart>
             )
           case 'label':

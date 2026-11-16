@@ -164,6 +164,7 @@ const REGISTERED_SIMULATIONS: readonly RegisteredSimulationDescriptor[] = [
     'exp-colloids-004',
     'exp-titration-005',
     'exp-heat-dissolution-006',
+    'exp-heat-neutralization-007',
   ].map((id) => ({
     simulationId: id,
     experimentId: id,
@@ -177,7 +178,15 @@ const REGISTERED_SIMULATIONS: readonly RegisteredSimulationDescriptor[] = [
             ? 'Solutions and Colloids Workbench'
             : id === 'exp-titration-005'
               ? 'Acid–Base Titration Workbench'
-              : 'Heat of Solution Workbench',
+              : id === 'exp-heat-dissolution-006'
+                ? 'Heat of Solution Workbench'
+                : id === 'exp-heat-neutralization-007'
+                  ? 'Heat of Neutralization Workbench'
+                  : id === 'exp-flame-tests-008'
+                    ? 'Flame Emission Workbench'
+                    : id === 'exp-oxides-009'
+                      ? 'Oxide Comparison Workbench'
+                      : 'Halogen Displacement Workbench',
   })),
 ]
 

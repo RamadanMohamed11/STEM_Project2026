@@ -27,12 +27,13 @@ test('all 23 experiments have audited readiness, independently of their raw demo
       'exp-colloids-004',
       'exp-titration-005',
       'exp-heat-dissolution-006',
+      'exp-heat-neutralization-007',
     ],
   )
   assert.equal(rows.filter((r) => r.stage === 'definition-only').length, 3)
   assert.equal(rows.filter((r) => r.stage === 'identity-conflict').length, 1)
-  assert.equal(rows.filter((r) => r.stage === 'planned').length, 13)
-  assert.equal(rows.filter((r) => r.declaredStatus === 'demo').length, 10)
+  assert.equal(rows.filter((r) => r.stage === 'planned').length, 12)
+  assert.equal(rows.filter((r) => r.declaredStatus === 'demo').length, 11)
   assert.equal(canStartExperiment({ ...egyptianExperiments[0], status: 'planned' }), false)
   assert.equal(canStartExperiment({ ...egyptianExperiments[0], id: 'unknown' }), false)
 })
@@ -50,9 +51,10 @@ test('available and planned filters partition actual playable adapters, includin
       'exp-colloids-004',
       'exp-titration-005',
       'exp-heat-dissolution-006',
+      'exp-heat-neutralization-007',
     ],
   )
-  assert.equal(planned.length, 17)
+  assert.equal(planned.length, 16)
   assert.equal(new Set([...available, ...planned].map((e) => e.id)).size, 23)
   assert.equal(
     filterExperiments(catalog, { ...initialCatalogFilters, status: 'demo', search: 'titration' })

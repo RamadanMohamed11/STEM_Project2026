@@ -474,47 +474,69 @@ export const heatDissolutionToolsAndMaterials: ExperimentToolsAndMaterialsData =
 export const heatNeutralizationToolsAndMaterials: ExperimentToolsAndMaterialsData = {
   experimentId: 'exp-heat-neutralization-007',
   reviewStatus: 'draft',
+  measurementDisclaimer:
+    'Draft model: approximate solution specific heat 4.18 J/g·°C, cup heat capacity 10 J/°C and reference reaction heat −57.3 kJ/mol near room temperature. The engine conserves full solution mass and thermally mixes incoming portions. Carrier-volume approximations omit contraction and dilution heat. No exact final temperature or official curriculum approval is claimed.',
   tools: [
     resolveToolItem('calorimeter', {
-      name: 'Insulated Calorimeter',
-      purpose: 'Prevents thermal dissipation to the environment during reaction.',
-      specification: '250 mL Insulated Cup Assembly',
+      name: 'Insulated Neutralization Cup',
+      purpose: 'Contain the actual mixing and record heat changes.',
     }),
-    resolveToolItem('graduated-cylinder', {
-      name: 'Graduated Cylinders (Pair)',
-      purpose: 'Measures 50 mL of 1.0 M HCl and 50 mL of 1.0 M NaOH.',
-      specification: '50 mL Glass Cylinders',
+    resolveToolItem('beaker-100', {
+      name: 'Two Prepared Stock Beakers',
+      purpose:
+        'Each supplies a nominal 50 mL measured stock; real stock preparation is not simulated.',
     }),
     resolveToolItem('thermometer', {
-      name: 'Laboratory Thermometer',
-      purpose: 'Measures starting solution temperature and peak neutralization temperature.',
-      specification: '0°C to 100°C (0.2°C scale)',
+      name: 'Model Thermometer',
+      purpose: 'Record temperatures to the nearest 0.1 °C, not certified instrument accuracy.',
     }),
   ],
   materials: [
     {
-      id: 'molar-hcl',
-      name: 'Hydrochloric Acid (1.0 M)',
-      formula: 'HCl',
+      id: 'prepared-hcl',
+      name: 'Prepared 1.0 M Hydrochloric Acid',
+      formula: 'HCl(aq)',
       visual: 'water',
-      physicalAppearance: 'Clear, colorless aqueous solution',
+      physicalAppearance: 'Prepared virtual sample',
       role: 'Reagent',
-      purpose: 'Provides 0.05 mol hydronium ions for neutralization.',
-      stockQuantity: { amount: 250, unit: 'mL', label: 'Stock Acid' },
-      requiredQuantity: { amount: 50, unit: 'mL', label: 'Calorimeter Dose' },
-      safetyNotes: ['Corrosive acid; wear goggles and gloves.'],
+      purpose: 'Supply 0.050 mol acid in the model.',
+      stockQuantity: {
+        amount: 50,
+        unit: 'mL',
+        label: 'Starting Stock',
+      },
+      requiredQuantity: {
+        amount: 50,
+        unit: 'mL',
+        label: 'Dose per Trial',
+      },
+      hazards: ['corrosive'],
+      safetyNotes: [
+        'Virtual materials are supplied. Real handling, PPE, ventilation and waste need teacher risk assessment and supplier instructions. Do not taste or directly smell laboratory samples.',
+      ],
     },
     {
-      id: 'molar-naoh',
-      name: 'Sodium Hydroxide (1.0 M)',
-      formula: 'NaOH',
+      id: 'prepared-naoh',
+      name: 'Prepared 1.0 M Sodium Hydroxide',
+      formula: 'NaOH(aq)',
       visual: 'water',
-      physicalAppearance: 'Clear, colorless aqueous solution',
+      physicalAppearance: 'Prepared virtual sample',
       role: 'Reagent',
-      purpose: 'Provides 0.05 mol hydroxide ions to form water exothermically.',
-      stockQuantity: { amount: 250, unit: 'mL', label: 'Stock Alkali' },
-      requiredQuantity: { amount: 50, unit: 'mL', label: 'Calorimeter Dose' },
-      safetyNotes: ['Caustic base; causes skin irritation. Wash hands thoroughly.'],
+      purpose: 'Supply 0.050 mol base in the model.',
+      stockQuantity: {
+        amount: 50,
+        unit: 'mL',
+        label: 'Starting Stock',
+      },
+      requiredQuantity: {
+        amount: 50,
+        unit: 'mL',
+        label: 'Dose per Trial',
+      },
+      hazards: ['corrosive'],
+      safetyNotes: [
+        'Virtual materials are supplied. Real handling, PPE, ventilation and waste need teacher risk assessment and supplier instructions. Do not taste or directly smell laboratory samples.',
+      ],
     },
   ],
 }

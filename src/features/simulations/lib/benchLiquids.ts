@@ -136,6 +136,8 @@ export function isBenchLiquidContainer(id: string) {
 
 export function benchSolidCapacityG(id: string): number | null {
   const type = instanceTypeId(id)
+  if (resolveEquipment(id) && type === 'watch-glass') return 1
+  if (resolveEquipment(id) && type === 'platinum-wire') return 0.01
   return resolveEquipment(id) && ['naoh-solid-portion', 'ammonium-nitrate-portion'].includes(type)
     ? 4
     : null

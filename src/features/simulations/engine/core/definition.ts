@@ -108,7 +108,7 @@ export interface DefinitionIssue {
   message: string
 }
 
-const STATES: readonly PhysicalState[] = ['solid', 'liquid', 'aqueous', 'gas']
+const STATES: readonly PhysicalState[] = ['solid', 'liquid', 'aqueous', 'gas', 'dissolved']
 const OPERATORS = ['eq', 'ne', 'gt', 'gte', 'lt', 'lte']
 const EFFECTS = [
   'colorChange',
@@ -175,6 +175,13 @@ export function validateChemistryDefinition(input: unknown): DefinitionIssue[] {
     if (!/^#[0-9a-f]{6}$/i.test(substance.color)) add(`${path}.color`, 'Colour must be #rrggbb.')
     if (substance.acidBase && !isPositive(substance.molarMassGPerMol))
       add(`${path}.molarMassGPerMol`, 'Acids/bases need a molar mass.')
+    if (
+      substance.acidBase?.dissociationConstant !== undefined &&
+      !isPositive(substance.acidBase.dissociationConstant)
+    )
+      add(`${path}.acidBase`, 'Invalid dissociation constant.')
+    if (substance.phase !== undefined && !['aqueous', 'organic'].includes(substance.phase))
+      add(`${path}.phase`, 'Invalid liquid phase.')
     if (substance.densityGPerMl !== undefined && !isPositive(substance.densityGPerMl))
       add(`${path}.densityGPerMl`, 'Density must be positive.')
   })
@@ -184,6 +191,11 @@ export function validateChemistryDefinition(input: unknown): DefinitionIssue[] {
     const path = `containers[${i}]`
     if (!isRecord(container) || typeof container.id !== 'string' || !ID.test(container.id))
       return add(path, 'Container needs a lowercase id.')
+    if (
+      container.maxTemperatureC !== undefined &&
+      (!isPositive(container.maxTemperatureC) || container.maxTemperatureC > 1000)
+    )
+      add(path, 'Invalid instrument temperature ceiling.')
     if (containerIds.has(container.id)) add(path, `Duplicate container id "${container.id}".`)
     containerIds.add(container.id)
     if (
@@ -219,7 +231,18 @@ export function validateChemistryDefinition(input: unknown): DefinitionIssue[] {
 
   chemistry.processes.forEach((process, i) => {
     const path = `processes[${i}]`
-    if (process.kind === 'dissolution') {
+    if (process.kind === 'partition') {
+      if (
+        !isPositive(process.distributionRatio) ||
+        !isPositive(process.ratePerSecond) ||
+        getSubstance(chemistry, process.aqueousId)?.state !== 'aqueous' ||
+        getSubstance(chemistry, process.organicId)?.state !== 'dissolved' ||
+        getSubstance(chemistry, process.organicId)?.phase !== 'organic' ||
+        getSubstance(chemistry, process.aqueousId)?.molarMassGPerMol !==
+          getSubstance(chemistry, process.organicId)?.molarMassGPerMol
+      )
+        add(path, 'Invalid paired partition species or model coefficients.')
+    } else if (process.kind === 'dissolution') {
       for (const key of ['soluteId', 'solventId', 'dissolvedId'] as const)
         if (!substanceIds.has(process[key]))
           add(`${path}.${key}`, `Unknown substance "${process[key]}".`)
@@ -269,6 +292,11 @@ export function validateChemistryDefinition(input: unknown): DefinitionIssue[] {
         add(path, `Amount for "${entry.substanceId}" must be positive.`)
     }
     if (!isPositive(rule.ratePerSecond)) add(`${path}.ratePerSecond`, 'Must be positive.')
+    if (
+      rule.enthalpyKjPerExtent !== undefined &&
+      (!Number.isFinite(rule.enthalpyKjPerExtent) || rule.temperatureChangeCPer100Ml !== undefined)
+    )
+      add(path, 'Use one finite reaction heat model.')
     if (!Array.isArray(rule.effects) || !rule.effects.every((e) => EFFECTS.includes(e)))
       add(`${path}.effects`, 'Unknown effect.')
     if (typeof rule.observation !== 'string' || !rule.observation.trim())

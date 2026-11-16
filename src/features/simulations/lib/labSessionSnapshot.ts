@@ -154,7 +154,7 @@ function validBench(
         if (
           !container ||
           !record(v) ||
-          !number(v.temperatureC, 0, 300) ||
+          !number(v.temperatureC, 0, configured ? (container.maxTemperatureC ?? 300) : 300) ||
           !values(
             v.contents,
             (amount, substance) =>
@@ -242,6 +242,8 @@ function validMeasurements(log: LabSessionSnapshot['measurements']) {
   )
     return false
   const instrumentQuantity = {
+    'flame-view': 'flame-color',
+    'layer-view': 'layer-color',
     burette: 'titrant-volume',
     'light-source': 'visibility',
     'graduated-cylinder': 'volume',
@@ -266,6 +268,8 @@ function validMeasurements(log: LabSessionSnapshot['measurements']) {
         Object.hasOwn(QUANTITY_UNITS, r.quantity) &&
         r.unit === QUANTITY_UNITS[r.quantity as keyof typeof QUANTITY_UNITS] &&
         number(r.value, -1e9, 1e9) &&
+        (r.quantity !== 'flame-color' || [1, 2, 3, 4].includes(r.value)) &&
+        (r.quantity !== 'layer-color' || [1, 2, 3, 11, 12, 13].includes(r.value)) &&
         (r.quantity !== 'visibility' || r.value === 0 || r.value === 1) &&
         (r.quantity !== 'titrant-volume' || (r.value >= 0 && r.value <= 50)),
     )

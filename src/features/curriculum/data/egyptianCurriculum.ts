@@ -560,17 +560,22 @@ const rawEgyptianExperiments: readonly Experiment[] = [
     slug: 'determination-heat-of-neutralization',
     title: 'Determination of the Heat of Neutralization',
     shortDescription:
-      'Determine the standard molar enthalpy of neutralization by mixing equimolar solutions of hydrochloric acid and sodium hydroxide.',
+      'Measure real model temperature changes during neutralization of prepared acid and base stocks, then estimate heat from recorded readings.',
     categoryId: 'chemistry',
     difficulty: 'intermediate',
     estimatedDurationMinutes: 20,
-    status: 'planned',
+    status: 'demo',
     illustration: 'liquid-volume',
     safety: {
       level: 'medium',
+      hazards: ['corrosive'],
       requiresSupervision: true,
-      note: 'Rapid mixing causes an immediate temperature rise. Add acid slowly to base with continuous stirring while wearing eye protection.',
-      recommendedPpe: ['Chemical splash goggles', 'Nitrile gloves', 'Laboratory coat'],
+      note: 'Prepared 1.0 M acid/base can harm eyes and skin. Follow teacher-approved handling, PPE and waste instructions.',
+      recommendedPpe: [
+        'Chemical splash goggles',
+        'Laboratory coat',
+        'Suitable gloves when required by the activity risk assessment',
+      ],
     },
   },
 

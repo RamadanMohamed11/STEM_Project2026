@@ -25,6 +25,8 @@ export type BenchReadingActivity =
   | { kind: 'optical'; containerId: string }
   | { kind: 'burette'; containerId: string; phase: 'initial' | 'final' }
   | { kind: 'temperature'; containerId: string; phase: 'baseline' | 'final' }
+  | { kind: 'flame'; containerId: string; sampleId: string }
+  | { kind: 'phase'; containerId: string; trialId: string }
 
 export interface CalorimetryTrial {
   id: string
@@ -58,6 +60,57 @@ export interface BenchAdapterDefinition {
     flaskLiftM: number
   }
   calorimetry?: { trials: readonly CalorimetryTrial[] }
+  neutralization?: {
+    cupId: string
+    acidId: string
+    baseId: string
+    volumeMl: number
+    baselineStepId: string
+    baseBaselineStepId: string
+    finalStepId: string
+    productId: string
+    molarMass: number
+  }
+  flame?: {
+    burnerId: string
+    loopId: string
+    wasteId: string
+    exposureSeconds: number
+    samples: readonly {
+      id: string
+      label: string
+      stockId: string
+      substanceId: string
+      grams: number
+      colorCode: number
+      color: string
+      colorName: string
+    }[]
+  }
+  displacement?: {
+    solventId: string
+    trials: readonly {
+      id: string
+      label: string
+      halideStockId: string
+      halogenStockId: string
+      sampleId: string
+      halogenId: string
+      halideId: string
+      halideMl: number
+      reagentMl: number
+      solventMl: number
+    }[]
+    species: readonly {
+      aqueousId: string
+      organicId: string
+      colorCode: number
+      color: string
+      colorName: string
+    }[]
+  }
+  transferAmountsMl?: Readonly<Record<string, number>>
+  oxideComparison?: boolean
 }
 
 const projected = new WeakMap<BenchAdapterDefinition, CoreExperimentDefinition>()
@@ -108,7 +161,17 @@ export function validateBenchAdapter(adapter: BenchAdapterDefinition): string[] 
   const physicalCore = getBenchCore(adapter)
   const hasContainer = (id: string) => physicalCore.chemistry.containers.some((c) => c.id === id)
   const positive = (n: number) => Number.isFinite(n) && n > 0
-  if ([adapter.optics, adapter.titration, adapter.calorimetry].filter(Boolean).length > 1)
+  if (
+    [
+      adapter.optics,
+      adapter.titration,
+      adapter.calorimetry,
+      adapter.neutralization,
+      adapter.flame,
+      adapter.displacement,
+      adapter.oxideComparison,
+    ].filter(Boolean).length > 1
+  )
     issues.push('Use one reviewed protocol per adapter.')
   if (
     adapter.optics &&
@@ -156,6 +219,104 @@ export function validateBenchAdapter(adapter: BenchAdapterDefinition): string[] 
         issues.push(`Invalid calorimetry trial: ${t.id}`)
     }
   }
+  if (adapter.neutralization) {
+    const n = adapter.neutralization
+    const product = core.chemistry.substances.find((s) => s.id === n.productId)
+    if (
+      new Set([n.cupId, n.acidId, n.baseId]).size !== 3 ||
+      ![n.cupId, n.acidId, n.baseId].every(hasContainer) ||
+      instanceTypeId(n.cupId) !== 'calorimeter' ||
+      !physicalCore.chemistry.containers.find((c) => c.id === n.cupId)?.thermal ||
+      ![n.volumeMl, n.molarMass].every(positive) ||
+      product?.molarMassGPerMol !== n.molarMass ||
+      ![
+        [n.baselineStepId, n.cupId],
+        [n.baseBaselineStepId, n.baseId],
+        [n.finalStepId, n.cupId],
+      ].every(
+        ([step, id]) =>
+          adapter.activities?.[step]?.kind === 'temperature' &&
+          adapter.activities[step].containerId === id,
+      )
+    )
+      issues.push('Invalid neutralization setup.')
+  }
+  if (adapter.flame) {
+    const f = adapter.flame
+    if (
+      !positive(f.exposureSeconds) ||
+      instanceTypeId(f.burnerId) !== 'bunsen-burner' ||
+      !initialLayout.placedIds.includes(f.burnerId) ||
+      instanceTypeId(f.loopId) !== 'platinum-wire' ||
+      ![f.loopId, f.wasteId].every(hasContainer) ||
+      !f.samples.length ||
+      new Set([f.loopId, f.wasteId, ...f.samples.map((s) => s.stockId)]).size !==
+        f.samples.length + 2 ||
+      new Set(f.samples.map((s) => s.id)).size !== f.samples.length
+    )
+      issues.push('Invalid flame test setup.')
+    for (const s of f.samples) {
+      if (
+        !hasContainer(s.stockId) ||
+        !positive(s.grams) ||
+        s.grams > (benchSolidCapacityG(f.loopId) ?? 0) ||
+        core.chemistry.substances.find((x) => x.id === s.substanceId)?.state !== 'solid' ||
+        ![1, 2, 3, 4].includes(s.colorCode) ||
+        !s.colorName ||
+        !/^#[a-f0-9]{6}$/i.test(s.color) ||
+        !Object.values(adapter.activities ?? {}).some(
+          (a) => a.kind === 'flame' && a.sampleId === s.id && a.containerId === f.loopId,
+        )
+      )
+        issues.push(`Invalid flame sample: ${s.id}`)
+    }
+  }
+  if (adapter.displacement) {
+    const d = adapter.displacement
+    if (
+      !hasContainer(d.solventId) ||
+      !d.trials.length ||
+      !d.species.length ||
+      new Set(d.trials.map((t) => t.id)).size !== d.trials.length ||
+      new Set(d.trials.map((t) => t.sampleId)).size !== d.trials.length ||
+      new Set(d.species.flatMap((s) => [s.aqueousId, s.organicId])).size !== d.species.length * 2
+    )
+      issues.push('Invalid displacement setup.')
+    for (const s of d.species) {
+      if (
+        core.chemistry.substances.find((x) => x.id === s.aqueousId)?.state !== 'aqueous' ||
+        core.chemistry.substances.find((x) => x.id === s.organicId)?.state !== 'dissolved' ||
+        !core.chemistry.processes.some(
+          (p) =>
+            p.kind === 'partition' && p.aqueousId === s.aqueousId && p.organicId === s.organicId,
+        ) ||
+        ![1, 2, 3].includes(s.colorCode) ||
+        !s.colorName ||
+        !/^#[a-f0-9]{6}$/i.test(s.color)
+      )
+        issues.push(`Invalid halogen phase pair: ${s.aqueousId}`)
+    }
+    for (const t of d.trials) {
+      if (
+        new Set([t.sampleId, t.halideStockId, t.halogenStockId, d.solventId]).size !== 4 ||
+        ![t.sampleId, t.halideStockId, t.halogenStockId].every(hasContainer) ||
+        ![t.halideMl, t.reagentMl, t.solventMl].every(positive) ||
+        !d.species.some((s) => s.aqueousId === t.halogenId + '-aq') ||
+        !core.chemistry.substances.some((s) => s.id === t.halideId && s.state === 'aqueous') ||
+        !Object.values(adapter.activities ?? {}).some(
+          (a) => a.kind === 'phase' && a.trialId === t.id && a.containerId === t.sampleId,
+        )
+      )
+        issues.push(`Invalid displacement trial: ${t.id}`)
+    }
+  }
+  for (const [id, ml] of Object.entries(adapter.transferAmountsMl ?? {})) {
+    if (
+      !positive(ml) ||
+      core.guidedSteps?.find((s) => s.id === id)?.expectedAction.kind !== 'transfer'
+    )
+      issues.push(`Invalid transfer amount: ${id}`)
+  }
   for (const id of initialLayout.placedIds) {
     if (!core.allowedEquipment.includes(id)) issues.push(`Equipment is not allowed: ${id}`)
   }
@@ -164,7 +325,7 @@ export function validateBenchAdapter(adapter: BenchAdapterDefinition): string[] 
     const solidCapacity = benchSolidCapacityG(container.equipmentId)
     if (
       !(
-        adapter.calorimetry &&
+        (adapter.calorimetry || adapter.flame) &&
         container.capacity.unit === 'g' &&
         container.capacity.value === solidCapacity
       ) &&
@@ -176,7 +337,11 @@ export function validateBenchAdapter(adapter: BenchAdapterDefinition): string[] 
           (state) =>
             state !== 'liquid' &&
             state !== 'aqueous' &&
-            !(state === 'solid' && (adapter.optics || adapter.calorimetry)),
+            !(
+              state === 'solid' &&
+              (adapter.optics || adapter.calorimetry || adapter.flame || adapter.oxideComparison)
+            ) &&
+            !(state === 'dissolved' && adapter.displacement),
         ))
     )
       issues.push(`No compatible liquid-vessel adapter: ${container.id}`)
@@ -194,7 +359,13 @@ export function validateBenchAdapter(adapter: BenchAdapterDefinition): string[] 
       (s) =>
         s.state !== 'liquid' &&
         s.state !== 'aqueous' &&
-        !(s.state === 'solid' && ((adapter.optics && s.suspended) || adapter.calorimetry)),
+        !(s.state === 'dissolved' && adapter.displacement) &&
+        !(
+          s.state === 'solid' &&
+          (((adapter.optics || adapter.oxideComparison) && s.suspended) ||
+            adapter.calorimetry ||
+            adapter.flame)
+        ),
     )
   )
     issues.push('This adapter supports liquids and dissolved species only.')
@@ -211,11 +382,23 @@ export function validateBenchAdapter(adapter: BenchAdapterDefinition): string[] 
           adapter.titration &&
           [adapter.titration.buretteId, adapter.titration.indicatorId].includes(action.from)
         ) &&
+        !(
+          adapter.displacement &&
+          adapter.displacement.trials.some(
+            (t) => t.halogenStockId === action.from && t.sampleId === action.to,
+          )
+        ) &&
+        !(
+          adapter.flame &&
+          benchSolidCapacityG(action.from) !== null &&
+          benchSolidCapacityG(action.to) !== null
+        ) &&
         !adapter.calorimetry?.trials.some(
           (t) =>
             t.stockId === action.from && t.cupId === action.to && t.soluteId === action.substanceId,
         )) ||
-        !isBenchLiquidContainer(action.to))
+        (!isBenchLiquidContainer(action.to) &&
+          !(adapter.flame && benchSolidCapacityG(action.to) !== null)))
     )
       issues.push(`Unsupported transfer in ${step.id}`)
     if (!step.completeWhen.length) issues.push(`No state criteria in ${step.id}`)
@@ -239,7 +422,9 @@ export function validateBenchAdapter(adapter: BenchAdapterDefinition): string[] 
       (activity.kind === 'optical' && !adapter.optics) ||
       (activity.kind === 'burette' &&
         (!adapter.titration || activity.containerId !== adapter.titration.buretteId)) ||
-      (activity.kind === 'temperature' && !adapter.calorimetry)
+      (activity.kind === 'temperature' && !adapter.calorimetry && !adapter.neutralization) ||
+      (activity.kind === 'flame' && !adapter.flame) ||
+      (activity.kind === 'phase' && !adapter.displacement)
     )
       issues.push(`Missing reading protocol: ${stepId}`)
   }

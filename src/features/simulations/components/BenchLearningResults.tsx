@@ -1,11 +1,39 @@
 import type { BenchAdapterSession } from '../state/benchAdapterSession'
-import { calorimetryLearningResults, titrationLearningResult } from '../lib/benchLearningResults'
+import {
+  calorimetryLearningResults,
+  titrationLearningResult,
+  neutralizationLearningResult,
+} from '../lib/benchLearningResults'
 
 export function BenchLearningResults({ session }: { session: BenchAdapterSession }) {
   const titration = titrationLearningResult(session),
     trials = calorimetryLearningResults(session)
+  const neutral = neutralizationLearningResult(session)
   return (
     <>
+      {neutral && (
+        <section className="space-y-2" aria-label="Neutralization heat calculation">
+          <h2 className="text-xl font-semibold">Your Heat of Neutralization Estimate</h2>
+          <p>
+            Starting temperature: {neutral.initialC.toFixed(1)} °C. Recorded final temperature:{' '}
+            {neutral.finalC.toFixed(1)} °C. Change: {neutral.deltaT.toFixed(1)} °C.
+          </p>
+          <p>
+            Actual model solution mass: {neutral.solutionMassG.toFixed(2)} g. Heat gained by
+            solution and cup: about {Math.round(neutral.heatJ / 10) * 10} J.
+          </p>
+          <p>
+            Water formed by neutralization: {neutral.moles.toFixed(4)} mol. Estimated molar heat:
+            about {Number(neutral.molarHeatKj.toPrecision(3))} kJ/mol.
+          </p>
+          <p>
+            q = (solution mass × 4.18 + 10) × temperature change. Starting temperature includes both
+            recorded stock temperatures and the cup heat capacity. Heat loss, sensor rounding and
+            dilution assumptions affect the estimate. About −57 kJ/mol is a dilute strong-acid/base
+            reference, not a guaranteed result.
+          </p>
+        </section>
+      )}
       {titration && (
         <section className="space-y-3" aria-label="Titration calculation">
           <h2 className="text-xl font-semibold">Your Titration Calculation</h2>

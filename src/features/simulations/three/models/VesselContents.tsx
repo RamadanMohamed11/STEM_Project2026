@@ -90,6 +90,52 @@ export function VesselContents({
 }
 
 const CLEAR_LIQUID_OPACITY = 0.32
+export interface VesselLayers {
+  aqueousMl: number
+  organicMl: number
+  aqueousColor: string
+  organicColor: string
+  mixing: boolean
+}
+/** A real volume-calibrated organic band above the aqueous liquid, not a second scene. */
+export function LayeredVesselContents({ fill, layers }: { fill: FillModel; layers: VesselLayers }) {
+  const points = useMemo(() => {
+    const total = layers.aqueousMl + layers.organicMl,
+      base = fill.heightForVolume(layers.aqueousMl)
+    const wall = fill.liquidProfile(total)?.filter(([r, y]) => r > 0 && y > base) ?? []
+    return [
+      [0, base],
+      [fill.surfaceRadius(layers.aqueousMl), base],
+      ...wall,
+      [0, fill.heightForVolume(total)],
+    ].map(([r, y]) => new Vector2(r, y))
+  }, [fill, layers.aqueousMl, layers.organicMl])
+  if (layers.mixing)
+    return (
+      <ProfiledVesselContents
+        volumeMl={layers.aqueousMl + layers.organicMl}
+        fill={fill}
+        color={layers.organicColor}
+      />
+    )
+  return (
+    <group name="two-liquid-layers">
+      <ProfiledVesselContents volumeMl={layers.aqueousMl} fill={fill} color={layers.aqueousColor} />
+      {layers.organicMl > 0 && (
+        <mesh name="organic-upper-layer" renderOrder={5}>
+          <latheGeometry args={[points, 36]} />
+          <meshPhysicalMaterial
+            color={layers.organicColor}
+            transparent
+            opacity={0.7}
+            depthWrite={false}
+            roughness={0.15}
+          />
+        </mesh>
+      )}
+    </group>
+  )
+}
 
 /** Clear liquids stay glassy; strongly coloured solutions (red complex, blue CuSO₄) read clearly. */
 function liquidOpacity(color: Color) {
@@ -146,11 +192,7 @@ export function ProfiledVesselContents({
         />
       </mesh>
       {surfaceRadius > 0.004 && (
-        <mesh
-          position={[0, surfaceY - 0.001, 0]}
-          rotation={[-Math.PI / 2, 0, 0]}
-          renderOrder={4}
-        >
+        <mesh position={[0, surfaceY - 0.001, 0]} rotation={[-Math.PI / 2, 0, 0]} renderOrder={4}>
           <torusGeometry args={[surfaceRadius - 0.0015, 0.0015, 6, 36]} />
           <meshStandardMaterial
             color="#a8c5e0"

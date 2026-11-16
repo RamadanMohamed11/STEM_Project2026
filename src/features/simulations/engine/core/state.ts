@@ -109,6 +109,39 @@ export function readTemperatureC(state: LabState, containerId: string) {
 export function readPh(definition: ChemistryDefinition, state: LabState, containerId: string) {
   const volumeL = readVolumeMl(definition, state, containerId) / 1000
   if (volumeL <= 0) return null
+  const weak = definition.substances.filter(
+    (s) =>
+      s.acidBase?.dissociationConstant !== undefined &&
+      (state.containers[containerId]?.contents[s.id] ?? 0) > 0,
+  )
+  if (weak.length) {
+    // Electroneutrality with water autoionization and optional monoprotic weak species.
+    let low = -14,
+      high = 0
+    for (let i = 0; i < 65; i++) {
+      const logH = (low + high) / 2,
+        h = 10 ** logH,
+        oh = 1e-14 / h
+      let charge = h - oh
+      for (const s of definition.substances) {
+        if (!s.acidBase || !s.molarMassGPerMol) continue
+        const n = state.containers[containerId]?.contents[s.id] ?? 0
+        const c =
+          ((n * (s.state === 'liquid' ? (s.densityGPerMl ?? 1) : 1)) /
+            s.molarMassGPerMol /
+            volumeL) *
+          s.acidBase.equivalentsPerMol
+        const k = s.acidBase.dissociationConstant
+        charge +=
+          s.acidBase.type === 'base'
+            ? c * (k === undefined ? 1 : k / (k + oh))
+            : -c * (k === undefined ? 1 : k / (k + h))
+      }
+      if (charge > 0) high = logH
+      else low = logH
+    }
+    return -(low + high) / 2
+  }
   let netEquivalents = 0
   for (const [substanceId, amount] of Object.entries(
     state.containers[containerId]?.contents ?? {},
@@ -299,7 +332,10 @@ export function pourLiquid(
     const substance = getSubstance(definition, substanceId)
     if (
       !substance ||
-      (substance.state !== 'liquid' && substance.state !== 'aqueous' && !substance.suspended)
+      (substance.state !== 'liquid' &&
+        substance.state !== 'aqueous' &&
+        substance.state !== 'dissolved' &&
+        !substance.suspended)
     )
       continue
     if (!target.accepts.includes(substance.state)) continue
@@ -323,6 +359,22 @@ export function pourLiquid(
   if (Object.keys(leaving).length === 0) return none
   let next = withContents(state, from, leaving)
   next = withContents(next, to, arriving)
+  // Opt-in calorimeters mix incoming material thermally; preserve legacy vessels' behavior.
+  if (target.thermal) {
+    const t = target.thermal
+    const incomingMass = readMassG(definition, next, to) - readMassG(definition, state, to)
+    const beforeCapacity =
+      readMassG(definition, state, to) * t.specificHeatJPerG + t.cupHeatCapacityJPerK
+    const addedCapacity = incomingMass * t.specificHeatJPerG
+    if (beforeCapacity + addedCapacity > 0)
+      next = withTemperature(
+        next,
+        to,
+        (beforeCapacity * state.containers[to].temperatureC +
+          addedCapacity * state.containers[from].temperatureC) /
+          (beforeCapacity + addedCapacity),
+      )
+  }
   const pouredMl = requested * keptFraction
   return { state: next, events, pouredMl, spilledMl: requested - pouredMl }
 }

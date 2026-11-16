@@ -4,6 +4,7 @@
  * log (time, instrument, value, unit) that feeds the chart, the lab panel and the results page.
  */
 
+import { FLAME_COLORS, LAYER_COLORS } from './protocolObservations.ts'
 export type Instrument =
   | 'balance'
   | 'thermometer'
@@ -12,8 +13,18 @@ export type Instrument =
   | 'graduated-cylinder'
   | 'light-source'
   | 'burette'
+  | 'flame-view'
+  | 'layer-view'
 export type Quantity =
-  'mass' | 'temperature' | 'pH' | 'time' | 'volume' | 'visibility' | 'titrant-volume'
+  | 'mass'
+  | 'temperature'
+  | 'pH'
+  | 'time'
+  | 'volume'
+  | 'visibility'
+  | 'titrant-volume'
+  | 'flame-color'
+  | 'layer-color'
 
 export interface MeasurementRow {
   id: string
@@ -29,6 +40,8 @@ export interface MeasurementRow {
 }
 
 export const INSTRUMENT_LABELS: Readonly<Record<Instrument, string>> = {
+  'flame-view': 'Flame observation',
+  'layer-view': 'Layer observation',
   burette: 'Burette',
   'light-source': 'Side-view light observation',
   'graduated-cylinder': 'Graduated Cylinder',
@@ -39,6 +52,8 @@ export const INSTRUMENT_LABELS: Readonly<Record<Instrument, string>> = {
 }
 
 export const QUANTITY_UNITS: Readonly<Record<Quantity, string>> = {
+  'flame-color': '',
+  'layer-color': '',
   'titrant-volume': 'mL',
   visibility: '',
   volume: 'mL',
@@ -50,6 +65,8 @@ export const QUANTITY_UNITS: Readonly<Record<Quantity, string>> = {
 
 /** Display precision per quantity (balance 0.01 g, thermometer 0.1 °C, pH paper whole numbers). */
 export const QUANTITY_DECIMALS: Readonly<Record<Quantity, number>> = {
+  'flame-color': 0,
+  'layer-color': 0,
   'titrant-volume': 2,
   visibility: 0,
   volume: 0,
@@ -66,6 +83,9 @@ export function roundTo(value: number, decimals: number) {
 }
 
 export function formatReading(quantity: Quantity, value: number) {
+  if (quantity === 'flame-color') return FLAME_COLORS[value] ?? 'Unknown observation'
+  if (quantity === 'layer-color')
+    return `${LAYER_COLORS[value % 10] ?? 'Unknown'} upper layer · ${value >= 10 ? 'Displacement' : 'No displacement'}`
   if (quantity === 'visibility')
     return value === 1 ? 'Beam readily visible' : 'Beam not readily visible'
   const text = roundTo(value, QUANTITY_DECIMALS[quantity]).toFixed(QUANTITY_DECIMALS[quantity])

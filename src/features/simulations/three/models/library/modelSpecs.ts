@@ -326,7 +326,7 @@ const specs: LibraryModelSpec[] = [
     label: 'Test tube',
     footprintRadius: 0.12,
     height: 0.88,
-    maxInstances: 4,
+    maxInstances: 6,
     parts: [{ kind: 'glass', outer: testTubeOuter, wall: 0.008, segments: 28 }],
     vessel: { part: 0, capacityMl: 25, nominalY: 0.72 },
   },
@@ -491,7 +491,7 @@ const specs: LibraryModelSpec[] = [
     label: 'Watch glass',
     footprintRadius: 0.27,
     height: 0.09,
-    maxInstances: 2,
+    maxInstances: 5,
     parts: [{ kind: 'glass', outer: watchOuter, wall: 0.008, floor: 0.008, segments: 36 }],
   },
   {
@@ -955,7 +955,7 @@ const specs: LibraryModelSpec[] = [
     label: 'Dropper',
     footprintRadius: 0.24,
     height: 0.1,
-    maxInstances: 2,
+    maxInstances: 3,
     parts: [
       rodX(0.3, 0.014, 'glassSolid', [0.07, 0.042, 0], { radiusTop: 0.004 }),
       {

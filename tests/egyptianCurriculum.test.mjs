@@ -93,6 +93,7 @@ test('playable experiments match registered simulations while unbuilt experiment
     'exp-colloids-004',
     'exp-titration-005',
     'exp-heat-dissolution-006',
+    'exp-heat-neutralization-007',
     'exp-flame-tests-008',
     'exp-oxides-009',
     'exp-sodium-water-012',
