@@ -635,17 +635,22 @@ const rawEgyptianExperiments: readonly Experiment[] = [
     slug: 'halogen-displacement-reactions',
     title: 'Halogen Displacement Reactions',
     shortDescription:
-      'React chlorine water with aqueous potassium bromide and potassium iodide to verify the relative oxidizing strength of halogens.',
+      'Compare six reaction/no-reaction mixtures and observe actual halogen extraction into an upper cyclohexane layer.',
     categoryId: 'chemistry',
     difficulty: 'intermediate',
     estimatedDurationMinutes: 20,
-    status: 'planned',
+    status: 'demo',
     illustration: 'liquid-volume',
     safety: {
       level: 'high',
+      hazards: ['toxic-gas', 'flammable', 'irritant'],
       requiresSupervision: true,
-      note: 'Chlorine water emits toxic, suffocating chlorine gas. Prepare and dispense exclusively inside an operating laboratory fume hood.',
-      recommendedPpe: ['Chemical splash goggles', 'Nitrile gloves', 'Fume hood ventilation'],
+      note: 'Halogens and cyclohexane need teacher risk assessment, suitable ventilation and separate waste collection. Avoid fumes and contact. No heat, flames or CCl₄; keep waste out of drains.',
+      recommendedPpe: [
+        'Chemical splash goggles',
+        'Laboratory coat',
+        'Suitable gloves when required by the activity risk assessment',
+      ],
     },
   },
 

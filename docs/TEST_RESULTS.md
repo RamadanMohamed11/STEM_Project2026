@@ -271,3 +271,43 @@ The completed salt run started **18:22:50 UTC** and ended **18:36:52 UTC**. All 
 After this run, a selector-default correction confined to the non-salt `ActiveBenchLaboratory` keeps Free-mode liquid selectors on real liquid vessels when the current guided action uses a gram-based solid stock. Its focused browser check performs a real Free pour, verifies paused evidence/conflicting resume and resets. The salt workflow/controller and validated transfer implementation remain unchanged.
 
 Evidence: `artifacts/lab04-06-node-final.log`, `lab04-06-typecheck.log`, `lab04-06-lint.log`, `lab04-06-build.log`, `lab04-06-browser.json`, `lab04-06-release-review.json`, `lab04-06-volume-ph-regression.log`, `lab04-06-salt-mobile.log` and `lab04-06-salt-browser.log`. Existing Three.Clock/Rapier/SSR Three warnings remain documented. No teacher approval, official syllabus certification, hosted publication, push or deployment is claimed. Science/safety references and model limits are in [LAB04_06_IMPLEMENTATION.md](LAB04_06_IMPLEMENTATION.md).
+
+## LAB-07–10 — Neutralization, flame emission, oxide comparison and halogens (17 November 2026)
+
+Only the four requested activities are added. Local registry: **10 available / 13 unavailable**, twelve canonical core definitions, with sodium/water and anion precipitation still definition-only. The owner approved prepared MgO-derived suspension versus dissolved CO₂ for LAB-09. Existing curriculum associations, hosted publication/constraints, authentication, SQL and the salt workflow/controller are unchanged.
+
+| Check | Actual result |
+| --- | --- |
+| `npm run typecheck` | Passed, exit 0 |
+| `npm run lint` | Passed, exit 0 |
+| `npm test` | **595/595 passed**, zero failures/skips/cancellations; **290.62s** |
+| `npm run build` | Passed, exit 0; Vite **3.73s**, existing large-chunk advisory |
+| `python tests/browserAdvancedBenchProtocols.py --url http://127.0.0.1:5177` | **32 checks passed**, 1440×900 and 375×900; zero console/page errors |
+| `python tests/browserAdvancedLabReview.py --url http://127.0.0.1:5177` | **22 checks passed**, both widths; zero console/page errors |
+| `python tests/browserColloidsTitrationCalorimetry.py --url http://127.0.0.1:5177 --renderer default` | **26 prior-lab regression checks passed**, both widths; zero console/page errors |
+| `python tests/browserSmartTransfers.py` | **247/251 assertions passed**, exit **1**, **814.47s**; four rendered-stream timing failures |
+
+Eight new Node cases cover adapter rejection, energy/mass balance, full evidence-driven flows, trace hot handling/waste, weak CO₂ acidity/limited hydroxide solubility, all six redox/no-redox cases, conservative phase partition, readings, schema/version rejection, corrupt data, Free-mode pause/conflict, restoration, reset and identity isolation. Existing salt, safety, history, routes, models, content, auth, curriculum and assessment suites remain included.
+
+The final browser runs used real Chrome's native WebGL and the existing student controls. No scientific state was seeded or modified by browser instrumentation. Every activity reached actual workflow completion at both widths. The neutralization flow restored two baselines before reaction; flame observations required exposure and cooled trace disposal; oxide samples produced paper estimates 7/10/5; halogen trials required actual finite doses, two-phase transfer, stopped mixing, correct color and displacement/no-displacement observations. Results, same-tab refresh, supporting-page navigation and Back/Forward retained evidence. The existing high-hazard gate is explicitly acknowledged through its checkbox again after refresh; it is not bypassed.
+
+The separate 22-check review exercises real Free-mode material changes without guided progress, persistent resume conflicts, explicit reset, unknown/Planned direct-route guards, mobile menu Escape/focus return and a fresh tab in the **same browser context** after closing the old tab. No global route or auth restrictions were introduced.
+
+Screenshots inspected: `output/playwright/lab07-{cup,results}-{1440,375}.png`, `lab08-lilac-{1440,375}.png`, `lab09-samples-{1440,375}.png`, and `lab10-{layers,results}-{1440,375}.png`. Desktop keeps the full bench and inline mode/goggle controls. At 375px the title wraps, options remain compact and the activity panel scrolls inside the viewport; no horizontal or outer vertical overflow was detected. The flame and phase colors are visible in the existing scene, with larger reading controls below. This is desktop touch emulation, not physical-phone/FPS certification.
+
+Early attempts are not reported as final passes: outdated registry counts/hazard expectations and missing stage takeaways were corrected; wrapped-label and pH-format test locators were aligned with the actual UI. The exposure display rounds to 0.1 s, so the browser waits past that rounding window before recording the required full three seconds. Development reloads interrupted some initial runs. Final browser evidence uses an isolated **live-source** Vite server with HMR/watch disabled and its own dependency cache; no source changes or concurrent heavy Node checks occur during these runs. No console filtering, StrictMode removal, fixed completion records or relaxed scientific criteria were used.
+
+The existing colloid, titration and two-trial heat-of-solution browser flows passed again, including their physical transfers, required observations, endpoint hold, actual heat signs/mass, restoration, results and reset/isolation. Their fresh 26-check report is preserved as `artifacts/lab07-10-previous-labs.json`.
+
+The full salt regression started **22:58:21 UTC, 16 November**, and finished on **17 November Cairo time**. All **45 selection/cancellation** and **16 reset/stale-tick** assertions passed. The real 100 mL / 5 g workflow reached validated completion with actual mouse stirring and conserved quantities. Its 185-assertion case contains four nonblocking visual failures:
+
+| Operation | Failed assertion |
+| --- | --- |
+| `material-transfer-2` | Moving/tilting source and return were observed, but only one visible stream sample was captured, so stream motion was not established |
+| `material-transfer-4` | A rendered stream was sampled outside the transfer flow phase |
+| `material-transfer-6` | A rendered stream was sampled outside the transfer flow phase |
+| `material-transfer-12` | A rendered stream was sampled outside the transfer flow phase |
+
+These are failures, so the browser suite is **not all-pass**. Related stream timing failures were documented in earlier batches; operation 6 reappeared in this run. The second complete workflow after Reset was explicitly skipped: 130.0s remained against a measured 641.3s reserve. No final diagnostic-budget failure occurred. Source remained unchanged during the run, there were no page errors or cleanup errors, and owned port 5175 was released. Fresh evidence is preserved in `artifacts/lab07-10-salt-summary.json` and `lab07-10-salt-browser.log`.
+
+Additional evidence: `artifacts/lab07-10-final-tests.log`, `lab07-10-typecheck.log`, `lab07-10-lint.log`, `lab07-10-build.log`, `lab07-10-browser-final.log`, `lab07-10-release-review.log`, `lab07-10-previous-labs.json` and `output/playwright/lab07-10-{report-all,release-review}.json`. Existing Three.Clock/Rapier/SSR Three deprecation warnings and large bundles remain documented limitations. The isolated server used only temporary local environment overrides; no environment file, backend, hosted publication, push or deployment was changed. Academic approval, official syllabus confirmation and physical-phone/FPS testing are not claimed. Implementation/model references are in [LAB07_10_IMPLEMENTATION.md](LAB07_10_IMPLEMENTATION.md).

@@ -8,6 +8,6 @@
 - Preparation precedes this activity. No burning magnesium, generated SO₂, live oxide-hydration kinetics, carbonate/acid substitution or curriculum reassignment is introduced.
 - Existing session, measurement, Free-mode conflict, reset and results mechanisms remain authoritative. Content is draft and needs teacher review; paper values are estimates.
 
-References: [RSC oxide comparison](https://edu.rsc.org/experiments/testing-the-ph-of-oxides/405.article), [University of Wisconsin acid equilibria](https://www2.chem.wisc.edu/deptfiles/genchem/sstutorial/Text12/Tx125/tx125.html) and [University of Western Macedonia magnesium hydroxide profile](https://obp.uest.gr/portal/index.php/targeted-salts-profiles/item/34-mg-oh-2-magnesium-hydroxide).
+References: [RSC oxide comparison](https://edu.rsc.org/experiments/testing-the-ph-of-oxides/405.article), [University of Wisconsin acid equilibria](https://www2.chem.wisc.edu/deptfiles/genchem/sstutorial/Text12/Tx125/tx125.html) and [NTUA magnesium hydroxide profile](https://obp.uest.gr/portal/index.php/targeted-salts-profiles/item/34-mg-oh-2-magnesium-hydroxide).
 
 Actual tests are in `TEST_RESULTS.md`. No backend, hosted publication, push or deployment is included.

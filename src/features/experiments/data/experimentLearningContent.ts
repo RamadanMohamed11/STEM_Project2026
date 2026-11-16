@@ -247,24 +247,30 @@ export const oxidesLearning: ExperimentLearningContent = {
 export const halogenDisplacementLearning: ExperimentLearningContent = {
   reviewStatus: 'draft',
   about: [
-    'Investigate relative oxidizing strengths among halogens (Group 7A) through single-displacement reactions in aqueous salt solutions.',
-    'Chlorine water is added to potassium bromide and potassium iodide solutions, liberating elemental bromine and iodine respectively.',
-    'An immiscible organic extraction solvent (cyclohexane) isolates free halogens to confirm characteristic orange and violet colors.',
+    'Compare six prepared virtual halogen–halide mixtures. Chlorine displaces bromide and iodide; bromine displaces iodide. The reverse comparisons do not produce those displacement reactions.',
+    'Use finite stocks, then add cyclohexane, mix and let the two layers separate. Halogen transfer between layers follows the actual amounts in the model.',
+    'Compare upper-layer color with the original halogen and record whether displacement occurred. Orange or violet may also be the starting halogen in a no-reaction case.',
   ],
   objectives: [
     {
-      id: 'halogen-displacement',
-      text: 'Demonstrate that a more reactive halogen displaces a less reactive halide ion.',
+      id: 'halogenDisplacement-1',
+      text: 'Compare reaction and no-reaction cases for Cl₂, Br₂ and I₂.',
     },
     {
-      id: 'halogen-organic-layer',
-      text: 'Extract and identify free bromine (orange) and iodine (violet) in organic solvent.',
+      id: 'halogenDisplacement-2',
+      text: 'Use the relative oxidizing order chlorine > bromine > iodine for these cases.',
     },
     {
-      id: 'halogen-activity-series',
-      text: 'Order chlorine, bromine, and iodine in decreasing sequence of oxidizing power.',
+      id: 'halogenDisplacement-3',
+      text: 'Distinguish chemical displacement from physical extraction into another liquid.',
+    },
+    {
+      id: 'halogenDisplacement-4',
+      text: 'Record layer colors and reaction outcomes from the actual samples.',
     },
   ],
+  modelNote:
+    'Draft finite model: 5 mL of 0.00016 M halide, 0.40 mL of 0.001 M halogen water and 1 mL cyclohexane per trial. Pure iodine stock remains below its approximate water solubility. Cyclohexane is the less dense upper phase. The distribution ratio 10 and transfer rate are illustrative; colors are not calibrated concentration measurements. Hydrolysis, triiodide complexes, vapor loss and photochemistry are omitted. CCl₄ is not used.',
 }
 
 /** 11. Electrical Conductivity of Electrolytes (Grade 2 Term 2) */

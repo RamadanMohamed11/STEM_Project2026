@@ -102,7 +102,11 @@ test('hazard UI and direct-entry gate render safely; contextual hazards occur on
     const plannedMaterials = getExperimentToolsAndMaterials(
       'exp-halogen-displacement-010',
     ).materials
-    assert.deepEqual(getExperimentHazardIds({}, plannedMaterials), ['toxic-gas', 'flammable'])
+    assert.deepEqual(getExperimentHazardIds({}, plannedMaterials), [
+      'toxic-gas',
+      'irritant',
+      'flammable',
+    ])
     assert.equal(renderToStaticMarkup(React.createElement(HazardAlert, { hazardIds: [] })), '')
     const warning = renderToStaticMarkup(
       React.createElement(HazardAlert, { hazardIds: ['corrosive'], dismissible: true }),

@@ -109,3 +109,13 @@ The owner chooses one task at a time. This plan does not start LAB-01 or LAB-00B
 - LAB-05 reconciles the 20 mL 0.100 M acid/base quantities and supplies a live burette, stopcock, swirling, eye-level readings, pH-driven indicator endpoint and actual recorded-volume calculation.
 - LAB-06 uses the owner-delegated calorimetry choice: separate 4 g NaOH / 4 g NH4NO3 trials, each with 100 mL water, actual baseline/final readings and corrected solution/cup heat accounting. The old copper sulfate prototype remains unchanged and unregistered.
 - Local registry: **6 available / 17 unavailable**. No new curriculum assignments, official approval, backend publication, push or deployment. Scope/model details and references are in [LAB04_06_IMPLEMENTATION.md](LAB04_06_IMPLEMENTATION.md); actual checks are in [TEST_RESULTS.md](TEST_RESULTS.md).
+
+## LAB-07–10 implementation follow-up — 17 November 2026
+
+- **LAB-07:** actual acid/base transfer and reaction calorimetry, two starting readings, final temperature and heat-per-mole estimate with solution/cup heat accounting.
+- **LAB-08:** replaces the invented chloride decomposition with prepared trace emission. Four correct observations require real sample loading, lit/aligned exposure, cooling and collected waste; the old definition export aliases the canonical model.
+- **LAB-09:** the owner explicitly approved prepared MgO-derived suspension versus CO₂ water with a blank. Limited hydroxide solubility and weak CO₂ acidity feed actual paper observations. The unrelated carbonate prototype remains unregistered.
+- **LAB-10:** six finite halogen/halide cases with balanced reaction/no-reaction outcomes and conserved physical extraction into cyclohexane. Required observations distinguish extraction from displacement. No CCl₄ or flame is provided.
+- Local registry: **10 available / 13 unavailable**. No new official curriculum claims, assignments, quizzes, backend publication, push or deployment. New protocol snapshots use schema 4 with exact identity, validated evidence, explicit reset and paused Free-mode progression.
+- Actual full automated suite: **595/595 passed**. New laboratory browser workflows: **32 checks**; separate direct-route/keyboard/Free-mode/tab-lifetime review: **22 checks**, at 1440 and 375px, with zero console/page errors. Prior-lab and full salt regression evidence is recorded in [TEST_RESULTS.md](TEST_RESULTS.md), including any failures and skipped checks.
+- Model limits, source availability and scientific/safety references are documented in [LAB07_10_IMPLEMENTATION.md](LAB07_10_IMPLEMENTATION.md) and the individual LAB-07–10 documents. Teacher review and real-device verification remain separate.
