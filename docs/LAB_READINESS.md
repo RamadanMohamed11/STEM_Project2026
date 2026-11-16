@@ -1,5 +1,7 @@
 # LAB-00A — Experiment readiness audit
 
+**LAB-01–03 follow-up, 16 November 2026:** the versioned local registry now supports salt, volume and pH (**3 available / 20 unavailable**). `exp-volume-002` and `exp-ph-003` have real bench adapters, required student readings, completion evidence and results. This supersedes their original Planned rows and the 1/22 totals below, which describe the LAB-00A baseline. Hosted publication records were not changed. See [LAB_01_SALT_REVIEW.md](LAB_01_SALT_REVIEW.md), [LAB_02_VOLUME.md](LAB_02_VOLUME.md), [LAB_03_INDICATORS.md](LAB_03_INDICATORS.md) and the current verification section in [TEST_RESULTS.md](TEST_RESULTS.md).
+
 16 November 2026. Student-facing availability now comes from a valid registered laboratory, not a raw catalog `demo` flag. No scientific definition, curriculum association, database record or provider setting was changed.
 
 ## Changes

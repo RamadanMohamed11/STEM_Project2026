@@ -147,67 +147,92 @@ export const liquidVolumeToolsAndMaterials: ExperimentToolsAndMaterialsData = {
   ],
 }
 
-/**
- * 3. Exploring pH Indicators (Grade 1 Term 1)
- */
+/** Draft virtual sample set. Real concentrations, PPE and indicator formulations require teacher review. */
 export const phIndicatorsToolsAndMaterials: ExperimentToolsAndMaterialsData = {
   experimentId: 'exp-ph-003',
   reviewStatus: 'draft',
+  measurementDisclaimer:
+    'Ideal dilute-solution model at about 25 °C. Universal pH paper gives a whole-number estimate. Colors are schematic; indicator traces do not change the sample model.',
   tools: [
-    resolveToolItem('test-tube', {
-      name: 'Test Tube',
-      purpose: 'Holds sample solutions for adding indicator drops and observing color transitions.',
-      specification: '16 × 150 mm Borosilicate Glass',
-      safetyNote: 'Never point the open mouth of a test tube toward yourself or others.',
+    resolveToolItem('beaker', {
+      name: 'Three Sample Beakers',
+      purpose: 'Keep the 5 mL samples separate.',
+      specification: '100 mL capacity each',
     }),
-    resolveToolItem('test-tube-rack', {
-      name: 'Test Tube Rack',
-      purpose: 'Organizes acid, base, and neutral test tubes side by side for direct comparison.',
-      specification: '6-place Polypropylene Rack',
+    resolveToolItem('erlenmeyer-flask', {
+      name: 'Three Stock Flasks',
+      purpose: 'Hold the prepared acid, water, and base stocks.',
+      specification: '250 mL capacity; 60 mL starting stock each',
     }),
-    resolveToolItem('dropper', {
-      name: 'Medicine Dropper',
-      purpose: 'Adds controlled drops of indicator solution to test samples.',
-      specification: 'Glass Dropper with Latex Bulb',
+    resolveToolItem('universal-ph-paper', {
+      name: 'Universal pH Paper',
+      purpose: 'Estimate pH by comparing a tested strip with its color chart.',
     }),
   ],
   materials: [
-    {
-      id: 'dilute-hcl',
-      name: 'Dilute Hydrochloric Acid',
-      formula: 'HCl',
-      visual: 'water',
-      physicalAppearance: 'Clear, colorless liquid with faint acidic odor',
-      role: 'Reagent',
-      purpose: 'Serves as the standard acidic test solution (pH ≈ 1.0).',
-      stockQuantity: { amount: 100, unit: 'mL', label: 'Reagent Bottle' },
-      requiredQuantity: { amount: 10, unit: 'mL', label: 'Test Aliquot' },
-      safetyNotes: ['Avoid contact with skin and eyes; rinse immediately with water if exposed.'],
-    },
-    {
-      id: 'dilute-naoh',
-      name: 'Dilute Sodium Hydroxide',
-      formula: 'NaOH',
-      visual: 'water',
-      physicalAppearance: 'Clear, colorless liquid with slippery feel',
-      role: 'Reagent',
-      purpose: 'Serves as the standard basic test solution (pH ≈ 13.0).',
-      stockQuantity: { amount: 100, unit: 'mL', label: 'Reagent Bottle' },
-      requiredQuantity: { amount: 10, unit: 'mL', label: 'Test Aliquot' },
-      safetyNotes: ['Corrosive to eyes and skin; wear chemical splash goggles.'],
-    },
-    {
-      id: 'litmus-solution',
-      name: 'Litmus Indicator Solution',
-      formula: 'C₇H₇O₄N',
-      visual: 'water',
-      physicalAppearance: 'Violet-purple aqueous dye solution',
-      role: 'Indicator',
-      purpose: 'Turns red in acid and blue in alkali to distinguish pH groups.',
-      stockQuantity: { amount: 50, unit: 'mL', label: 'Dropper Bottle' },
-      requiredQuantity: { amount: 2, unit: 'mL', label: 'Testing Dose' },
-      safetyNotes: ['Organic dye; may stain skin and laboratory clothing.'],
-    },
+    ...[
+      {
+        id: 'dilute-hcl',
+        name: 'Prepared 0.001 M Hydrochloric Acid',
+        formula: 'HCl(aq)',
+        purpose: 'Acid sample; ideal model pH about 3.',
+      },
+      {
+        id: 'distilled-water',
+        name: 'Water',
+        formula: 'H₂O(l)',
+        purpose: 'Neutral comparison; ideal model pH about 7 at 25 °C.',
+      },
+      {
+        id: 'dilute-naoh',
+        name: 'Prepared 0.001 M Sodium Hydroxide',
+        formula: 'NaOH(aq)',
+        purpose: 'Base sample; ideal model pH about 11.',
+      },
+    ].map((s) => ({
+      ...s,
+      visual: 'water' as const,
+      physicalAppearance: 'Clear, colorless virtual sample',
+      role: 'Reagent' as const,
+      stockQuantity: { amount: 60, unit: 'mL', label: 'Starting Stock' },
+      requiredQuantity: { amount: 5, unit: 'mL', label: 'Sample' },
+      safetyNotes: [
+        'Do not taste, touch, or smell laboratory samples. Real work needs teacher-approved instructions and suitable eye protection and clothing. Gloves depend on the activity risk assessment.',
+      ],
+    })),
+    ...[
+      {
+        id: 'litmus-solution',
+        name: 'Litmus',
+        purpose: 'Red in the acid sample, purple in water, and blue in the base sample.',
+      },
+      {
+        id: 'methyl-orange',
+        name: 'Methyl Orange',
+        purpose: 'Red near pH 3; yellow in neutral water and the basic sample.',
+      },
+      {
+        id: 'phenolphthalein',
+        name: 'Phenolphthalein',
+        purpose: 'Colorless in the acid and water samples; pink in the base sample.',
+      },
+    ].map((s) => ({
+      ...s,
+      visual: 'water' as const,
+      physicalAppearance: 'Schematic indicator color in a separate trace-test swatch',
+      role: 'Indicator' as const,
+      stockQuantity: { amount: 0, unit: 'mL', label: 'Not Modeled' },
+      requiredQuantity: {
+        amount: 0,
+        unit: 'mL',
+        label: 'Virtual Trace Test',
+        description: 'No real formulation or measured dye dose is supplied.',
+      },
+      safetyNotes: [
+        'Real indicator solution hazards depend on the formulation, including any flammable solvent. A teacher must review the supplier instructions.',
+      ],
+      isModelEstimated: true,
+    })),
   ],
 }
 

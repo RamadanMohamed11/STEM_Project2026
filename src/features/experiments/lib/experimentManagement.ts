@@ -11,7 +11,7 @@ import type { AuthSnapshot } from '../../auth/authService.ts'
 import { hasPermission } from '../../auth/permissions.ts'
 import { sampleCurriculum } from '../../curriculum/data/sampleCurriculum.ts'
 import { saltExperimentDefinition } from '../../simulations/data/saltExperimentDefinition.ts'
-import { resolveSimulation } from '../../simulations/lib/simulationRegistry.ts'
+import { resolveLaboratorySimulation } from '../../simulations/lib/simulationRegistry.ts'
 import { saltDissolutionToolsAndMaterials } from '../data/experimentToolsAndMaterials.ts'
 import { mockCategories, mockExperiments } from '../data/mockExperiments.ts'
 import type { CatalogData } from './catalogSelectors.ts'
@@ -158,6 +158,12 @@ const REGISTERED_SIMULATIONS: readonly RegisteredSimulationDescriptor[] = [
     chemistryEngine: saltExperimentDefinition.chemistryEngine,
     label: 'Salt Dissolution 3D Workbench (exp-salt-water-001)',
   },
+  ...['exp-volume-002', 'exp-ph-003'].map((id) => ({
+    simulationId: id,
+    experimentId: id,
+    chemistryEngine: 'bench',
+    label: id === 'exp-volume-002' ? 'Liquid Volume 3D Workbench' : 'pH Indicators 3D Workbench',
+  })),
 ]
 
 export function getRegisteredSimulationCatalog(): readonly RegisteredSimulationDescriptor[] {
@@ -196,7 +202,7 @@ export function isRegisteredSimulationForExperiment(
     status: 'demo',
     illustration: 'salt-dissolution',
   }
-  return Boolean(resolveSimulation(probe))
+  return Boolean(resolveLaboratorySimulation(probe))
 }
 
 export function assertExperimentAdminAccess(

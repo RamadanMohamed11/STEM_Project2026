@@ -16,9 +16,7 @@ function FormattedChemicalFormula({ formula }: { formula: string }) {
   const parts = normalized.split(/(\d+)/)
   return (
     <span className="font-mono text-sm font-semibold tracking-wide text-teal-dark">
-      {parts.map((part, index) =>
-        /^\d+$/.test(part) ? <sub key={index}>{part}</sub> : part,
-      )}
+      {parts.map((part, index) => (/^\d+$/.test(part) ? <sub key={index}>{part}</sub> : part))}
     </span>
   )
 }
@@ -65,91 +63,96 @@ export function ExperimentMaterialsSection({
                   className={`group flex flex-col justify-between rounded-xl border border-line bg-white p-5 shadow-xs transition-all duration-300 ease-out hover:-translate-y-1 hover:border-teal/30 hover:shadow-md animate-card-reveal ${staggerClass}`}
                   aria-labelledby={`material-title-${material.id}`}
                 >
-                <div className="space-y-4">
-                  <HazardAlert hazardIds={material.hazards ?? []} />
-                  {/* Header: Visual + Name & Formula + Role */}
-                  <div className="flex items-start gap-4">
-                    <div className="transition-transform duration-300 group-hover:scale-105">
-                      <ToolAndMaterialVisual
-                        visual={material.visual}
-                        altText={`${material.name} container illustration`}
-                        className="size-20 shrink-0"
-                      />
+                  <div className="space-y-4">
+                    <HazardAlert hazardIds={material.hazards ?? []} />
+                    {/* Header: Visual + Name & Formula + Role */}
+                    <div className="flex items-start gap-4">
+                      <div className="transition-transform duration-300 group-hover:scale-105">
+                        <ToolAndMaterialVisual
+                          visual={material.visual}
+                          altText={`${material.name} container illustration`}
+                          className="size-20 shrink-0"
+                        />
+                      </div>
+                      <div className="min-w-0 flex-1 space-y-1">
+                        <div className="flex flex-wrap items-center gap-2">
+                          <span className="inline-block rounded bg-teal-soft px-2 py-0.5 text-[11px] font-semibold text-teal-dark">
+                            {material.role}
+                          </span>
+                          {material.formula && (
+                            <FormattedChemicalFormula formula={material.formula} />
+                          )}
+                        </div>
+                        <h3
+                          id={`material-title-${material.id}`}
+                          className="text-lg font-semibold text-navy transition-colors duration-200 group-hover:text-teal-dark"
+                        >
+                          {material.name}
+                        </h3>
+                        <p className="text-xs text-slate">{material.physicalAppearance}</p>
+                      </div>
                     </div>
-                    <div className="min-w-0 flex-1 space-y-1">
-                      <div className="flex flex-wrap items-center gap-2">
-                        <span className="inline-block rounded bg-teal-soft px-2 py-0.5 text-[11px] font-semibold text-teal-dark">
-                          {material.role}
+
+                    {/* Purpose */}
+                    <div className="rounded-lg bg-canvas/70 p-3 text-xs">
+                      <span className="font-semibold text-navy">Purpose in Experiment: </span>
+                      <span className="leading-relaxed text-ink/90">{material.purpose}</span>
+                    </div>
+
+                    {/* Quantities: Experiment Target vs Initial Stock Supply */}
+                    <div className="grid grid-cols-2 gap-3 border-t border-line/70 pt-3">
+                      <div className="space-y-1 rounded-lg border border-teal/20 bg-teal-soft/30 p-2.5">
+                        <span className="block text-[11px] font-medium text-slate">
+                          {material.requiredQuantity.label}
                         </span>
-                        {material.formula && (
-                          <FormattedChemicalFormula formula={material.formula} />
+                        <span className="block text-base font-bold text-teal-dark">
+                          {material.isModelEstimated && material.requiredQuantity.amount === 0
+                            ? 'Virtual comparison only'
+                            : `${material.requiredQuantity.amount} ${material.requiredQuantity.unit}`}
+                        </span>
+                        {material.requiredQuantity.description && (
+                          <span className="block text-[10px] text-slate">
+                            {material.requiredQuantity.description}
+                          </span>
                         )}
                       </div>
-                      <h3
-                        id={`material-title-${material.id}`}
-                        className="text-lg font-semibold text-navy transition-colors duration-200 group-hover:text-teal-dark"
-                      >
-                        {material.name}
-                      </h3>
-                      <p className="text-xs text-slate">{material.physicalAppearance}</p>
-                    </div>
-                  </div>
 
-                  {/* Purpose */}
-                  <div className="rounded-lg bg-canvas/70 p-3 text-xs">
-                    <span className="font-semibold text-navy">Purpose in Experiment: </span>
-                    <span className="leading-relaxed text-ink/90">{material.purpose}</span>
-                  </div>
-
-                  {/* Quantities: Experiment Target vs Initial Stock Supply */}
-                  <div className="grid grid-cols-2 gap-3 border-t border-line/70 pt-3">
-                    <div className="space-y-1 rounded-lg border border-teal/20 bg-teal-soft/30 p-2.5">
-                      <span className="block text-[11px] font-medium text-slate">
-                        {material.requiredQuantity.label}
-                      </span>
-                      <span className="block text-base font-bold text-teal-dark">
-                        {material.requiredQuantity.amount} {material.requiredQuantity.unit}
-                      </span>
-                      {material.requiredQuantity.description && (
-                        <span className="block text-[10px] text-slate">
-                          {material.requiredQuantity.description}
+                      <div className="space-y-1 rounded-lg border border-line bg-canvas/40 p-2.5">
+                        <span className="block text-[11px] font-medium text-slate">
+                          {material.stockQuantity.label}
                         </span>
-                      )}
-                    </div>
-
-                    <div className="space-y-1 rounded-lg border border-line bg-canvas/40 p-2.5">
-                      <span className="block text-[11px] font-medium text-slate">
-                        {material.stockQuantity.label}
-                      </span>
-                      <span className="block text-base font-semibold text-navy">
-                        {material.stockQuantity.amount} {material.stockQuantity.unit}
-                      </span>
-                      {material.stockQuantity.description && (
-                        <span className="block text-[10px] text-slate">
-                          {material.stockQuantity.description}
+                        <span className="block text-base font-semibold text-navy">
+                          {material.isModelEstimated && material.stockQuantity.amount === 0
+                            ? 'No measured stock'
+                            : `${material.stockQuantity.amount} ${material.stockQuantity.unit}`}
                         </span>
-                      )}
+                        {material.stockQuantity.description && (
+                          <span className="block text-[10px] text-slate">
+                            {material.stockQuantity.description}
+                          </span>
+                        )}
+                      </div>
                     </div>
-                  </div>
 
-                  {/* Safety Notes */}
-                  {material.safetyNotes.length > 0 && (
-                    <div className="space-y-1.5 border-t border-line/70 pt-3">
-                      <span className="block text-[11px] font-semibold text-navy">
-                        Safety Notes:
-                      </span>
-                      <ul className="list-disc space-y-1 pl-4 text-xs text-slate">
-                        {material.safetyNotes.map((note, idx) => (
-                          <li key={idx} className="leading-relaxed">
-                            {note}
-                          </li>
-                        ))}
-                      </ul>
-                    </div>
-                  )}
-                </div>
-              </article>
-            )})}
+                    {/* Safety Notes */}
+                    {material.safetyNotes.length > 0 && (
+                      <div className="space-y-1.5 border-t border-line/70 pt-3">
+                        <span className="block text-[11px] font-semibold text-navy">
+                          Safety Notes:
+                        </span>
+                        <ul className="list-disc space-y-1 pl-4 text-xs text-slate">
+                          {material.safetyNotes.map((note, idx) => (
+                            <li key={idx} className="leading-relaxed">
+                              {note}
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
+                    )}
+                  </div>
+                </article>
+              )
+            })}
           </div>
 
           {/* Model Disclaimer */}

@@ -40,12 +40,13 @@ test('one catalog filter engine combines text, category, availability and real a
         ...scope,
         search: '  PH  ',
         categoryId: 'chemistry',
-        status: 'planned',
+        status: 'demo',
       }),
     ),
     ['exp-ph-003'],
   )
-  assert.deepEqual(filterExperiments(catalog, { ...scope, status: 'demo' }), [])
+  assert.deepEqual(ids(filterExperiments(catalog, { ...scope, status: 'demo' })), ['exp-volume-002','exp-ph-003'])
+  assert.deepEqual(filterExperiments(catalog,{...scope,status:'planned'}),[])
   assert.deepEqual(filterExperiments(catalog, { ...scope, search: 'salt' }), [])
   assert.deepEqual(filterExperiments(catalog, { ...scope, gradeId: 'grade-secondary-2' }), [])
   assert.deepEqual(
@@ -95,8 +96,8 @@ test('URL filters round-trip, reject bad parents/duplicates, and validate local 
     assert.equal(readCatalogFilters(new URLSearchParams(query), catalog).invalid, true, query)
   assert.equal(resolveAcademicFilters(sampleCurriculum, scope).lesson.id, scope.lessonId)
   assert.equal(
-    resolveResultsReturn('/experiments?q=volume&status=planned', 'exp-volume-002', catalog),
-    '/experiments?q=volume&status=planned',
+    resolveResultsReturn('/experiments?q=volume&status=demo', 'exp-volume-002', catalog),
+    '/experiments?q=volume&status=demo',
   )
   assert.equal(
     resolveResultsReturn('/curriculum/lessons/sample-lesson-1-1?q=pH', 'exp-ph-003', catalog),
@@ -132,7 +133,7 @@ test('direct discovery routes render accurate breadcrumbs, scoped search, empty 
           React.createElement(AppRoutes),
         ),
       )
-    const query = catalogSearchParams({ ...scope, search: 'pH', status: 'planned' }).toString()
+    const query = catalogSearchParams({ ...scope, search: 'pH', status: 'demo' }).toString()
     const html = await render(`/experiments?${query}`)
     assert.match(html, /aria-label="Breadcrumb"/)
     assert.match(html, /aria-current="page">Experiments/)
@@ -146,7 +147,7 @@ test('direct discovery routes render accurate breadcrumbs, scoped search, empty 
     assert.equal((html.match(/<article /g) ?? []).length, 1)
     assert.match(html, /Exploring pH Indicators/)
     assert.doesNotMatch(html, /Measuring Liquid Volume/)
-    assert.match(html, /Coming Soon/)
+    assert.match(html, /Available demo/i)
     assert.match(html, /returnTo=/)
     const invalid = await render('/experiments?grade=grade-secondary-2&term=term-secondary-1-1')
     assert.match(invalid, /role="alert"/)
@@ -160,7 +161,7 @@ test('direct discovery routes render accurate breadcrumbs, scoped search, empty 
     const gradeOnly = await render('/experiments?grade=grade-secondary-1')
     assert.match(gradeOnly, /All Terms/)
     assert.doesNotMatch(gradeOnly, /id="experiment-unitId"|id="experiment-lessonId"/)
-    const lesson = await render('/curriculum/lessons/sample-lesson-1-1?q=pH&status=planned')
+    const lesson = await render('/curriculum/lessons/sample-lesson-1-1?q=pH&status=demo')
     assert.equal((lesson.match(/<article /g) ?? []).length, 1)
     assert.doesNotMatch(lesson, /id="experiment-gradeId"/)
     assert.match(lesson, /aria-label="Breadcrumb"/)

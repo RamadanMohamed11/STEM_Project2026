@@ -89,7 +89,7 @@ test('the salt demonstration stays unassigned and opens through its original sta
   assert.ok(sampleCurriculum.lessonExperiments.every((link) => link.experimentId !== salt.id))
   assert.ok(
     sampleCurriculum.lessonExperiments.every(
-      (link) => findExperimentById(sampleCurriculum, link.experimentId).status === 'planned',
+      (link) => findExperimentById(sampleCurriculum, link.experimentId).status === 'demo',
     ),
   )
   assert.deepEqual(demoCatalog.semesters, [])

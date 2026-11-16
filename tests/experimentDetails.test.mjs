@@ -114,13 +114,14 @@ test('direct details routes render structured introductions/objectives, honest a
     for (const experiment of demoCatalog.experiments.slice(1)) {
       const planned = await render(`/experiments/${experiment.id}`)
       assert.ok(planned.includes(experiment.title))
-      assert.match(planned, /Coming Soon/)
-      assert.match(planned, /This experiment is planned/)
+      assert.match(planned, /Available Demo/)
+      assert.doesNotMatch(planned, /This experiment is planned/)
       assert.match(planned, /About This Experiment/)
       assert.match(planned, /What You Will Learn/)
       assert.match(planned, /academic review/)
-      assert.doesNotMatch(planned, />Start 3D Experiment<|Related Lessons/)
-      assert.ok(!planned.includes(`href="/experiments/${experiment.id}/lab"`))
+      assert.match(planned, />Start 3D Experiment</)
+      assert.doesNotMatch(planned,/Related Lessons/)
+      assert.ok(planned.includes(`href="/experiments/${experiment.id}/lab"`))
     }
     const missing = await render('/experiments/unknown-id')
     assert.match(missing, /Experiment Not Found/)

@@ -47,7 +47,7 @@ export const mockExperiments: readonly Experiment[] = [
     categoryId: 'measurement',
     difficulty: 'beginner',
     estimatedDurationMinutes: 15,
-    status: 'planned',
+    status: 'demo',
     illustration: 'liquid-volume',
     safety: {
       level: 'low',
@@ -65,9 +65,17 @@ export const mockExperiments: readonly Experiment[] = [
     categoryId: 'chemistry',
     difficulty: 'beginner',
     estimatedDurationMinutes: 20,
-    status: 'planned',
+    status: 'demo',
     illustration: 'ph-indicators',
-    // Exact reagents and protective equipment have not been specified or approved.
+    safety: {
+      level: 'low',
+      requiresSupervision: true,
+      note: 'Prepared dilute virtual samples only. Never taste, touch, or smell laboratory samples. Real work requires teacher-approved instructions and suitable eye protection and clothing; gloves depend on the activity risk assessment.',
+      recommendedPpe: [
+        'Eye protection as directed by the instructor',
+        'Suitable laboratory clothing',
+      ],
+    },
   },
 ]
 

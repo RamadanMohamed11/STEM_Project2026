@@ -24,8 +24,8 @@ test('catalog and lab routes render honest available, planned, and invalid state
     assert.match(catalog, /Measuring Liquid Volume/)
     assert.match(catalog, /Exploring pH Indicators/)
     assert.match(catalog, /href="\/experiments\/exp-salt-water-001\/lab"/)
-    assert.doesNotMatch(catalog, /href="\/experiments\/exp-volume-002\/lab"/)
-    assert.doesNotMatch(catalog, /href="\/experiments\/exp-ph-003\/lab"/)
+    assert.match(catalog, /href="\/experiments\/exp-volume-002\/lab"/)
+    assert.match(catalog, /href="\/experiments\/exp-ph-003\/lab"/)
     assert.match(catalog, /All Grades/)
     assert.doesNotMatch(catalog, /id="experiment-semester"/)
 
@@ -109,7 +109,7 @@ test('catalog and lab routes render honest available, planned, and invalid state
     assert.match(preview, /Interactive 3D laboratory/)
 
     const planned = await renderRoute('/experiments/exp-volume-002/lab')
-    assert.match(planned, /This lab is not available yet/)
+    assert.match(planned, /Preparing laboratory/)
     assert.doesNotMatch(planned, /Interactive 3D laboratory/)
 
     const invalid = await renderRoute('/experiments/unknown-id/lab')

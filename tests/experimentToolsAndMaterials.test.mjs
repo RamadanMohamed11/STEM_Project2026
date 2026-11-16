@@ -172,8 +172,8 @@ test('syllabus experiment details routes render full laboratory tools and chemic
 
     // Real tools and materials render without empty placeholders
     assert.ok(markup.includes('Graduated Cylinder'), 'Graduated Cylinder tool rendered')
-    assert.ok(markup.includes('Volumetric Pipette'), 'Volumetric Pipette tool rendered')
-    assert.ok(markup.includes('Distilled Water'), 'Distilled Water material rendered')
+    assert.ok(markup.includes('Stock and Receiving Beakers'), 'Actual simulated vessels rendered')
+    assert.ok(markup.includes('Water'), 'Water material rendered')
     assert.ok(
       !markup.includes('Tools and laboratory apparatus for this planned experiment have not been finalized yet'),
       'Must not show empty tools placeholder',

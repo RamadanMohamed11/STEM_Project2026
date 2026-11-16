@@ -60,17 +60,8 @@ test('experiments library layout matches reference image with title, pill badge,
       'Lesson titles must be rendered inside unit cards',
     )
 
-    // Draft/planned experiments must show "Coming soon" tag and MUST NOT be clickable links
-    assert.match(
-      html,
-      /Coming soon/,
-      'Non-playable draft experiments must display a Coming soon badge',
-    )
-    assert.doesNotMatch(
-      html,
-      /href="\/experiments\/exp-volume-002"/,
-      'Draft experiments must not be clickable links',
-    )
+    assert.match(html, /href="\/experiments\/exp-volume-002"/, 'Implemented volume experiment links to Details')
+    assert.match(html, /href="\/experiments\/exp-ph-003"/, 'Implemented pH experiment links to Details')
 
     // Footer note when partial data:
     assert.match(

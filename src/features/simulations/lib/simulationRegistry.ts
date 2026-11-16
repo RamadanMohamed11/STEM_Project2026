@@ -1,3 +1,5 @@
+import { volumeBenchAdapter } from '../data/volumeBenchAdapter.ts'
+import { phBenchAdapter } from '../data/phBenchAdapter.ts'
 import { saltExperimentDefinition } from '../data/saltExperimentDefinition.ts'
 import { saltCoreExperiment } from '../data/saltCoreDefinition.ts'
 import { l11CoreExperiments } from '../data/experiments/index.ts'
@@ -55,9 +57,8 @@ export function getRegisteredExperimentIds() {
   ]
 }
 
-// Deliberately empty until each experiment passes its own implementation/review task.
-// Engine definitions and development fixtures are never registered automatically.
-const benchAdapters: readonly BenchAdapterDefinition[] = []
+// Reviewed production adapters only; development fixtures and core-only prototypes stay out.
+const benchAdapters: readonly BenchAdapterDefinition[] = [volumeBenchAdapter, phBenchAdapter]
 
 export function isBenchAdapterForExperiment(
   experiment: Experiment,
@@ -103,6 +104,8 @@ export const previewExperimentId = saltExperimentDefinition.experimentId
 export const allCoreExperiments: readonly CoreExperimentDefinition[] = [
   saltCoreExperiment,
   ...l11CoreExperiments,
+  volumeBenchAdapter.core,
+  phBenchAdapter.core,
 ]
 
 export const coreExperimentRegistry: ReadonlyMap<string, CoreExperimentDefinition> = new Map(

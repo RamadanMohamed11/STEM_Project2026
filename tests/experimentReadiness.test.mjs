@@ -20,12 +20,12 @@ test('all 23 experiments have audited readiness, independently of their raw demo
   assert.equal(rows.length, 23)
   assert.deepEqual(
     rows.filter((r) => r.canStart).map((r) => r.experimentId),
-    ['exp-salt-water-001'],
+    ['exp-salt-water-001', 'exp-volume-002', 'exp-ph-003'],
   )
   assert.equal(rows.filter((r) => r.stage === 'definition-only').length, 4)
   assert.equal(rows.filter((r) => r.stage === 'identity-conflict').length, 2)
-  assert.equal(rows.filter((r) => r.stage === 'planned').length, 16)
-  assert.equal(rows.filter((r) => r.declaredStatus === 'demo').length, 7)
+  assert.equal(rows.filter((r) => r.stage === 'planned').length, 14)
+  assert.equal(rows.filter((r) => r.declaredStatus === 'demo').length, 9)
   assert.equal(canStartExperiment({ ...egyptianExperiments[0], status: 'planned' }), false)
   assert.equal(canStartExperiment({ ...egyptianExperiments[0], id: 'unknown' }), false)
 })
@@ -36,9 +36,9 @@ test('available and planned filters partition actual playable adapters, includin
   const planned = filterExperiments(catalog, { ...initialCatalogFilters, status: 'planned' })
   assert.deepEqual(
     available.map((e) => e.id),
-    ['exp-salt-water-001'],
+    ['exp-salt-water-001', 'exp-volume-002', 'exp-ph-003'],
   )
-  assert.equal(planned.length, 22)
+  assert.equal(planned.length, 20)
   assert.equal(new Set([...available, ...planned].map((e) => e.id)).size, 23)
   assert.equal(
     filterExperiments(catalog, { ...initialCatalogFilters, status: 'demo', search: 'titration' })

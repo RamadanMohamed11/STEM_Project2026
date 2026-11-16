@@ -16,7 +16,10 @@ import type {
   StudentProgressOverview,
   StudentProgressStoreEnvelope,
 } from '../../../types/progress.ts'
-import { resolveSimulation } from '../../simulations/lib/simulationRegistry.ts'
+import {
+  resolveBenchSimulation,
+  resolveSimulation,
+} from '../../simulations/lib/simulationRegistry.ts'
 import { useSaltSimulationStore } from '../../simulations/state/useSaltSimulationStore.ts'
 import {
   createLocalProgressRepository,
@@ -349,7 +352,8 @@ export function buildStudentProgressOverview(
 
   for (const experiment of catalog) {
     const sim = resolveSimulation(experiment)
-    const isExecutable = Boolean(sim) && experiment.status !== 'planned'
+    const generic = resolveBenchSimulation(experiment)
+    const isExecutable = Boolean(sim || generic)
 
     if (isExecutable) {
       executableCount += 1
@@ -357,11 +361,16 @@ export function buildStudentProgressOverview(
       plannedCount += 1
     }
 
-    const definitionVersion = sim ? sim.definition.version : null
-    const totalStepCount = sim ? sim.definition.steps.length : 0
+    const definitionVersion = sim?.definition.version ?? generic?.core.version ?? null
+    const totalStepCount = sim?.definition.steps.length ?? generic?.core.guidedSteps?.length ?? 0
 
     // Planned experiments are always forced to clean 'not-started' state so they can never be counted as completed
-    const storedRecord = isExecutable ? envelope.experiments[experiment.id] : undefined
+    const candidate = isExecutable ? envelope.experiments[experiment.id] : undefined
+    const storedRecord =
+      candidate?.experimentDefinitionVersion === definitionVersion &&
+      candidate.totalStepCount === totalStepCount
+        ? candidate
+        : undefined
     const progress: ExperimentProgressRecord =
       storedRecord ??
       createEmptyExperimentProgressRecord(

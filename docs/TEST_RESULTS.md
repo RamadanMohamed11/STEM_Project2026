@@ -192,3 +192,48 @@ Final dev Chrome: **23 checks passed**, 1440/375px. Production preview: **7 chec
 The first full `browserSmartTransfers.py` attempt passed **45 selection/cancellation checks** but did not complete the workflow under concurrent verification load, then hit its time budget. It was stopped during cleanup; the old summary file was not reused as fresh evidence. The subsequent isolated **`--workflow-only`** run finished in **701.99s**, **exit 1**, with **202/206 checks passing**. Real stirring, full 100 mL / 5 g workflow completion and **16 reset/stale-tick checks** passed. Four stream-render timing checks failed at transfers **1, 2, 4, 12**; selection and repeat-completion-after-reset were explicitly skipped in that rerun. Source hashes stayed unchanged, no page errors occurred, and its owned port was released. These browser failures are not reclassified as a suite pass. Evidence: `artifacts/lab00b-salt-isolated-summary.json` and `lab00b-salt-isolated.log`.
 
 Architecture, lifecycle, capability limits and reproducible commands: [LAB_ADAPTERS.md](LAB_ADAPTERS.md). No changes to existing scientific engine/definitions, dependencies or backend/provider settings; no push or deployment.
+
+
+## LAB-01–03 — Salt review, volume reading and pH indicators (16 November 2026)
+
+Local implementation only; no push, deployment, provider mutation or migration application.
+
+| Check | Actual final result |
+| --- | --- |
+| `npm run typecheck` | Passed, exit 0 |
+| `npm run lint` | Passed, exit 0 |
+| `npm test` | **574/574 passed**, no failures/skips/cancellations; **223.75s** |
+| `npm run build` | Passed, exit 0; Vite **1.60s**, existing large-chunk advisory |
+| `python tests/browserVolumeIndicators.py` | **34 checks passed** in real Chrome at 1440×900 and 375×900; no console/page errors |
+| `python tests/browserSaltMobileReview.py` | **3 checks passed** at 375×900; no page errors |
+| `python tests/browserSmartTransfers.py` | **246/251 assertions passed; exit 1; 1001.04s** — detailed limits below |
+
+### New laboratory proof
+
+The browser used actual rendered controls, keyboard Enter/Space, real bench pours and student-entered readings; it did not seed scientific stores. Both activities reached engine/evidence-validated completion and displayed their recorded measurements. Volume rejected wrong eye position and readings, recorded the student's 43 mL estimate against the 42.6 mL model pour, then required a final physical transfer. pH checked methyl-orange and phenolphthalein colors on all three actual samples, rejected wrong paper estimates and required all three tested readings (about 3, 7, 11). Results did not claim calibrated meter precision.
+
+Both widths exercised details/lab/results navigation, browser Back/Forward, same-tab restoration, explicit reset, cross-experiment isolation and paused Free-mode actions. No horizontal overflow or outer page scrolling remained. The browser exposed and verified the real integration fix: `AppShell` now recognizes bench adapters as immersive laboratories. Final mobile vessel labels stay hidden until selected/hovered to avoid overlapping names; desktop keeps the readable inline vessel labels.
+
+Screenshots under ignored `output/playwright/`: `lab02-meniscus-{1440,375}.png` shows the enlarged scale and reading controls; `lab03-neutral-{1440,375}.png` shows the model-linked indicator/chart interaction; `lab-final-exp-{volume-002,ph-003}-{1440,375}.png` shows final viewport/header layouts. Desktop uses the full bench with readable stock/sample labels and a compact lower control area. At 375px, Lab options collapses header controls and the lower activity area scrolls within the viewport. `lab01-salt-375.png` shows the existing salt laboratory after measurement/mode restoration.
+
+Six new Node tests cover logical-to-rendered identity projection, real volume/pH transfers, conservation, meniscus validation, required measurement evidence, indicator transition colors, wrong/missing tests, session/version/corrupt-data handling, reset and Free-mode pausing. Existing hot-item/liquid undo-redo, salt workflow, session and scientific engine regressions remain in the full suite. Generic activity completion is not fabricated in the older account/milestone history.
+
+### Salt regression — scientific success and remaining rendered-test failures
+
+Fresh full run began **13:48:40 UTC** and finished **14:05:21 UTC** on 16 November. All **45** selection/click/grab/cancellation checks and **16** reset/stale-tick checks passed. The 185-assertion decimal workflow reached actual 100 mL water / 5 g salt completion; continuous mouse circles progressively dissolved all salt, and global quantity conservation passed. It retained five failed visual checks:
+
+| Operation | Failed check |
+| --- | --- |
+| `material-transfer-2` | Source moved/tilted/returned, but stream-motion sampling saw only one visible sample |
+| `material-transfer-4` | Stream sampled outside the transfer flow phase |
+| `material-transfer-6` | Stream sampled outside the transfer flow phase |
+| `material-transfer-9` | Stream sampled outside the transfer flow phase |
+| `material-transfer-12` | Stream sampled outside the transfer flow phase |
+
+The harness skipped a second complete workflow after Reset because only 24.4s of its audit budget remained. Final diagnostic collection subsequently exceeded the 840s audit / 900s task budget; the fresh report includes this harness failure as well. It is **not** a passing browser suite. No source files changed during execution, no console/page errors occurred, and the owned server port was released. Existing `THREE.Clock` and Rapier initializer warnings remain explained in KNOWN_ISSUES; no console filtering or StrictMode suppression was added.
+
+Evidence (ignored): `artifacts/lab01-03-tests-final.log`, `lab01-03-typecheck-final.log`, `lab01-03-lint-final.log`, `lab01-03-build-final.log`, `lab01-03-browser.json`, `lab01-salt-mobile.json`, `lab01-salt-browser.log` and preserved fresh `lab01-salt-summary.json`. Earlier runs retained outdated Planned/one-lab fixture expectations; the final 574-test run corrected those expectations without weakening unsupported-ID, planned-card or scientific assertions. Source files were frozen for the final salt run; its helper was unchanged.
+
+### Scope and release limits
+
+No physical-phone/FPS certification or independent teacher approval is claimed. New activities work against the versioned frontend-only catalog. Hosted Planned/draft rows and the existing database simulation-ID constraint were not changed; production activation requires its separate reviewed release step. See LAB_01_SALT_REVIEW.md, LAB_02_VOLUME.md and LAB_03_INDICATORS.md for architecture, safety/model limits and publication requirements.

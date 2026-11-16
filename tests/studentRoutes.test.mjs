@@ -62,8 +62,8 @@ test('student journey pages support direct entry without accounts, selections or
     }
     assert.ok(catalog.includes(`href="${paths.laboratory}"`), 'existing direct lab link remains')
     const planned = await render('/experiments/exp-volume-002')
-    assert.match(planned, /This experiment is planned/)
-    assert.doesNotMatch(planned, />Start (?:3D )?Experiment</)
+    assert.match(planned, /Available Demo/)
+    assert.match(planned, />Start (?:3D )?Experiment</)
     for (const suffix of ['', '/quiz', '/quiz/results']) {
       const unknown = await render('/experiments/unknown-id' + suffix)
       assert.match(unknown, /Experiment Not Found/)

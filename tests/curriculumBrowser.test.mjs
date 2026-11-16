@@ -28,8 +28,8 @@ test('browser orders units and lessons without mutating data and separates plann
     units[0].lessons.map((entry) => entry.lesson.title),
     ['Lesson 1', 'Lesson 2'],
   )
-  assert.equal(units[0].lessons[0].availableCount, 0)
-  assert.equal(units[0].lessons[0].plannedCount, 2)
+  assert.equal(units[0].lessons[0].availableCount, 2)
+  assert.equal(units[0].lessons[0].plannedCount, 0)
   assert.equal(JSON.stringify(data), before)
   assert.equal(
     data.lessonExperiments.some((link) => link.experimentId === 'exp-salt-water-001'),
@@ -87,7 +87,7 @@ test('direct routes, empty units/lessons, explicit context and the future lesson
     assert.equal((html.match(/<details/g) ?? []).length, 2)
     assert.doesNotMatch(html, /<details[^>]* open/)
     assert.match(html, /View Experiments/)
-    assert.match(html, /0 available experiments/)
+    assert.match(html, /2 available experiments/)
     assert.ok(html.includes('href="/terms?grade=grade-secondary-1&amp;term=term-secondary-1-1"'))
     assert.match(await render('/curriculum'), /No Units Available/)
     assert.match(
@@ -122,7 +122,7 @@ test('direct routes, empty units/lessons, explicit context and the future lesson
     assert.match(destination, /First Secondary Grade/)
     assert.match(destination, /First Term/)
     assert.match(destination, /Unit 1/)
-    assert.doesNotMatch(destination, /Immersive laboratory workspace|>Start Experiment</)
+    assert.doesNotMatch(destination, /Immersive laboratory workspace/)
     assert.match(await render('/curriculum/lessons/unknown'), /Lesson Not Found/)
     assert.match(await render('/terms?grade=grade-secondary-2'), /Second Secondary Grade/)
     assert.match(await render('/experiments/preview/lab'), /Immersive laboratory workspace/)

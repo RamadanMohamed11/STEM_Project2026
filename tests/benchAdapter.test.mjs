@@ -170,14 +170,18 @@ function setup() {
   }
 }
 
-test('adapter validation checks model mapping, supported actions and matching identity; production keeps one playable entry', () => {
+test('adapter validation checks model mapping, supported actions and matching identity; production registers the three reviewed adapters', () => {
   assert.deepEqual(validateBenchAdapter(fixture), [])
-  assert.deepEqual(getRegisteredExperimentIds(), ['exp-salt-water-001'])
-  assert.equal(allCoreExperiments.length, 7)
+  assert.deepEqual(getRegisteredExperimentIds(), [
+    'exp-salt-water-001',
+    'exp-volume-002',
+    'exp-ph-003',
+  ])
+  assert.equal(allCoreExperiments.length, 9)
   const volume = egyptianExperiments.find((e) => e.id === fixture.core.experimentId)
   assert.equal(
     isBenchAdapterForExperiment(volume, fixture),
-    false,
+    true,
     'planned is never activated by a definition',
   )
   assert.equal(isBenchAdapterForExperiment({ ...volume, status: 'demo' }, fixture), true)

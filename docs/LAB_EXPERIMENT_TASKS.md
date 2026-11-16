@@ -93,3 +93,12 @@ The owner chooses one task at a time. This plan does not start LAB-01 or LAB-00B
 - Fresh focused command: `node --experimental-strip-types --test --test-concurrency=1 tests/saltSimulation.test.mjs tests/simulationIntegration.test.mjs tests/simulationExperimentsL11.test.mjs` — **18/18 passed**, zero failures/skips/cancellations, **8.06s**. This includes validated salt workflow/session/routes and the six existing engine tests.
 - The existing Three.js CommonJS deprecation warning appeared in the SSR test. Passing these tests proves conformity to current code expectations, not independent scientific correctness or six working 3D UIs.
 - No new browser end-to-end lab review, live production catalog query or hosted-database change was performed. Production may have independently edited publication/content rows; the supported adapter count is established from this repository. No application, experiment data or migration was edited. The prior full-suite/build results are not relabelled as fresh results for this plan.
+
+
+## LAB-01–03 implementation follow-up — 16 November 2026
+
+- **LAB-01:** reviewed the existing salt content and actual workflow; clarified unstirred dissolution without changing chemistry. Scientific browser completion, selection and reset passed. Five stream-timing assertions and a final diagnostic-budget failure remain explicitly reported.
+- **LAB-02:** implemented the real graduated-cylinder/meniscus activity on the shared bench, required student readings, conserved transfers, per-tab lifecycle and results.
+- **LAB-03:** implemented the finite prepared-sample/indicator activity with model-linked colors, approximate paper readings, tested evidence and matching draft content/materials.
+- Final automated suite: **574/574**, plus typecheck/lint/build passed. New lab browser flows: **34 checks**, desktop and 375px. Salt mobile review: **3 checks**. Full salt regression: **246/251**, exit 1; not an all-pass browser suite. Full evidence is in [TEST_RESULTS.md](TEST_RESULTS.md).
+- Local supported registry: **3 available / 20 unavailable**. No other LAB task, hosted publication/constraint change, push or deployment is included. Teacher approval and physical-device testing remain separate.

@@ -1,5 +1,7 @@
 # LAB-00B — Shared laboratory adapter boundary
 
+**LAB-02/03 extension:** volume and pH now have explicit production registrations. Their logical container IDs project through a cached immutable adapter onto existing rendered instances; canonical salt equipment remains separate. Required reading activities cannot be satisfied by the generic observation command. Volume estimates and pH-paper readings use the existing measurement log, with evidence linked to the recorded row. Snapshot schema **2** rejects older/malformed data and missing reading evidence. `AppShell` now uses the discriminated laboratory resolver so every supported lab fills the viewport. The original capability limits and test counts below are historical LAB-00B results; current scope/results are in the LAB-01–03 documents and [TEST_RESULTS.md](TEST_RESULTS.md).
+
 16 November 2026. Builds on LAB-00A (`7c39336`). The original salt adapter stays registered and public. **No additional student experiment is enabled by this task.**
 
 ## Integration and state ownership

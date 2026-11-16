@@ -1,6 +1,9 @@
 import { mockExperiments as catalogExperiments } from '../../experiments/data/mockExperiments.ts'
 import { assessmentCatalog as experimentAssessments } from '../../assessments/data/assessmentCatalog.ts'
-import { resolveSimulation } from '../../simulations/lib/simulationRegistry.ts'
+import {
+  resolveBenchSimulation,
+  resolveSimulation,
+} from '../../simulations/lib/simulationRegistry.ts'
 import type {
   ExperimentId,
   ExperimentProgressRecord,
@@ -63,6 +66,10 @@ export function getDefaultKnownExperimentVersions(): KnownExperimentVersionMap {
     if (sim) {
       definitionVersions[experiment.id] = sim.definition.version
       stepCounts[experiment.id] = sim.definition.steps.length
+    } else if (resolveBenchSimulation(experiment)) {
+      const adapter = resolveBenchSimulation(experiment)!
+      definitionVersions[experiment.id] = adapter.core.version
+      stepCounts[experiment.id] = adapter.core.guidedSteps?.length ?? 0
     } else {
       definitionVersions[experiment.id] = 'planned-0.0.0'
       stepCounts[experiment.id] = 0

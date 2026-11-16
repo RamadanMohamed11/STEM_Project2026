@@ -279,129 +279,90 @@ export const liquidVolumeLearningStages = createSyllabusLearningStages({
   },
 })
 
-// -----------------------------------------------------------------------------
-// 3. Exploring pH Indicators (Grade 1 Term 1)
-// -----------------------------------------------------------------------------
 export const phIndicatorsLearningStages = createSyllabusLearningStages({
   experimentId: 'exp-ph-003',
   experimentTitle: 'Exploring pH Indicators',
   reactionClassificationNote:
-    'Acid-base indicator color transitions are proton-transfer equilibria where weak organic acids (HIn) dissociate into conjugate bases (In⁻) with distinct absorption spectra: HIn + H₂O ⇌ In⁻ + H₃O⁺.',
+    'Indicator colors reflect acid-base equilibria. This virtual comparison does not teach reagent preparation or titration.',
   stage1: {
-    subtitle: 'Preparing test tubes, rack, droppers, and spotting watch glass',
-    summary:
-      'Organize clean test tubes in a rack to test acidic, neutral, and alkaline test solutions against chemical liquid indicators and universal pH test strips.',
+    subtitle: 'Meet the prepared samples',
+    summary: 'Three labeled stock flasks and three small beakers keep the samples separate.',
     steps: [
-      'Label three rows of test tubes: Acid (HCl), Neutral (H₂O), and Base (NaOH).',
-      'Ensure droppers are clean and dedicated to specific reagents to prevent cross-contamination.',
-      'Place a strip of universal pH paper on a dry watch glass.',
+      'Find Acid Stock, Water Stock, and Base Stock.',
+      'Use a different sample beaker for each stock.',
     ],
     scientificExplanation:
-      'Clean glassware ensures residual acidic or alkaline tap water minerals do not shift the delicate proton equilibrium of weak indicator dye molecules.',
-    highlights: [
-      'Test Tube Rack — Organizes systematic comparison across pH ranges.',
-      'Precision Droppers — Dispense uniform 1-drop volumes of indicator dye.',
-      'Watch Glass — Provides inert surface for universal pH paper testing.',
-    ],
-    relatedInventoryIds: ['test-tube', 'test-tube-rack', 'dropper', 'watch-glass'],
+      'Keeping samples separate avoids contamination and unintended neutralization.',
+    highlights: ['This is a draft virtual activity, not an approved practical procedure.'],
+    relatedInventoryIds: ['beaker', 'dropper'],
+    processClassification: 'measurement-technique',
   },
   stage2: {
-    subtitle: 'Acids, alkalis, neutral water, and indicator dye solutions',
+    subtitle: 'Known virtual samples',
     summary:
-      'Prepare 0.1 M hydrochloric acid (acidic, pH ~1), distilled water (neutral, pH ~7), and 0.1 M sodium hydroxide (alkaline, pH ~13), along with litmus, methyl orange, and phenolphthalein solutions.',
+      'Prepared 0.001 M HCl, water, and 0.001 M NaOH give model pH values about 3, 7, and 11 at 25 °C.',
     steps: [
-      'Dispense 5 mL of 0.1 M HCl into the acid series.',
-      'Dispense 5 mL of distilled water into the neutral series.',
-      'Dispense 5 mL of 0.1 M NaOH into the alkaline series.',
-      'Prepare dropper bottles of litmus, methyl orange, and phenolphthalein indicators.',
+      'Do not make real reagents using this activity.',
+      'Transfer 5 mL of each prepared stock when its guided step asks.',
     ],
     scientificExplanation:
-      '0.1 M HCl fully ionizes to yield [H₃O⁺] = 10⁻¹ M (pH 1). 0.1 M NaOH fully dissociates to yield [OH⁻] = 10⁻¹ M and [H₃O⁺] = 10⁻¹³ M (pH 13). Pure water self-ionizes to [H₃O⁺] = 10⁻⁷ M (pH 7).',
-    highlights: [
-      'Acid: 0.1 M HCl (pH ~1).',
-      'Neutral: Distilled H₂O (pH 7).',
-      'Base: 0.1 M NaOH (pH ~13).',
-      'Dyes: Litmus, methyl orange, and phenolphthalein.',
+      'The model uses dilute strong acids and bases, ignores activity and dissolved carbon dioxide, and treats water as neutral at 25 °C. Solute volume is neglected.',
+    highlights: ['Acid ≈ 3; water ≈ 7; base ≈ 11.'],
+    relatedInventoryIds: ['dilute-hydrochloric-acid', 'dilute-sodium-hydroxide', 'distilled-water'],
+    processClassification: 'measurement-technique',
+  },
+  stage3: {
+    subtitle: 'Test and record',
+    summary: 'Use Universal pH Paper to estimate pH, then compare other indicators.',
+    steps: [
+      'Pour 5 mL into the current sample beaker.',
+      'Choose Universal pH Paper and Test Sample.',
+      'Match the color to the chart; record a whole-number pH and group.',
+      'Optionally test methyl orange, litmus, or phenolphthalein before recording the paper result.',
     ],
+    scientificExplanation:
+      'Indicators have different color-change ranges. Trace-test swatches are separate virtual tests; they do not dye the stock or consume a measured dye dose.',
+    highlights: [
+      'Actual sample state sets the color.',
+      'Guided completion requires all three paper readings.',
+    ],
+    relatedInventoryIds: ['universal-ph-paper', 'dropper'],
+    processClassification: 'measurement-technique',
+  },
+  stage4: {
+    subtitle: 'Compare colors',
+    summary: 'Methyl orange is red near pH 3 and yellow at both pH 7 and pH 11.',
+    steps: [
+      'Compare litmus: red, purple, then blue for these three samples.',
+      'Compare phenolphthalein: colorless, colorless, then pink.',
+      'Use paper estimates about 3, 7, and 11, not exact meter measurements.',
+    ],
+    scientificExplanation:
+      'Methyl orange changes over about pH 3.1–4.4. Phenolphthalein changes over about 8.2–10. Colorless phenolphthalein alone cannot distinguish acid from neutral water.',
+    highlights: ['A single indicator color often describes a range, not one pH.'],
     relatedInventoryIds: [
-      'dilute-hydrochloric-acid',
-      'dilute-sodium-hydroxide',
-      'distilled-water',
       'litmus-solution',
       'methyl-orange',
       'phenolphthalein',
       'universal-ph-paper',
     ],
-    processClassification: 'chemical-reaction',
-    processBadgeLabel: 'Indicator Dyes',
-  },
-  stage3: {
-    subtitle: 'Systematic dropwise addition and color comparison',
-    summary:
-      'Add 2 drops of each indicator dye to corresponding acid, neutral, and alkali samples; then apply sample drops to universal pH paper and compare to the standard color chart.',
-    steps: [
-      'Add 2 drops of litmus solution to tube 1A (acid), tube 1B (neutral), and tube 1C (base); mix gently.',
-      'Add 2 drops of methyl orange to tube 2A (acid), tube 2B (neutral), and tube 2C (base); mix gently.',
-      'Add 2 drops of phenolphthalein to tube 3A (acid), tube 3B (neutral), and tube 3C (base); mix gently.',
-      'Touch a clean glass rod to each solution and spot onto universal pH paper strips.',
-      'Record the resulting colors against a white background.',
-    ],
-    scientificExplanation:
-      'Excess H₃O⁺ shifts indicator equilibrium to the protonated HIn form; excess OH⁻ removes protons, shifting equilibrium to the deprotonated In⁻ conjugate form with altered electronic resonance and visible light absorption.',
-    highlights: [
-      'Step 1: Test litmus in acid, neutral, base.',
-      'Step 2: Test methyl orange in acid, neutral, base.',
-      'Step 3: Test phenolphthalein in acid, neutral, base.',
-      'Step 4: Verify numerical pH using universal test strips.',
-    ],
-    relatedInventoryIds: ['test-tube', 'dropper', 'universal-ph-paper'],
-  },
-  stage4: {
-    subtitle: 'Recording indicator transition colors and universal pH numbers',
-    summary:
-      'Construct a comprehensive indicator color matrix correlating observed hues with solution acidity, neutrality, and basicity.',
-    steps: [
-      'Record litmus colors: Red in acid (pH < 5.0), Purple in neutral (pH 7.0), Blue in base (pH > 8.0).',
-      'Record methyl orange colors: Red in acid (pH < 3.1), Orange in neutral, Yellow in base (pH > 4.4).',
-      'Record phenolphthalein colors: Colorless in acid and neutral (pH < 8.2), Magenta/Pink in base (pH > 10.0).',
-      'Record universal paper color matching: Red (pH 1), Green (pH 7), Dark Violet (pH 13).',
-    ],
-    scientificExplanation:
-      'Single indicators change color over narrow pKa transition ranges (pKa ± 1). Universal indicator mixes multiple dyes to provide continuous chromatic graduation across the full 1–14 scale.',
-    highlights: [
-      'Litmus: Red (acid) · Purple (neutral) · Blue (base).',
-      'Methyl Orange: Red (acid) · Yellow (base).',
-      'Phenolphthalein: Colorless (acid/neutral) · Pink (base).',
-      'Universal Paper: 1 (red) · 7 (green) · 13 (violet).',
-    ],
-    relatedInventoryIds: ['litmus-solution', 'methyl-orange', 'phenolphthalein', 'universal-ph-paper'],
     processClassification: 'measurement-technique',
-    processBadgeLabel: 'Color Matrix',
   },
   stage5: {
-    subtitle: 'Correlating proton concentration with molecular indicator equilibrium',
-    summary:
-      'Indicators reliably identify the acidic, basic, or neutral nature of aqueous solutions. Phenolphthalein is optimal for detecting strong bases, while universal indicator provides estimated numerical pH.',
+    subtitle: 'Explain the limits',
+    summary: 'Use the recorded estimates to classify these samples.',
     steps: [
-      'Confirm that [H₃O⁺] > [OH⁻] produces the protonated color form for all tested indicators.',
-      'Confirm that [OH⁻] > [H₃O⁺] produces the deprotonated conjugate base color form.',
-      'Formulate general rules for selecting indicators based on equivalence point pH.',
+      'Compare the three recorded paper readings in Results.',
+      'Explain why yellow methyl orange does not prove that a sample is neutral.',
     ],
     scientificExplanation:
-      'Indicator equilibrium: HIn(aq) + H₂O(l) ⇌ In⁻(aq) + H₃O⁺(aq). In acid, high [H₃O⁺] suppresses dissociation by Le Chatelier’s principle (HIn dominates). In base, OH⁻ consumes H₃O⁺, driving dissociation into In⁻.',
+      'At 25 °C, a pH below 7 is acidic and above 7 is basic in this aqueous model. Real paper readings depend on the product chart, lighting, and sample. Mixed samples and very high-pH phenolphthalein behavior are outside this guided activity.',
     highlights: [
-      'Equilibrium Equation: HIn + H₂O ⇌ In⁻ + H₃O⁺.',
-      'Scientific Conclusion: Indicators change color due to reversible structural changes upon proton transfer.',
-      'Practical Rule: Phenolphthalein distinguishes bases from acids/neutral, but cannot distinguish neutral from acid.',
+      'Draft content requires teacher review.',
+      'No claim of calibrated meter precision.',
     ],
-    relatedInventoryIds: [
-      'dilute-hydrochloric-acid',
-      'dilute-sodium-hydroxide',
-      'litmus-solution',
-      'phenolphthalein',
-    ],
-    processClassification: 'chemical-reaction',
-    processBadgeLabel: 'Equilibrium Results',
+    relatedInventoryIds: ['universal-ph-paper'],
+    processClassification: 'measurement-technique',
   },
 })
 

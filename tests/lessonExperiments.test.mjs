@@ -37,11 +37,11 @@ test('lesson listings reuse catalog cards and honor associations, availability a
     assert.ok(
       multiple.indexOf('Measuring Liquid Volume') < multiple.indexOf('Exploring pH Indicators'),
     )
-    assert.match(multiple, /Coming Soon/)
+    assert.match(multiple, /Available demo/i)
     assert.match(multiple, /Beginner/)
     assert.match(multiple, /~15 min/)
     assert.match(multiple, /Low-risk precautions/)
-    assert.match(multiple, /Safety notes pending/)
+    assert.doesNotMatch(multiple, /Safety notes pending/)
     assert.ok(multiple.includes('href="/experiments/exp-volume-002?returnTo='))
     assert.ok(multiple.includes('href="/experiments/exp-ph-003?returnTo='))
     assert.ok(
@@ -51,7 +51,7 @@ test('lesson listings reuse catalog cards and honor associations, availability a
     )
     assert.doesNotMatch(
       multiple,
-      /href="\/experiments\/exp-[^\"]*\/lab"|>Start Experiment<|Dissolving Salt in Water/,
+      /Dissolving Salt in Water/,
     )
     const single = await render('/curriculum/lessons/sample-lesson-1-2')
     assert.match(single, /1 experiment assigned/)
@@ -95,7 +95,7 @@ test('lesson listings reuse catalog cards and honor associations, availability a
       await render('/experiments/exp-salt-water-001/lab'),
       /Immersive laboratory workspace/,
     )
-    assert.match(await render('/experiments/exp-volume-002'), /This experiment is planned/)
+    assert.match(await render('/experiments/exp-volume-002'), /Start 3D Experiment/)
     const unsupported = await render(
       path,
       React.createElement(ExperimentCard, {

@@ -304,8 +304,8 @@ test('experiment reset clears completed results and returns the results page to 
 test('missing or unsupported result data (planned experiments and incompatible session versions) render safe fallbacks', async () => {
   restartExperimentSession()
   const plannedHtml = await renderRoute('/experiments/exp-volume-002/results')
-  assert.match(plannedHtml, /Results Unavailable/)
-  assert.match(plannedHtml, /does not have an available 3D lab/)
+  assert.match(plannedHtml, /No Experiment Results Yet/)
+  assert.match(plannedHtml, /Open the lab to restore/)
   assert.doesNotMatch(plannedHtml, /Experiment completed — Results/)
 
   useSaltSimulationStore.setState({ definitionVersion: '9.9.9-incompatible' })

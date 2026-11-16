@@ -133,11 +133,11 @@ test('creating and editing experiment metadata, objectives, tools, safety, and c
 test('simulation registry prevents unregistered simulations from being marked playable and blocks unsafe code payloads', () => {
   const initial = createInitialAdminExperimentState()
   const registry = getRegisteredSimulationCatalog()
-  assert.equal(registry.length, 1)
+  assert.equal(registry.length, 3)
   assert.equal(registry[0].simulationId, 'exp-salt-water-001')
 
   assert.equal(isRegisteredSimulationForExperiment('exp-salt-water-001', 'exp-salt-water-001'), true)
-  assert.equal(isRegisteredSimulationForExperiment('exp-volume-002', 'exp-volume-002'), false)
+  assert.equal(isRegisteredSimulationForExperiment('exp-volume-002', 'exp-volume-002'), true)
   assert.equal(isRegisteredSimulationForExperiment('exp-volume-002', 'exp-salt-water-001'), false)
 
   // 1. Attempting to create a new experiment with status = 'demo' fails with 'unregistered_simulation'
@@ -155,12 +155,13 @@ test('simulation registry prevents unregistered simulations from being marked pl
   assert.equal(fakePlayableCreate.ok, false)
   assert.equal(fakePlayableCreate.code, 'unregistered_simulation')
 
-  // 2. Attempting to update exp-volume-002 to status = 'demo' fails with 'unregistered_simulation'
+  // 2. A supported ID with a mismatched simulation remains unplayable.
   const fakePlayableUpdate = updateManagedExperiment(
     initial,
     {
       experimentId: 'exp-volume-002',
       status: 'demo',
+      simulationId: 'exp-salt-water-001',
     },
     verifiedAdminAuth,
   )

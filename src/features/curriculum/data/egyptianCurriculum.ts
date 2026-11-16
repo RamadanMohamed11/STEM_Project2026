@@ -446,7 +446,7 @@ const rawEgyptianExperiments: readonly Experiment[] = [
     categoryId: 'measurement',
     difficulty: 'beginner',
     estimatedDurationMinutes: 15,
-    status: 'planned',
+    status: 'demo',
     illustration: 'liquid-volume',
     safety: {
       level: 'low',
@@ -467,7 +467,7 @@ const rawEgyptianExperiments: readonly Experiment[] = [
     categoryId: 'chemistry',
     difficulty: 'beginner',
     estimatedDurationMinutes: 20,
-    status: 'planned',
+    status: 'demo',
     illustration: 'ph-indicators',
     safety: {
       level: 'low',

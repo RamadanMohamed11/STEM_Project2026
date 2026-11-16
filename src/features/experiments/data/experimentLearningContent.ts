@@ -43,19 +43,24 @@ export const liquidVolumeLearning: ExperimentLearningContent = {
     'This cylinder has 2 mL divisions. Estimate to the nearest 1 mL. The activity accepts readings within 1 mL of its model volume; this is a teaching tolerance, not a certified glassware accuracy. The viewing line illustrates eye position without inventing a fixed parallax error.',
 }
 
-/** 3. Exploring pH Indicators (Grade 1 Term 1) */
+/** 3. Exploring pH Indicators — draft virtual sample set, not a real-lab recipe. */
 export const phIndicatorsLearning: ExperimentLearningContent = {
   reviewStatus: 'draft',
   about: [
-    'This activity investigates how chemical indicators and universal pH strips classify aqueous solutions as acidic, neutral, or basic.',
-    'Students examine color transitions across known hydrochloric acid, sodium hydroxide, and pure water standards to construct an observational color reference.',
-    'The activity connects observable optical changes with the hydrogen ion concentration scale from pH 0 to 14.',
+    'Compare three prepared virtual samples: 0.001 M hydrochloric acid, water, and 0.001 M sodium hydroxide. In this ideal model at about 25 °C, their pH values are about 3, 7, and 11.',
+    'Transfer a small sample, test it with Universal pH Paper, and match the color to the chart. Record a whole-number estimate and decide whether the sample is acidic, neutral, or basic.',
+    'Compare litmus, methyl orange, and phenolphthalein using a separate virtual trace test. Each indicator changes over a range. Methyl orange is yellow at neutral pH. Colorless phenolphthalein cannot distinguish acid from neutral water.',
   ],
   objectives: [
-    { id: 'ph-groups', text: 'Classify aqueous solutions into acidic, neutral, and basic domains.' },
-    { id: 'ph-colors', text: 'Record indicator color transitions in standard acidic and basic media.' },
-    { id: 'ph-scale', text: 'Determine numeric pH values using calibrated universal indicator paper.' },
+    { id: 'ph-groups', text: 'Classify the three samples as acidic, neutral, or basic.' },
+    { id: 'ph-colors', text: 'Compare the different indicator colors and their limits.' },
+    {
+      id: 'ph-scale',
+      text: 'Estimate pH from a paper color chart without claiming meter precision.',
+    },
   ],
+  modelNote:
+    'These are prepared virtual samples, not instructions for making real reagents. The dilute strong-acid/base model ignores activity, dissolved carbon dioxide and solute volume. Paper colors are schematic whole-number estimates. Indicator traces do not change the modeled sample. Mixed samples are outside this guided activity. Teacher review is still required.',
 }
 
 /** 4. Distinguishing Solutions and Colloids (Grade 1 Term 1) */

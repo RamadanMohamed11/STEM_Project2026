@@ -88,6 +88,8 @@ test('all 23 experiments have valid titles, short descriptions, categories, and 
 test('playable experiments match registered simulations while unbuilt experiments remain planned', () => {
   const playableIds = new Set([
     'exp-salt-water-001',
+    'exp-volume-002',
+    'exp-ph-003',
     'exp-titration-005',
     'exp-heat-dissolution-006',
     'exp-flame-tests-008',

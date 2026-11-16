@@ -11,13 +11,13 @@ import {
   initialCatalogFilters,
 } from '../src/features/experiments/lib/catalogSelectors.ts'
 
-test('the demonstration catalog has one available demo and two planned examples', () => {
+test('the demonstration catalog has three genuinely supported examples', () => {
   assert.equal(demoCatalog.experiments.length, 3)
   assert.deepEqual(
     demoCatalog.experiments.filter((item) => item.status === 'demo').map((item) => item.title),
-    ['Dissolving Salt in Water'],
+    ['Dissolving Salt in Water','Measuring Liquid Volume','Exploring pH Indicators'],
   )
-  assert.equal(demoCatalog.experiments.filter((item) => item.status === 'planned').length, 2)
+  assert.equal(demoCatalog.experiments.filter((item) => item.status === 'planned').length, 0)
   assert.equal(demoCatalog.semesters.length, 0)
   assert.equal(demoCatalog.units.length, 0)
   assert.equal(demoCatalog.lessons.length, 0)
@@ -42,12 +42,13 @@ test('category and status filters combine without modifying source data', () => 
   const filtered = filterExperiments(demoCatalog, {
     ...initialCatalogFilters,
     categoryId: 'chemistry',
-    status: 'planned',
+    status: 'demo',
   })
   assert.deepEqual(
     filtered.map((item) => item.id),
-    ['exp-ph-003'],
+    ['exp-salt-water-001','exp-ph-003'],
   )
+  assert.deepEqual(filterExperiments(demoCatalog,{...initialCatalogFilters,status:'planned'}),[])
   assert.equal(filterExperiments(demoCatalog, initialCatalogFilters).length, 3)
   assert.equal(
     filterExperiments(demoCatalog, { ...initialCatalogFilters, search: 'no matching subject' })

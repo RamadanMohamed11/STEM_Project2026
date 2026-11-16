@@ -71,8 +71,8 @@ test('progress creation, empty states, and planned experiment exclusion', () => 
   assert.equal(overview.scope, 'local-device')
   assert.equal(overview.storageHealthy, true)
   assert.equal(overview.availableCount, 3)
-  assert.equal(overview.executableCount, 1)
-  assert.equal(overview.plannedCount, 2)
+  assert.equal(overview.executableCount, 3)
+  assert.equal(overview.plannedCount, 0)
   assert.equal(overview.startedCount, 0)
   assert.equal(overview.completedCount, 0)
   assert.equal(overview.quizCompletedCount, 0)
@@ -115,7 +115,7 @@ test('progress creation, empty states, and planned experiment exclusion', () => 
   const volumeItem = plannedCheckOverview.items.find(
     (item) => item.experiment.id === 'exp-volume-002',
   )
-  assert.equal(volumeItem.isExecutable, false)
+  assert.equal(volumeItem.isExecutable, true)
   assert.equal(volumeItem.progress.experimentStatus, 'not-started')
 })
 
@@ -527,7 +527,7 @@ test('StudentProgressPage renders required labels, honest resume actions, and na
     assert.match(emptyMarkup, /Completed Experiments/)
     assert.match(emptyMarkup, /Quiz Results/)
     assert.match(emptyMarkup, /Not Started/)
-    assert.match(emptyMarkup, /Planned \(Not Counted\)/)
+    assert.doesNotMatch(emptyMarkup, /Planned \(Not Counted\)/)
     assert.doesNotMatch(emptyMarkup, /<form|type="password"/)
 
     // 2. Stored in-progress state without live 3D session -> shows "Restart Experiment" honestly

@@ -57,12 +57,13 @@ test('every experiment in the syllabus has full, non-empty content for all 7 req
     for (const mat of tm.materials) {
       assert.ok(mat.id && mat.id.trim().length > 0, `[${exp.id}] Material has ID`)
       assert.ok(mat.name && mat.name.trim().length > 0, `[${exp.id}] Material has name`)
-      assert.ok(mat.formula && mat.formula.trim().length > 0, `[${exp.id}] Material has formula`)
+      if(mat.role !== 'Indicator') assert.ok(mat.formula && mat.formula.trim().length > 0, `[${exp.id}] Pure material has formula`)
+      // Indicator mixtures need no invented single formula or measured dose.
       assert.ok(mat.physicalAppearance && mat.physicalAppearance.length >= 5, `[${exp.id}] Material has appearance`)
       assert.ok(mat.role && mat.role.trim().length > 0, `[${exp.id}] Material has role`)
       assert.ok(mat.purpose && mat.purpose.length >= 10, `[${exp.id}] Material has purpose`)
-      assert.ok(mat.requiredQuantity && mat.requiredQuantity.amount > 0, `[${exp.id}] Material has required quantity`)
-      assert.ok(mat.stockQuantity && mat.stockQuantity.amount > 0, `[${exp.id}] Material has stock quantity`)
+      assert.ok(mat.requiredQuantity && (mat.requiredQuantity.amount > 0 || (mat.isModelEstimated && mat.role === 'Indicator' && mat.requiredQuantity.label === 'Virtual Trace Test')), `[${exp.id}] Material has required quantity`)
+      assert.ok(mat.stockQuantity && (mat.stockQuantity.amount > 0 || (mat.isModelEstimated && mat.role === 'Indicator' && mat.stockQuantity.label === 'Not Modeled')), `[${exp.id}] Material has stock quantity`)
       assert.ok(mat.safetyNotes && mat.safetyNotes.length >= 1, `[${exp.id}] Material has safety notes`)
     }
 
