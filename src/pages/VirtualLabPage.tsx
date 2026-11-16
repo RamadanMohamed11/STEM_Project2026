@@ -1,3 +1,8 @@
+import {
+  BenchLaboratory,
+  SaltLaboratoryBoundary,
+} from '@/features/simulations/components/BenchLaboratory'
+import { resolveBenchSimulation } from '@/features/simulations/lib/simulationRegistry'
 import { ArrowLeft, Clock3, SearchX } from 'lucide-react'
 import { Link, useParams } from 'react-router'
 import { PageHeader } from '@/components/layout/PageHeader'
@@ -82,6 +87,20 @@ export function VirtualLabPage() {
     )
   }
 
+  const benchAdapter = resolveBenchSimulation(experiment)
+  if (experiment && benchAdapter) {
+    const paths = getExperimentPaths(experiment.id)
+    return (
+      <ExperimentHazardGate key={experiment.id} experiment={experiment}>
+        <BenchLaboratory
+          adapter={benchAdapter}
+          detailsPath={paths.details}
+          resultsPath={paths.experimentResults}
+        />
+      </ExperimentHazardGate>
+    )
+  }
+
   if (experiment && session.simulation && session.phase === 'incompatible')
     return (
       <div className="h-full overflow-y-auto bg-canvas p-6 text-ink">
@@ -103,11 +122,14 @@ export function VirtualLabPage() {
   if (experiment && session.simulation) {
     return (
       <ExperimentHazardGate key={experiment.id} experiment={experiment}>
-        <LaboratoryLayout
-          key={experiment.id}
-          experiment={experiment}
-          simulation={session.simulation}
-        />
+        <SaltLaboratoryBoundary>
+          {' '}
+          <LaboratoryLayout
+            key={experiment.id}
+            experiment={experiment}
+            simulation={session.simulation}
+          />
+        </SaltLaboratoryBoundary>
       </ExperimentHazardGate>
     )
   }

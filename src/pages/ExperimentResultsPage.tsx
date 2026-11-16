@@ -1,3 +1,5 @@
+import { BenchAdapterResults } from '@/features/simulations/components/BenchLaboratory'
+import { resolveBenchSimulation } from '@/features/simulations/lib/simulationRegistry'
 import { CheckCircle2, Circle, Clock, FlaskConical, Scale } from 'lucide-react'
 import { useNavigate, useOutletContext } from 'react-router'
 import { getExperimentPaths } from '@/app/paths'
@@ -22,6 +24,10 @@ export function ExperimentResultsPage() {
   const navigate = useNavigate()
   const paths = getExperimentPaths(experiment.id)
   usePageTitle(`${experiment.title} — Experiment Results`)
+
+  const benchAdapter = resolveBenchSimulation(experiment)
+  if (benchAdapter)
+    return <BenchAdapterResults adapter={benchAdapter} laboratoryPath={paths.laboratory} />
 
   const summary = getExperimentResultsSummary({
     experiment,

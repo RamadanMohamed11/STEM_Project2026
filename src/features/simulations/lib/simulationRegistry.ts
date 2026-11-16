@@ -9,6 +9,7 @@ import {
 import type { ExperimentWorkflowDefinition } from '../engine/workflowTypes.ts'
 import { getLaboratoryPresentation } from './workspaceSelectors.ts'
 import type { Experiment } from '../../../types/experiment.ts'
+import { validateBenchAdapter, type BenchAdapterDefinition } from './benchAdapter.ts'
 
 /**
  * L1 registry: experiments are registered as data. Each entry pairs the generic engine
@@ -46,7 +47,41 @@ export const registryIssues: ReadonlyMap<string, readonly DefinitionIssue[]> = n
 )
 
 export function getRegisteredExperimentIds() {
-  return [...registry.keys()]
+  return [
+    ...[...registry.keys()].filter((id) => (registryIssues.get(id)?.length ?? 0) === 0),
+    ...benchAdapters
+      .filter((adapter) => validateBenchAdapter(adapter).length === 0)
+      .map((adapter) => adapter.core.experimentId),
+  ]
+}
+
+// Deliberately empty until each experiment passes its own implementation/review task.
+// Engine definitions and development fixtures are never registered automatically.
+const benchAdapters: readonly BenchAdapterDefinition[] = []
+
+export function isBenchAdapterForExperiment(
+  experiment: Experiment,
+  adapter: BenchAdapterDefinition,
+) {
+  return (
+    experiment.status === 'demo' &&
+    experiment.id === adapter.core.experimentId &&
+    validateBenchAdapter(adapter).length === 0
+  )
+}
+
+export function resolveBenchSimulation(experiment: Experiment | undefined) {
+  if (!experiment) return undefined
+  return benchAdapters.find((adapter) => isBenchAdapterForExperiment(experiment, adapter))
+}
+
+/** Discriminated integration boundary; legacy salt consumers keep their existing contract. */
+export function resolveLaboratorySimulation(experiment: Experiment | undefined) {
+  const salt = resolveSimulation(experiment)
+  if (salt) return { kind: 'salt' as const, simulation: salt }
+  const bench = resolveBenchSimulation(experiment)
+  if (bench) return { kind: 'bench' as const, simulation: bench }
+  return undefined
 }
 
 /** Register only implemented, valid definitions. A presentation alone is not a playable experiment. */
@@ -77,4 +112,3 @@ export const coreExperimentRegistry: ReadonlyMap<string, CoreExperimentDefinitio
 export function getCoreExperiment(experimentId: string): CoreExperimentDefinition | undefined {
   return coreExperimentRegistry.get(experimentId)
 }
-

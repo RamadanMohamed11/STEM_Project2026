@@ -35,11 +35,14 @@ class SceneErrorBoundary extends Component<{ children: ReactNode }, { failed: bo
 }
 
 /** A persistent viewport scene. Procedure and apparatus actions are performed inside it. */
-export function LaboratoryCanvas() {
+export function LaboratoryCanvas({
+  adapter = 'salt',
+  descriptionId = 'bench-description',
+}: { adapter?: 'salt' | 'bench'; descriptionId?: string } = {}) {
   return (
     <section
       aria-labelledby="3d-workspace-title"
-      aria-describedby="bench-description"
+      aria-describedby={descriptionId}
       className="relative size-full min-h-0 min-w-0 overflow-hidden bg-[#e8f1fa]"
     >
       <h2 id="3d-workspace-title" className="sr-only">
@@ -57,11 +60,11 @@ export function LaboratoryCanvas() {
               </div>
             }
           >
-            <LaboratoryScene />
+            <LaboratoryScene saltEffects={adapter === 'salt'} />
           </Suspense>
         </SceneErrorBoundary>
       </div>
-      <LaboratoryInteractionCoach />
+      {adapter === 'salt' && <LaboratoryInteractionCoach />}
     </section>
   )
 }

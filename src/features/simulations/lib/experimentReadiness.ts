@@ -1,5 +1,5 @@
 import type { Experiment } from '../../../types/experiment.ts'
-import { getCoreExperiment, resolveSimulation } from './simulationRegistry.ts'
+import { getCoreExperiment, resolveLaboratorySimulation } from './simulationRegistry.ts'
 
 /** Content conflicts recorded in SCIENCE_REVIEW.md; neither prototype is a playable adapter. */
 const identityConflicts: Readonly<Record<string, string>> = {
@@ -10,7 +10,7 @@ const identityConflicts: Readonly<Record<string, string>> = {
 }
 
 export function getExperimentReadiness(experiment: Experiment) {
-  const simulation = resolveSimulation(experiment)
+  const simulation = resolveLaboratorySimulation(experiment)
   const core = getCoreExperiment(experiment.id)
   const conflict = identityConflicts[experiment.id]
   return {

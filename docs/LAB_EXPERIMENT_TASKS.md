@@ -2,6 +2,8 @@
 
 Planning inventory: 16 November 2026, repository baseline `6f5220a`. Requested by the owner before choosing the next implementation task. **This document does not implement, enable, publish or approve any experiment.**
 
+Current implementation update: LAB-00A reconciles actual availability; LAB-00B provides the shared adapter boundary and a real development-only water-transfer/observation proof for the LAB-02 ID. This does not release the measurement lesson or activate the six prototypes. See [LAB_READINESS.md](LAB_READINESS.md) and [LAB_ADAPTERS.md](LAB_ADAPTERS.md). The inventory below describes the planning baseline.
+
 ## What exists now
 
 The local curriculum lists **23 experiments**: seven have a literal `demo` status and sixteen are `planned`. That is not a count of playable laboratories.

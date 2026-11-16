@@ -101,10 +101,17 @@ const VirtualLabPage = lazy(() =>
   import('@/pages/VirtualLabPage').then((module) => ({ default: module.VirtualLabPage })),
 )
 
+const DevLabAdapterPage = import.meta.env.DEV
+  ? lazy(() =>
+      import('@/pages/DevLabAdapterPage').then((module) => ({ default: module.DevLabAdapterPage })),
+    )
+  : null
+
 export function AppRoutes() {
   return (
     <Suspense fallback={<AuthFeedback kind="loading">Loading page…</AuthFeedback>}>
       <Routes>
+        {DevLabAdapterPage && <Route path="/dev/lab-adapter" element={<DevLabAdapterPage />} />}
         <Route path={routePaths.admin} element={<RequireAdmin />}>
           <Route element={<AdminLayout />}>
             <Route index element={<AdminFoundationPage />} />

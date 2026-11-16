@@ -288,6 +288,16 @@ export function createLabSessionPersistence(options: Options) {
       restored = false
       announce()
     },
+    detach() {
+      // Explicit experiment switch: flush the outgoing slot before another adapter owns the bench.
+      lastWrite = -Infinity
+      dirty = true
+      flush()
+      stopTimer()
+      for (const dispose of unsubscribe) dispose()
+      unsubscribe = []
+      activeId = null
+    },
     dispose() {
       stopTimer()
       for (const dispose of unsubscribe) dispose()

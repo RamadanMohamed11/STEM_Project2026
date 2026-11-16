@@ -66,6 +66,8 @@ export interface SpillNotice {
 }
 
 interface BenchLiquidsState {
+  /** Optional selected adapter; null preserves the original salt/practice bench behavior. */
+  configuration: ChemistryDefinition | null
   ids: readonly string[]
   definition: ChemistryDefinition
   lab: LabState
@@ -111,12 +113,14 @@ interface BenchLiquidsState {
   fillDropper: (sourceId: string, dropperId: string) => boolean
   addDrop: (dropperId: string, targetId: string) => boolean
   reset: () => void
+  configure: (definition: ChemistryDefinition) => void
 }
 
 const READOUT_HOLD_S = 4
 const EASE_PER_S = 7
 
 const emptyState = () => ({
+  configuration: null as ChemistryDefinition | null,
   ids: [] as readonly string[],
   definition: buildBenchDefinition([]),
   lab: { containers: {}, timeS: 0 } as LabState,
@@ -284,10 +288,19 @@ export const useBenchLiquidsStore = create<BenchLiquidsState>()((set, get) => ({
   sync: (placedIds, restore) => {
     const state = get()
     for (const id of state.lit) if (!placedIds.includes(id)) get().setLit(id, false)
-    const ids = placedIds.filter(isBenchLiquidContainer)
+    const ids = placedIds.filter(
+      (id) =>
+        isBenchLiquidContainer(id) &&
+        (!state.configuration || state.configuration.containers.some((c) => c.id === id)),
+    )
     if (!restore && ids.length === state.ids.length && ids.every((id, i) => id === state.ids[i]))
       return
-    const definition = buildBenchDefinition(ids)
+    const definition = state.configuration
+      ? {
+          ...state.configuration,
+          containers: state.configuration.containers.filter((c) => ids.includes(c.id)),
+        }
+      : buildBenchDefinition(ids)
     const containers: Record<string, ContainerState> = {}
     for (const container of definition.containers) {
       const saved = restore?.containers[container.id]
@@ -303,7 +316,10 @@ export const useBenchLiquidsStore = create<BenchLiquidsState>()((set, get) => ({
         const contents: Record<string, number> = {}
         for (const entry of container.initialContents ?? [])
           contents[entry.substanceId] = (contents[entry.substanceId] ?? 0) + entry.amount
-        containers[container.id] = { contents, temperatureC: definition.ambientTemperatureC }
+        containers[container.id] = {
+          contents,
+          temperatureC: container.initialTemperatureC ?? definition.ambientTemperatureC,
+        }
       }
     }
     const keep = (id: string | undefined) => !id || ids.includes(id)
@@ -645,5 +661,9 @@ export const useBenchLiquidsStore = create<BenchLiquidsState>()((set, get) => ({
   reset: () => {
     set(emptyState())
     publishBenchHistory({ kind: 'reset' })
+  },
+
+  configure: (definition) => {
+    set({ ...emptyState(), configuration: definition })
   },
 }))

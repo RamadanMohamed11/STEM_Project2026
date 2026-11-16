@@ -1,5 +1,13 @@
 # Known issues and prioritized audit findings
 
+## LAB-00A / LAB-00B integration limits (16 November 2026)
+
+- The playable production registry still contains only the salt demonstration. Four additional engine prototypes and two identity-conflicted prototypes are not integrated student labs. All 22 unsupported catalog entries now consistently use Coming Soon for lab access.
+- The new bench adapter supports liquid transfers and verified observations. Remaining instruments, solids, gas apparatus and other experiment-specific operations belong to the individual LAB tasks. The development-only water-transfer proof does not complete LAB-02 and is excluded from production.
+- Generic sessions restore within the same tab when sessionStorage is available. Direct generic results refresh requires reopening its lab to hydrate the correct session first. Storage failures keep current-app memory switching functional but cannot preserve state across a refresh.
+- The isolated salt browser regression still exits 1 for four rendered-stream timing checks (operations 1, 2, 4, 12). Scientific completion and reset passed; repeat completion after Reset was skipped for budget. The earlier concurrent run did not finish stirring. See the actual results in [TEST_RESULTS.md](TEST_RESULTS.md); this is not a fully passing browser regression.
+- Scientific/teacher-review blockers are unchanged. See [LAB_ADAPTERS.md](LAB_ADAPTERS.md), [LAB_READINESS.md](LAB_READINESS.md) and [SCIENCE_REVIEW.md](SCIENCE_REVIEW.md).
+
 ## Safety-6 viewer limitations (16 November 2026)
 
 - The new student/equipment GLBs are illustrative adaptations of a licensed adult base, not certified PPE designs or approved institutional guidance. Teacher review of fit, glove/cuff coverage and activity suitability is still needed. The source, modifications and budgets are in [SAFETY_3D_VIEWER.md](SAFETY_3D_VIEWER.md).

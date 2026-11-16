@@ -28,7 +28,7 @@ const RENDERER_OPTIONS = {
   powerPreference: 'high-performance',
 } as const
 
-export default function LaboratoryScene() {
+export default function LaboratoryScene({ saltEffects = true }: { saltEffects?: boolean } = {}) {
   const placementValid = useLabSceneStore((state) => state.placement?.valid ?? null)
   const dragging = useLabSceneStore((state) => state.draggingId !== null)
   const hovering = useLabSceneStore((state) => state.hoveredId !== null)
@@ -124,7 +124,7 @@ export default function LaboratoryScene() {
           <BenchHeatingEffects />
           <ReactionEffectsLayer resolve={benchEffectAnchor} />
           <EquipmentAffordanceHints />
-          <SimulationSceneEffects />
+          {saltEffects && <SimulationSceneEffects />}
           <ParticleViewRenderer />
         </Suspense>
       </Canvas>

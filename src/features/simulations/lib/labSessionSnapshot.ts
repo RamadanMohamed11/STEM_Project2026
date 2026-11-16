@@ -7,7 +7,7 @@ import { isSimulationEvent, type SimulationEvent } from '../engine/simulationEve
 import { transitionWorkflow } from '../engine/workflow.ts'
 import type { SaltExperimentState } from '../engine/types.ts'
 import type { WorkflowState, WorkflowValidation } from '../engine/workflowTypes.ts'
-import type { LabState } from '../engine/core/index.ts'
+import { readVolumeMl, type LabState, type ChemistryDefinition } from '../engine/core/index.ts'
 import type { BenchSnapshot } from '../state/useLabSceneStore.ts'
 import type { LabMistake, LabMode } from '../state/useLabSafetyStore.ts'
 import type { MeasurementRow } from './measurementLog.ts'
@@ -126,7 +126,11 @@ function validScene(scene: BenchSnapshot) {
   })
 }
 
-function validBench(bench: LabSessionSnapshot['bench'], placed: readonly string[]) {
+function validBench(
+  bench: LabSessionSnapshot['bench'],
+  placed: readonly string[],
+  configured?: ChemistryDefinition,
+) {
   if (
     !record(bench) ||
     !record(bench.lab) ||
@@ -137,7 +141,7 @@ function validBench(bench: LabSessionSnapshot['bench'], placed: readonly string[
   )
     return false
   const expected = placed.filter(isBenchLiquidContainer)
-  const chemistry = buildBenchDefinition(expected)
+  const chemistry = configured ?? buildBenchDefinition(expected)
   return (
     values(
       bench.lab.containers,
@@ -158,7 +162,9 @@ function validBench(bench: LabSessionSnapshot['bench'], placed: readonly string[
           return false
         // Bench substances are liquids, and their core amounts are mL.
         return (
-          Object.values(v.contents as Record<string, number>).reduce((sum, n) => sum + n, 0) <=
+          (configured
+            ? readVolumeMl(chemistry, bench.lab, id)
+            : Object.values(v.contents as Record<string, number>).reduce((sum, n) => sum + n, 0)) <=
           container.capacity.value + 0.000001
         )
       },
@@ -357,4 +363,12 @@ export function decodeLabSession(json: string | null, experimentId: string) {
   } catch {
     return null
   }
+}
+
+// Shared plain-data validation for non-salt adapters; legacy decoding keeps its original defaults.
+export {
+  validScene as isValidBenchLayout,
+  validBench as isValidPracticeBench,
+  validMeasurements as isValidMeasurementLog,
+  validSafety as isValidLabSafety,
 }
