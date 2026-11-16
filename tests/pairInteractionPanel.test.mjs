@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import React from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
-import { createServer } from 'vite'
+import { createServer } from './helpers/routeTestServer.mjs'
 
 test('contextual object interaction and selection-first guidance render from domain state', async (t) => {
   const vite = await createServer({

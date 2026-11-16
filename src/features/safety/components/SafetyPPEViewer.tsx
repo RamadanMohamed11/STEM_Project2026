@@ -10,20 +10,26 @@ import {
 } from 'react'
 import { Box, RotateCcw, RotateCw, X } from 'lucide-react'
 import { Button } from '@/components/ui/Button'
+import { isPPEModuleLoadError } from '../lib/ppeViewErrors'
 import { ppeViews, type PPEView, type PPEViewCommand } from '../data/ppeViewer'
 
 const PPECanvas = lazy(() => import('../three/PPECanvas'))
 
 class PPEBoundary extends Component<
-  { children: ReactNode; fallback: ReactNode; view: PPEView; onUnavailable: () => void },
+  {
+    children: ReactNode
+    fallback: ReactNode
+    view: PPEView
+    onUnavailable: (error?: unknown) => void
+  },
   { failed: boolean }
 > {
   state = { failed: false }
   static getDerivedStateFromError() {
     return { failed: true }
   }
-  componentDidCatch() {
-    this.props.onUnavailable()
+  componentDidCatch(error: Error) {
+    this.props.onUnavailable(error)
   }
   componentDidUpdate(previous: { view: PPEView }) {
     if (previous.view !== this.props.view && this.state.failed) this.setState({ failed: false })
@@ -40,16 +46,21 @@ export function SafetyPPEViewer() {
   const [visible, setVisible] = useState(true)
   const [readyView, setReadyView] = useState<PPEView | null>(null)
   const [unavailableView, setUnavailableView] = useState<PPEView | null>(null)
+  const [moduleLoadFailed, setModuleLoadFailed] = useState(false)
   const [command, setCommand] = useState<PPEViewCommand>({ action: 'reset', revision: 0 })
   const root = useRef<HTMLElement>(null)
   const actions = useRef<HTMLDivElement>(null)
   const wasOpen = useRef(false)
   const selected = ppeViews[view]
   const onReady = useCallback(() => setReadyView(view), [view])
-  const onUnavailable = useCallback(() => {
-    setReadyView(view)
-    setUnavailableView(view)
-  }, [view])
+  const onUnavailable = useCallback(
+    (error?: unknown) => {
+      setReadyView(view)
+      setUnavailableView(view)
+      setModuleLoadFailed(isPPEModuleLoadError(error))
+    },
+    [view],
+  )
   useEffect(() => {
     if (wasOpen.current && !open) actions.current?.querySelector('button')?.focus()
     wasOpen.current = open
@@ -77,7 +88,9 @@ export function SafetyPPEViewer() {
     <div className="absolute inset-0 flex flex-col">
       <div className="min-h-0 flex-1">{poster}</div>
       <p role="status" className="bg-white px-3 py-2 text-sm text-slate">
-        3D view is unavailable. You can still use the image and safety guide.
+        {moduleLoadFailed
+          ? 'The 3D view could not load. Reload this page to try again.'
+          : '3D view is unavailable. You can still use the image and safety guide.'}
       </p>
     </div>
   )
@@ -102,6 +115,7 @@ export function SafetyPPEViewer() {
               if (id !== view) {
                 setReadyView(null)
                 setUnavailableView(null)
+                setModuleLoadFailed(false)
                 setView(id)
                 run('reset')
               }
@@ -156,6 +170,14 @@ export function SafetyPPEViewer() {
       <div ref={actions} className="border-t border-line bg-white p-3">
         {open ? (
           <>
+            {moduleLoadFailed && (
+              <div className="mb-3 space-y-2">
+                <p className="text-sm text-slate">Reloading clears choices on this page.</p>
+                <Button fullWidth onClick={() => window.location.reload()}>
+                  Reload Page
+                </Button>
+              </div>
+            )}
             {unavailableView !== view && (
               <div role="group" aria-label="Rotate PPE model" className="grid grid-cols-3 gap-2">
                 <Button
@@ -205,6 +227,7 @@ export function SafetyPPEViewer() {
                 setOpen(false)
                 setReadyView(null)
                 setUnavailableView(null)
+                setModuleLoadFailed(false)
               }}
               icon={<X size={15} aria-hidden="true" />}
             >
