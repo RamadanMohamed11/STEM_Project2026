@@ -19,7 +19,7 @@ export const saltDissolutionLearning: ExperimentLearningContent = {
     },
   ],
   modelNote:
-    'The measurements come from a simplified computer model. They are not readings from real laboratory equipment.',
+    'The measurements come from a simplified computer model. They are not readings from real laboratory equipment. Real salt can dissolve without stirring. In this demonstration, stirring is needed to run the dissolution model; it changes the rate, not the final solubility.',
 }
 
 /** 2. Measuring Liquid Volume (Grade 1 Term 1) */
