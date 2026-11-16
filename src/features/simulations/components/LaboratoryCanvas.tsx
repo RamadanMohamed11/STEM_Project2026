@@ -1,3 +1,4 @@
+import type { BenchAdapterSession } from '../state/benchAdapterSession'
 import { Component, Suspense, lazy, type ErrorInfo, type ReactNode } from 'react'
 import { Box } from 'lucide-react'
 import { LaboratoryInteractionCoach } from './LaboratoryInteractionCoach'
@@ -38,7 +39,12 @@ class SceneErrorBoundary extends Component<{ children: ReactNode }, { failed: bo
 export function LaboratoryCanvas({
   adapter = 'salt',
   descriptionId = 'bench-description',
-}: { adapter?: 'salt' | 'bench'; descriptionId?: string } = {}) {
+  benchSession,
+}: {
+  adapter?: 'salt' | 'bench'
+  descriptionId?: string
+  benchSession?: BenchAdapterSession
+} = {}) {
   return (
     <section
       aria-labelledby="3d-workspace-title"
@@ -60,7 +66,7 @@ export function LaboratoryCanvas({
               </div>
             }
           >
-            <LaboratoryScene saltEffects={adapter === 'salt'} />
+            <LaboratoryScene saltEffects={adapter === 'salt'} benchSession={benchSession} />
           </Suspense>
         </SceneErrorBoundary>
       </div>

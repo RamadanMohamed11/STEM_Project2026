@@ -12,6 +12,7 @@ import {
   readPh,
   readVolumeMl,
   simulateTick,
+  transferMaterial,
   type ChemistryDefinition,
   type ContainerState,
   type LabState,
@@ -24,6 +25,8 @@ import {
   flowRateMlPerS,
   formatMl,
   isBenchLiquidContainer,
+  isBenchContainer,
+  benchSolidCapacityG,
   steadyPourAngle,
 } from '../lib/benchLiquids.ts'
 import { instanceTypeId, resolveEquipment } from '../three/sceneConfig.ts'
@@ -114,6 +117,12 @@ interface BenchLiquidsState {
   addDrop: (dropperId: string, targetId: string) => boolean
   reset: () => void
   configure: (definition: ChemistryDefinition) => void
+  stirring: readonly string[]
+  setStirring: (id: string, on: boolean) => boolean
+  dispenseLiquid: (sourceId: string, targetId: string, ml: number) => boolean
+  lidOpenIds: readonly string[]
+  setLid: (id: string, open: boolean) => boolean
+  transferSolid: (from: string, to: string, substanceId: string, g: number) => boolean
 }
 
 const READOUT_HOLD_S = 4
@@ -121,6 +130,8 @@ const EASE_PER_S = 7
 
 const emptyState = () => ({
   configuration: null as ChemistryDefinition | null,
+  stirring: [] as readonly string[],
+  lidOpenIds: [] as readonly string[],
   ids: [] as readonly string[],
   definition: buildBenchDefinition([]),
   lab: { containers: {}, timeS: 0 } as LabState,
@@ -232,7 +243,7 @@ function capture(
 ): PracticeLiquidSnapshot {
   return {
     containers: Object.fromEntries(
-      ids.filter(isBenchLiquidContainer).map((id) => {
+      ids.filter(isBenchContainer).map((id) => {
         const container = state.lab.containers[id]
         return [
           id,
@@ -282,6 +293,82 @@ function publishPour(before: PracticeLiquidSnapshot, after: PracticeLiquidSnapsh
 export const useBenchLiquidsStore = create<BenchLiquidsState>()((set, get) => ({
   ...emptyState(),
 
+  setLid: (id, open) => {
+    if (!get().configuration || instanceTypeId(id) !== 'calorimeter' || !get().ids.includes(id))
+      return false
+    set((state) => ({
+      lidOpenIds: open
+        ? [...state.lidOpenIds.filter((x) => x !== id), id]
+        : state.lidOpenIds.filter((x) => x !== id),
+      stirring: open ? state.stirring.filter((x) => x !== id) : state.stirring,
+    }))
+    return true
+  },
+  transferSolid: (from, to, substanceId, g) => {
+    const state = get()
+    if (
+      !state.configuration ||
+      benchSolidCapacityG(from) === null ||
+      !state.ids.includes(to) ||
+      !state.lidOpenIds.includes(to) ||
+      state.pour ||
+      !Number.isFinite(g) ||
+      g <= 0 ||
+      g > 1 ||
+      state.definition.substances.find((s) => s.id === substanceId)?.state !== 'solid'
+    )
+      return false
+    const source = state.definition.substances.find((s) => s.id === substanceId)
+    if (source?.incompatibleWith?.some((id) => (state.lab.containers[to]?.contents[id] ?? 0) > 0))
+      return false
+    const before = capture(state, [from, to])
+    const result = transferMaterial(state.definition, state.lab, {
+      from,
+      to,
+      substanceId,
+      amount: g,
+    })
+    if (!result.ok) return false
+    reportPour(state, from, to)
+    set({ lab: result.state, message: null })
+    publishPour(before, capture(get(), [from, to]))
+    return true
+  },
+  setStirring: (id, on) => {
+    if (!get().configuration || !get().ids.includes(id) || (on && get().lidOpenIds.includes(id)))
+      return false
+    set({
+      stirring: on
+        ? [...get().stirring.filter((x) => x !== id), id]
+        : get().stirring.filter((x) => x !== id),
+    })
+    return true
+  },
+  dispenseLiquid: (sourceId, targetId, ml) => {
+    const state = get()
+    if (
+      !state.configuration ||
+      !['burette', 'dropper'].includes(instanceTypeId(sourceId)) ||
+      !state.ids.includes(sourceId) ||
+      !state.ids.includes(targetId) ||
+      state.pour ||
+      sourceId === targetId ||
+      !Number.isFinite(ml) ||
+      ml <= 0 ||
+      ml > 1 ||
+      benchVolumeMl(state, sourceId) < ml ||
+      benchVolumeMl(state, targetId) + ml > capacityOf(targetId)
+    )
+      return false
+    if (state.checkHotTouch(sourceId, {}) || state.checkHotTouch(targetId, {})) return false
+    const before = capture(state, [sourceId, targetId])
+    reportPour(state, sourceId, targetId)
+    const result = pourLiquid(state.definition, state.lab, sourceId, targetId, ml)
+    if (result.pouredMl <= 0 || result.spilledMl > 0) return false
+    set({ lab: result.state, drop: { targetId, seq: (state.drop?.seq ?? 0) + 1 }, message: null })
+    publishPour(before, capture(get(), [sourceId, targetId]))
+    return true
+  },
   captureHistory: (ids, includeSpill) => capture(get(), ids, includeSpill),
   restoreHistory: (snapshot, placedIds) => get().sync(placedIds, snapshot),
 
@@ -290,7 +377,7 @@ export const useBenchLiquidsStore = create<BenchLiquidsState>()((set, get) => ({
     for (const id of state.lit) if (!placedIds.includes(id)) get().setLit(id, false)
     const ids = placedIds.filter(
       (id) =>
-        isBenchLiquidContainer(id) &&
+        (state.configuration ? isBenchContainer(id) : isBenchLiquidContainer(id)) &&
         (!state.configuration || state.configuration.containers.some((c) => c.id === id)),
     )
     if (!restore && ids.length === state.ids.length && ids.every((id, i) => id === state.ids[i]))
@@ -519,13 +606,18 @@ export const useBenchLiquidsStore = create<BenchLiquidsState>()((set, get) => ({
     )
     const settled =
       !definition.reactions.length &&
+      !definition.processes.some((p) => p.kind === 'dissolution') &&
       !Object.keys(heating).length &&
       Object.values(lab.containers).every(
         (container) =>
           Math.abs(container.temperatureC - definition.ambientTemperatureC) < SETTLED_C,
       )
     if (settled) return
-    const result = simulateTick(definition, lab, dt, { heatingCPerSecond: heating })
+    const result = simulateTick(definition, lab, dt, {
+      heatingCPerSecond: heating,
+      stirring: state.stirring,
+      openLids: state.lidOpenIds,
+    })
     if (!result.ok) return
     // An empty vessel has no boiling point to hold it; glass on a flame stays below ~300 °C here.
     let next = result.state

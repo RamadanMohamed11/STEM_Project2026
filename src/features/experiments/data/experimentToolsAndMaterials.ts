@@ -242,45 +242,59 @@ export const phIndicatorsToolsAndMaterials: ExperimentToolsAndMaterialsData = {
 export const colloidsToolsAndMaterials: ExperimentToolsAndMaterialsData = {
   experimentId: 'exp-colloids-004',
   reviewStatus: 'draft',
+  measurementDisclaimer:
+    'Model volumes and qualitative beam contrast are not calibrated optical measurements. Use prepared samples; this activity does not include a filtration test.',
   tools: [
     resolveToolItem('beaker', {
-      name: 'Beakers (Set of 2)',
-      purpose: 'Hold the true solution and colloidal dispersion side by side.',
-      specification: '150 mL Borosilicate Glass',
-      safetyNote: 'Ensure the outer glass walls are wiped completely clean and dry before shining light.',
+      name: 'Three Sample Beakers',
+      purpose: 'Hold 50 mL of each prepared sample.',
+      specification: '100 mL beakers',
     }),
-    resolveToolItem('stirring-rod', {
-      name: 'Glass Stirring Rod',
-      purpose: 'Mixes starch powder in warm water to form a uniform colloidal dispersion.',
-      specification: '200 mm Glass Rod',
+    resolveToolItem('erlenmeyer-flask', {
+      name: 'Three Prepared Stock Flasks',
+      purpose: 'Keep the water, salt solution, and starch dispersion separate.',
+      specification: '100 mL starting water in each 250 mL flask',
+    }),
+    resolveToolItem('flashlight', {
+      name: 'Light Source',
+      purpose: 'Aim a visible light beam through a sample and observe from the side.',
+      safetyNote:
+        'Use a normal classroom light source, not a laser. Do not look into bright light or point it at anyone.',
     }),
   ],
   materials: [
     {
+      id: 'water-blank',
+      name: 'Prepared Water Blank',
+      formula: 'H₂O(l)',
+      purpose: 'Provide a clear comparison sample.',
+    },
+    {
       id: 'nacl-solution',
-      name: 'Sodium Chloride Solution',
-      formula: 'NaCl (aq)',
-      visual: 'water',
-      physicalAppearance: 'Clear, transparent, homogeneous liquid',
-      role: 'Solute',
-      purpose: 'Represents a true aqueous solution where particle size is below 1 nm.',
-      stockQuantity: { amount: 200, unit: 'mL', label: 'Prepared Solution' },
-      requiredQuantity: { amount: 100, unit: 'mL', label: 'Observation Cell' },
-      safetyNotes: ['Non-hazardous salt solution.'],
+      name: 'Prepared Salt Solution',
+      formula: 'NaCl(aq)',
+      purpose: 'Compare a true solution with the starch dispersion.',
     },
     {
       id: 'starch-dispersion',
-      name: 'Soluble Starch Dispersion',
+      name: 'Prepared Dilute Starch Dispersion',
       formula: '(C₆H₁₀O₅)n',
-      visual: 'water',
-      physicalAppearance: 'Translucent, slightly opalescent colloidal liquid',
-      role: 'Solute',
-      purpose: 'Represents a colloidal system with dispersed particle sizes between 1 and 1000 nm.',
-      stockQuantity: { amount: 200, unit: 'mL', label: 'Stock Dispersion' },
-      requiredQuantity: { amount: 100, unit: 'mL', label: 'Observation Cell' },
-      safetyNotes: ['Non-toxic organic polysaccharide.'],
+      purpose: 'Observe scattering from dispersed starch particles.',
     },
-  ],
+  ].map((s) => ({
+    ...s,
+    visual: 'water' as const,
+    physicalAppearance:
+      s.id === 'starch-dispersion'
+        ? 'Slightly cloudy prepared dispersion'
+        : 'Clear prepared liquid',
+    role: 'Reagent' as const,
+    stockQuantity: { amount: 100, unit: 'mL', label: 'Starting Water Volume in Prepared Stock' },
+    requiredQuantity: { amount: 50, unit: 'mL', label: 'Sample' },
+    safetyNotes: [
+      'Never taste laboratory samples, including those made from food materials. Follow the teacher’s instructions and handle glassware carefully.',
+    ],
+  })),
 }
 
 /**

@@ -41,6 +41,7 @@ export function useStudentExperimentCatalog(overrideCatalog?: CatalogData): {
       return {
         catalog: {
           ...demoCatalog,
+          experiments: activeCurriculum.experiments,
           curriculum: activeCurriculum,
         },
         source: 'sample',

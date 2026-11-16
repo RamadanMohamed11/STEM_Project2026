@@ -1,7 +1,8 @@
 import { useState } from 'react'
 import { Outlet, matchPath, useLocation } from 'react-router'
 import { routePaths } from '@/app/paths'
-import { demoCatalog } from '@/features/experiments/data/mockExperiments'
+import { useStudentExperimentCatalog } from '@/features/experiments/state/useStudentExperimentCatalog'
+import { resolveStudentExperiment } from '@/features/experiments/lib/resolveStudentExperiment'
 import {
   previewExperimentId,
   resolveLaboratorySimulation,
@@ -18,12 +19,15 @@ export function AppShell() {
   const [menuOpen, setMenuOpen] = useState(false)
   const isCollapsed = useSidebarStore((state) => state.isCollapsed)
   const { pathname } = useLocation()
+  const { catalog, source } = useStudentExperimentCatalog()
   const labId = matchPath(routePaths.laboratory, pathname)?.params.experimentId
   const immersive = Boolean(
     labId &&
     resolveLaboratorySimulation(
-      demoCatalog.experiments.find(
-        (experiment) => experiment.id === (labId === 'preview' ? previewExperimentId : labId),
+      resolveStudentExperiment(
+        catalog,
+        labId === 'preview' ? previewExperimentId : labId,
+        source === 'sample',
       ),
     ),
   )

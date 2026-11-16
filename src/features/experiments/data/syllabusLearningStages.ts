@@ -372,102 +372,91 @@ export const phIndicatorsLearningStages = createSyllabusLearningStages({
 export const colloidsLearningStages = createSyllabusLearningStages({
   experimentId: 'exp-colloids-004',
   experimentTitle: 'Distinguishing Solutions and Colloids',
-  reactionClassificationNote:
-    'Light scattering by colloidal particles (Tyndall effect) is an optical physical phenomenon caused by particle diameters between 1 nm and 1000 nm, not a chemical change.',
+  reactionClassificationNote: 'Physical light scattering, not a chemical reaction.',
   stage1: {
-    subtitle: 'Beakers, narrow optical beam source, and observation screen',
-    summary:
-      'Assemble transparent beakers and a collimated narrow flashlight or laser pointer against a dark viewing background to observe light propagation.',
+    subtitle: 'Meet the light and glassware',
+    summary: 'Use three stock flasks, three beakers and one classroom light source.',
     steps: [
-      'Clean two 250 mL glass beakers thoroughly to ensure glass walls are free of dust or smudges.',
-      'Set up a collimated flashlight and a dark observation screen behind the beakers.',
+      'Find the labeled water, salt solution, and starch dispersion.',
+      'Keep the samples separate.',
+      'Use the aiming controls to point the light at a sample.',
     ],
-    scientificExplanation:
-      'Optical scattering tests require clean optical pathways. Dust or scratches on glassware scatter light artificially, interfering with Tyndall effect observation.',
+    scientificExplanation: 'A side view helps reveal light scattered out of the original beam.',
     highlights: [
-      'Beakers — Flat, clear vessels allowing horizontal beam passage.',
-      'Collimated Light Source — Emits a concentrated, narrow light beam.',
-      'Dark Screen — Maximizes contrast for viewing scattered light.',
-    ],
-    relatedInventoryIds: ['beaker', 'flashlight', 'stirring-rod'],
-  },
-  stage2: {
-    subtitle: 'True aqueous solution versus colloidal starch suspension',
-    summary:
-      'Prepare true solution of sodium chloride in water and a colloidal dispersion of soluble starch in warm water.',
-    steps: [
-      'Dissolve 5 g of NaCl in 100 mL of water (true solution with particle diameter < 1 nm).',
-      'Disperse 1 g of starch in 100 mL of hot water and cool to room temperature (colloid with particles 1–1000 nm).',
-    ],
-    scientificExplanation:
-      'In true solutions, individual hydrated Na⁺ and Cl⁻ ions (<1 nm) are much smaller than visible light wavelengths (400–700 nm). In colloids, starch macromolecules (1–1000 nm) approach the wavelength of light.',
-    highlights: [
-      'True Solution: Aqueous NaCl (< 1 nm particles, homogeneous).',
-      'Colloid: Starch dispersion (1–1000 nm particles, heterogeneous micro-dispersion).',
-    ],
-    relatedInventoryIds: ['sodium-chloride-solution', 'starch-colloid-solution', 'distilled-water'],
-    processClassification: 'physical-dissolution',
-    processBadgeLabel: 'Particle Comparison',
-  },
-  stage3: {
-    subtitle: 'Transmitting narrow light beams through both liquid samples',
-    summary:
-      'Direct the horizontal light beam through the salt solution and observe from a 90° angle; then direct the beam through the starch colloid and compare.',
-    steps: [
-      'Position the beaker of aqueous NaCl in the beam path; view the liquid from the side at 90°.',
-      'Observe whether any illuminated path is visible inside the salt solution.',
-      'Position the beaker of starch colloid in the beam path; view from 90°.',
-      'Observe the illuminated cone or path of light visible through the liquid.',
-    ],
-    scientificExplanation:
-      'When light encounters particles roughly comparable in size to its wavelength, Rayleigh and Mie scattering redirect photon trajectories in all directions, illuminating the beam path to a perpendicular observer.',
-    highlights: [
-      'Step 1: Direct light through true solution; view from side.',
-      'Step 2: Note lack of beam visibility in true solution.',
-      'Step 3: Direct light through colloidal dispersion; view from side.',
-      'Step 4: Observe the glowing Tyndall beam cone in the colloid.',
+      'This is a visible-light guide, not a laser activity.',
+      'Handle glassware carefully.',
     ],
     relatedInventoryIds: ['beaker', 'flashlight'],
+    processClassification: 'measurement-technique',
+  },
+  stage2: {
+    subtitle: 'Prepared known samples',
+    summary: 'The stocks contain water, salt solution and a dilute starch dispersion.',
+    steps: [
+      'Use the prepared stocks, without making real reagents.',
+      'Transfer 50 mL into each matching sample beaker when asked.',
+    ],
+    scientificExplanation:
+      'Salt is molecularly dispersed as hydrated ions. Starch is represented as suspended solid particles, not as dissolved starch molecules.',
+    highlights: [
+      'The model starts with 1 g salt or 0.5 g dispersed starch in 100 mL water.',
+      'Solute volume is neglected in this dilute model.',
+    ],
+    relatedInventoryIds: ['beaker', 'flashlight'],
+    processClassification: 'measurement-technique',
+  },
+  stage3: {
+    subtitle: 'Aim, observe and record',
+    summary: 'Look from the side while light passes through each sample.',
+    steps: [
+      'Pour 50 mL into the current sample beaker.',
+      'Choose the matching sample as the light target.',
+      'Choose Through Liquid and turn on the light.',
+      'Record whether its path is readily visible.',
+      'Repeat for the next sample.',
+    ],
+    scientificExplanation:
+      'The actual liquid and dispersed-particle amounts set the optical contrast. The yellow aiming guide is separate from the scattered light in the liquid.',
+    highlights: [
+      'Light off or aimed above the liquid cannot support an observation.',
+      'A recorded observation is required after each real pour.',
+    ],
+    relatedInventoryIds: ['beaker', 'flashlight'],
+    processClassification: 'measurement-technique',
   },
   stage4: {
-    subtitle: 'Recording beam visibility and light path characteristics',
-    summary:
-      'Record visual observations of beam transmission, sideway scattering intensity, and mixture clarity.',
+    subtitle: 'Compare the paths',
+    summary: 'The prepared starch dispersion shows a more visible path than the two clear samples.',
     steps: [
-      'True solution observation: The liquid appears completely dark from the side; the light beam is invisible within the liquid.',
-      'Colloid observation: A bright, distinct, illuminated track (Tyndall cone) shines clearly through the liquid.',
-      'Filtration test: Both mixtures pass through standard filter paper without leaving residue on the paper.',
+      'Compare water with salt solution.',
+      'Compare both with the starch dispersion.',
+      'Record what is visible rather than claiming an exact particle size.',
     ],
     scientificExplanation:
-      'Colloidal particles are small enough to pass through cellulose pores of filter paper (distinguishing them from suspensions) but large enough to scatter visible photons (distinguishing them from true solutions).',
+      'Visibility depends on concentration, path length, wavelength, particle properties and viewing conditions. Clear solutions can scatter too weakly to see in this setup.',
     highlights: [
-      'True Solution: No Tyndall effect (invisible path).',
-      'Colloid: Pronounced Tyndall effect (bright illuminated beam path).',
-      'Filterability: Both pass through filter paper unchanged.',
+      'No calibrated turbidity values are supplied.',
+      'This is not a universal unknown-identification test.',
     ],
-    relatedInventoryIds: ['sodium-chloride-solution', 'starch-colloid-solution'],
+    relatedInventoryIds: ['beaker', 'flashlight'],
     processClassification: 'measurement-technique',
-    processBadgeLabel: 'Optical Data',
   },
   stage5: {
-    subtitle: 'Classifying mixtures by dispersed particle diameter',
-    summary:
-      'Conclude that the Tyndall effect is a definitive diagnostic tool to differentiate true solutions from colloids without chemical alteration.',
+    subtitle: 'Explain the limits',
+    summary: 'Use the three recorded observations to explain the Tyndall comparison.',
     steps: [
-      'Confirm that true solutions contain dispersed ions or small molecules (< 1 nm) that do not scatter light.',
-      'Confirm that colloids contain intermediate particles (1–1000 nm) that scatter visible light.',
-      'Identify everyday colloids (fog, milk, mayonnaise) based on the same scattering principle.',
+      'Open Results after all six guided actions are validated.',
+      'Compare the recorded light observations.',
+      'Explain why a visible beam alone is not enough to identify every mixture.',
     ],
     scientificExplanation:
-      'Physical classification: True solutions (particles < 1 nm) do not scatter light and are optically clear. Colloids (particles 1–1000 nm) exhibit the Tyndall effect. Suspensions (particles > 1000 nm) settle under gravity and are retained by filter paper.',
+      'This known-sample model illustrates stronger side scattering from a colloidal dispersion. It makes no universal filtration claim and does not certify real laboratory competence.',
     highlights: [
-      'Diagnostic Test: Tyndall effect definitively identifies colloidal dispersions.',
-      'Scientific Conclusion: Particle diameter dictates whether light scattering occurs.',
-      'Physical Classification: < 1 nm (solution) · 1–1000 nm (colloid) · > 1000 nm (suspension).',
+      'Starch is dispersed, while salt is dissolved.',
+      'Teacher review of content and curriculum mapping remains required.',
     ],
-    relatedInventoryIds: ['sodium-chloride-solution', 'starch-colloid-solution'],
-    processClassification: 'physical-dissolution',
-    processBadgeLabel: 'Tyndall Verification',
+    relatedInventoryIds: ['beaker', 'flashlight'],
+    processClassification: 'measurement-technique',
   },
 })
 

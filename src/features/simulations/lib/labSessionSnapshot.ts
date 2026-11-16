@@ -12,7 +12,7 @@ import type { BenchSnapshot } from '../state/useLabSceneStore.ts'
 import type { LabMistake, LabMode } from '../state/useLabSafetyStore.ts'
 import type { MeasurementRow } from './measurementLog.ts'
 import { QUANTITY_UNITS } from './measurementLog.ts'
-import { buildBenchDefinition, isBenchLiquidContainer } from './benchLiquids.ts'
+import { buildBenchDefinition, isBenchLiquidContainer, isBenchContainer } from './benchLiquids.ts'
 import { isHeatSource } from './benchHeating.ts'
 import { isKnownEquipment, EQUIPMENT_LIMITS } from '../three/sceneConfig.ts'
 import { getHazard } from '../../safety/data/hazards.ts'
@@ -142,7 +142,8 @@ function validBench(
     return false
   const expected = placed.filter(
     (id) =>
-      isBenchLiquidContainer(id) && (!configured || configured.containers.some((c) => c.id === id)),
+      (configured ? isBenchContainer(id) : isBenchLiquidContainer(id)) &&
+      (!configured || configured.containers.some((c) => c.id === id)),
   )
   const chemistry = configured ?? buildBenchDefinition(expected)
   return (
@@ -166,7 +167,9 @@ function validBench(
         // Bench substances are liquids, and their core amounts are mL.
         return (
           (configured
-            ? readVolumeMl(chemistry, bench.lab, id)
+            ? container.capacity.unit === 'g'
+              ? Object.values(v.contents as Record<string, number>).reduce((sum, n) => sum + n, 0)
+              : readVolumeMl(chemistry, bench.lab, id)
             : Object.values(v.contents as Record<string, number>).reduce((sum, n) => sum + n, 0)) <=
           container.capacity.value + 0.000001
         )
@@ -239,6 +242,8 @@ function validMeasurements(log: LabSessionSnapshot['measurements']) {
   )
     return false
   const instrumentQuantity = {
+    burette: 'titrant-volume',
+    'light-source': 'visibility',
     'graduated-cylinder': 'volume',
     balance: 'mass',
     thermometer: 'temperature',
@@ -260,7 +265,9 @@ function validMeasurements(log: LabSessionSnapshot['measurements']) {
         text(r.quantity, 30) &&
         Object.hasOwn(QUANTITY_UNITS, r.quantity) &&
         r.unit === QUANTITY_UNITS[r.quantity as keyof typeof QUANTITY_UNITS] &&
-        number(r.value, -1e9, 1e9),
+        number(r.value, -1e9, 1e9) &&
+        (r.quantity !== 'visibility' || r.value === 0 || r.value === 1) &&
+        (r.quantity !== 'titrant-volume' || (r.value >= 0 && r.value <= 50)),
     )
   )
 }

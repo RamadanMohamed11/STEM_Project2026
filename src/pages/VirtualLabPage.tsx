@@ -9,7 +9,7 @@ import { PageHeader } from '@/components/layout/PageHeader'
 import { StatusPill } from '@/components/ui/StatusPill'
 import { useStudentExperimentCatalog } from '@/features/experiments/state/useStudentExperimentCatalog'
 import { ExperimentHazardGate } from '@/features/safety/components/ExperimentHazardGate'
-import { findExperimentById } from '@/features/experiments/lib/catalogSelectors'
+import { resolveStudentExperiment } from '@/features/experiments/lib/resolveStudentExperiment'
 import { LaboratoryLayout } from '@/features/simulations/components/LaboratoryLayout'
 import { getExperimentPaths } from '@/app/paths'
 import { Button } from '@/components/ui/Button'
@@ -21,14 +21,14 @@ import { usePageTitle } from '@/hooks/usePageTitle'
 
 export function VirtualLabPage() {
   const { experimentId } = useParams<'experimentId'>()
-  const { catalog } = useStudentExperimentCatalog()
+  const { catalog, source } = useStudentExperimentCatalog()
   // Retain the old preview URL, but serve the actual 3D demo in both entry points.
   const isIntroduction = experimentId === 'preview'
-  const experiment = isIntroduction
-    ? findExperimentById(catalog.experiments, previewExperimentId)
-    : experimentId
-      ? findExperimentById(catalog.experiments, experimentId)
-      : undefined
+  const experiment = resolveStudentExperiment(
+    catalog,
+    isIntroduction ? previewExperimentId : experimentId,
+    source === 'sample',
+  )
   const session = useSimulationSession(experiment)
   usePageTitle(experiment?.title ?? 'Experiment Not Found')
 

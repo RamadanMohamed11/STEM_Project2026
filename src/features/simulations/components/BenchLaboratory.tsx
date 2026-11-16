@@ -15,6 +15,9 @@ import {
   restoreSaltLaboratory,
   type BenchAdapterSession,
 } from '../state/benchAdapterSession'
+import { BenchLearningResults } from './BenchLearningResults'
+import { CalorimetryControls } from './CalorimetryActivity'
+import { TitrationControls } from './TitrationActivity'
 import { BenchReadingActivity } from './BenchReadingActivity'
 import { useMeasurementLogStore } from '../state/useMeasurementLogStore'
 import { formatReading } from '../lib/measurementLog'
@@ -87,10 +90,23 @@ function ActiveBenchLaboratory({
   const activity = session.activity()
   const step = session.core.guidedSteps?.[status.stepIndex]
   const expected = step?.expectedAction
+  const showPour =
+    mode === 'free' ||
+    (session.adapter.calorimetry
+      ? expected?.kind === 'transfer' && expected.substanceId === 'water'
+      : !session.adapter.titration || status.stepIndex === 0)
   const [custom, setCustom] = useState<{ from: string; to: string; amount: string } | null>(null)
   const from =
-    custom?.from ?? (expected?.kind === 'transfer' ? expected.from : (readings[0]?.id ?? ''))
-  const to = custom?.to ?? (expected?.kind === 'transfer' ? expected.to : (readings[1]?.id ?? ''))
+    custom?.from ??
+    (expected?.kind === 'transfer' &&
+    readings.some((r) => r.id === expected.from && r.unit === 'mL')
+      ? expected.from
+      : (readings.find((r) => r.unit === 'mL')?.id ?? ''))
+  const to =
+    custom?.to ??
+    (expected?.kind === 'transfer' && readings.some((r) => r.id === expected.to && r.unit === 'mL')
+      ? expected.to
+      : (readings.filter((r) => r.unit === 'mL')[1]?.id ?? ''))
   const amount =
     custom?.amount ??
     String(
@@ -148,10 +164,19 @@ function ActiveBenchLaboratory({
       )}
       <div className="relative min-h-0 flex-1">
         <p id="adapter-bench-description" className="sr-only">
-          {readings.map((r) => `${r.label}: ${r.volumeMl.toFixed(1)} millilitres`).join('. ')}. Use
-          the experiment controls to transfer liquid.
+          {readings
+            .map(
+              (r) =>
+                `${r.label}: ${r.unit === 'g' ? r.massG.toFixed(2) + ' grams' : r.volumeMl.toFixed(1) + ' millilitres'}`,
+            )
+            .join('. ')}
+          . Use the experiment controls to transfer liquid.
         </p>
-        <LaboratoryCanvas adapter="bench" descriptionId="adapter-bench-description" />
+        <LaboratoryCanvas
+          adapter="bench"
+          benchSession={session}
+          descriptionId="adapter-bench-description"
+        />
         <BenchLiquidsController />
         <SafetyAlertToast />
       </div>
@@ -176,16 +201,24 @@ function ActiveBenchLaboratory({
         )}
         <dl className="my-2 flex flex-wrap gap-x-5 gap-y-1">
           {readings
-            .filter((r) => activity?.kind !== 'volume' || r.id !== activity.containerId)
+            .filter(
+              (r) =>
+                !['volume', 'burette'].includes(activity?.kind ?? '') ||
+                r.id !== activity?.containerId,
+            )
             .map((r) => (
               <div key={r.id}>
                 <dt>{r.label}</dt>
                 <dd>
-                  <output aria-label={`${r.label} volume`}>{r.volumeMl.toFixed(1)} mL</output>
+                  <output aria-label={`${r.label} ${r.unit === 'g' ? 'mass' : 'volume'}`}>
+                    {r.unit === 'g' ? r.massG.toFixed(2) : r.volumeMl.toFixed(1)} {r.unit}
+                  </output>
                 </dd>
               </div>
             ))}
         </dl>
+        {session.adapter.calorimetry && <CalorimetryControls session={session} />}
+        {session.adapter.titration && <TitrationControls session={session} />}
         {activity && (
           <BenchReadingActivity
             key={`${step?.id}:${status.restored}`}
@@ -194,68 +227,74 @@ function ActiveBenchLaboratory({
             disabled={pouring || mode === 'free' || status.resumeIssue}
           />
         )}
-        <form
-          className="flex flex-wrap items-end gap-2"
-          onSubmit={(e) => {
-            e.preventDefault()
-            if (session.dispatch({ kind: 'transfer', from, to, volumeMl: Number(amount) }))
-              setCustom(null)
-          }}
-        >
-          <label className="flex flex-col gap-1">
-            From
-            <select
-              className={controlClass}
-              value={from}
-              onChange={(e) => update({ from: e.target.value })}
-            >
-              {readings.map((r) => (
-                <option key={r.id} value={r.id}>
-                  {r.label}
-                </option>
-              ))}
-            </select>
-          </label>
-          <label className="flex flex-col gap-1">
-            To
-            <select
-              className={controlClass}
-              value={to}
-              onChange={(e) => update({ to: e.target.value })}
-            >
-              {readings.map((r) => (
-                <option key={r.id} value={r.id}>
-                  {r.label}
-                </option>
-              ))}
-            </select>
-          </label>
-          <label className="flex flex-col gap-1">
-            Amount (mL)
-            <input
-              className={controlClass + ' w-24'}
-              type="number"
-              min="0.1"
-              step="0.1"
-              required
-              value={amount}
-              onChange={(e) => update({ amount: e.target.value })}
-            />
-          </label>
-          <button className={controlClass} disabled={pouring || from === to}>
-            Pour
-          </button>
-          {!activity && (
-            <button
-              type="button"
-              className={controlClass}
-              disabled={pouring || mode === 'free' || status.resumeIssue || status.completed}
-              onClick={() => session.dispatch({ kind: 'observe' })}
-            >
-              Record Observation
+        {showPour && (
+          <form
+            className="flex flex-wrap items-end gap-2"
+            onSubmit={(e) => {
+              e.preventDefault()
+              if (session.dispatch({ kind: 'transfer', from, to, volumeMl: Number(amount) }))
+                setCustom(null)
+            }}
+          >
+            <label className="flex flex-col gap-1">
+              From
+              <select
+                className={controlClass}
+                value={from}
+                onChange={(e) => update({ from: e.target.value })}
+              >
+                {readings
+                  .filter((r) => r.unit === 'mL')
+                  .map((r) => (
+                    <option key={r.id} value={r.id}>
+                      {r.label}
+                    </option>
+                  ))}
+              </select>
+            </label>
+            <label className="flex flex-col gap-1">
+              To
+              <select
+                className={controlClass}
+                value={to}
+                onChange={(e) => update({ to: e.target.value })}
+              >
+                {readings
+                  .filter((r) => r.unit === 'mL')
+                  .map((r) => (
+                    <option key={r.id} value={r.id}>
+                      {r.label}
+                    </option>
+                  ))}
+              </select>
+            </label>
+            <label className="flex flex-col gap-1">
+              Amount (mL)
+              <input
+                className={controlClass + ' w-24'}
+                type="number"
+                min="0.1"
+                step="0.1"
+                required
+                value={amount}
+                onChange={(e) => update({ amount: e.target.value })}
+              />
+            </label>
+            <button className={controlClass} disabled={pouring || from === to}>
+              Pour
             </button>
-          )}
-        </form>
+            {!activity && (
+              <button
+                type="button"
+                className={controlClass}
+                disabled={pouring || mode === 'free' || status.resumeIssue || status.completed}
+                onClick={() => session.dispatch({ kind: 'observe' })}
+              >
+                Record Observation
+              </button>
+            )}
+          </form>
+        )}
         <p id="bench-action-message" role="alert" className="mt-2">
           {status.message}
         </p>
@@ -309,17 +348,26 @@ export function BenchAdapterResults({
               <div key={r.id}>
                 <dt>{r.label}</dt>
                 <dd>
-                  {r.volumeMl.toFixed(1)} mL · {r.temperatureC.toFixed(1)} °C
+                  {r.unit === 'g' ? r.massG.toFixed(2) : r.volumeMl.toFixed(1)} {r.unit} ·{' '}
+                  {r.temperatureC.toFixed(1)} °C
                 </dd>
               </div>
             ))}
           </dl>
+          <BenchLearningResults session={session!} />
           <h2 className="text-xl font-semibold">Your Recorded Readings</h2>
           <ul className="space-y-2">
             {rows.map((r) => (
               <li key={r.id}>
                 {r.targetLabel}: {formatReading(r.quantity, r.value)} (
-                {r.instrument === 'ph-paper' ? 'paper estimate' : 'student estimate'})
+                {r.instrument === 'light-source'
+                  ? 'visual observation'
+                  : r.instrument === 'ph-paper'
+                    ? 'paper estimate'
+                    : r.instrument === 'thermometer'
+                      ? 'model thermometer reading'
+                      : 'student estimate'}
+                )
               </li>
             ))}
           </ul>

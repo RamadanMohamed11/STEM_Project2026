@@ -22,6 +22,28 @@ export interface EquipmentCatalogItem {
 }
 
 export const equipmentCatalog: readonly EquipmentCatalogItem[] = [
+  {
+    id: 'naoh-solid-portion',
+    name: 'NaOH Pre-weighed Portion',
+    category: 'solid-chemical',
+    use: 'Supplies the separate virtual heat-of-solution trial with a pre-weighed 4 g portion.',
+    handling: 'Use the labeled NaOH cup. Add the virtual solid to water in small portions.',
+    safetyNote:
+      'Corrosive. Never add water onto the solid or mix with ammonium salts. Real work requires teacher risk assessment and suitable PPE.',
+    imageKey: 'sodium-chloride',
+    specification: '4 g virtual stock; not a real preparation guide',
+  },
+  {
+    id: 'ammonium-nitrate-portion',
+    name: 'NH₄NO₃ Pre-weighed Portion',
+    category: 'solid-chemical',
+    use: 'Supplies a separate virtual endothermic dissolution trial with a pre-weighed 4 g portion.',
+    handling: 'Use only the labeled ammonium nitrate cup. Keep separate from NaOH.',
+    safetyNote:
+      'Oxidizer. Keep away from heat and contamination. Do not mix with strong bases. Real work requires teacher review.',
+    imageKey: 'sodium-chloride',
+    specification: '4 g virtual stock; not a real preparation guide',
+  },
   // ---------------------------------------------------------------------------
   // Glassware & Reaction Vessels
   // ---------------------------------------------------------------------------
@@ -45,8 +67,7 @@ export const equipmentCatalog: readonly EquipmentCatalogItem[] = [
     use: 'Holds small liquid samples and prepares compact solution volumes for micro-titration or drop tests.',
     handling:
       'Pick up using fingers near the middle or small beaker tongs. Pour steadily using the spout to prevent drips.',
-    safetyNote:
-      'Do not boil dry; sudden thermal shock can fracture borosilicate glass.',
+    safetyNote: 'Do not boil dry; sudden thermal shock can fracture borosilicate glass.',
     imageKey: 'beaker',
     specification: '100 mL Borosilicate Glass',
   },
@@ -94,8 +115,7 @@ export const equipmentCatalog: readonly EquipmentCatalogItem[] = [
     use: 'Distributes heat uniformly for organic synthesis, boiling mixtures, and gas preparation (such as ethene).',
     handling:
       'Always support with a cork ring or clamp securely to a retort stand; never place directly onto a flat benchtop.',
-    safetyNote:
-      'Add boiling chips before heating to prevent sudden explosive boiling (bumping).',
+    safetyNote: 'Add boiling chips before heating to prevent sudden explosive boiling (bumping).',
     imageKey: 'beaker',
     specification: '250 mL Single Neck Round Bottom (24/40 Joint)',
   },
@@ -154,8 +174,7 @@ export const equipmentCatalog: readonly EquipmentCatalogItem[] = [
     use: 'Separates immiscible liquid phases (such as organic and aqueous layers in liquid-liquid extraction).',
     handling:
       'Invert carefully while holding the stopper firmly with your palm; vent pressure regularly through the stopcock.',
-    safetyNote:
-      'Point the drainage stem away from people when venting built-up vapor pressure.',
+    safetyNote: 'Point the drainage stem away from people when venting built-up vapor pressure.',
     imageKey: 'beaker',
     specification: '250 mL Pear-Shaped with PTFE Stopcock',
   },
@@ -188,8 +207,7 @@ export const equipmentCatalog: readonly EquipmentCatalogItem[] = [
     name: 'Glass U-Tube Cell',
     category: 'reaction-vessel',
     use: 'Holds electrolytes for Daniell galvanic cells and connects half-cells with a potassium nitrate salt bridge.',
-    handling:
-      'Mount vertically in a clamp stand; ensure both arms have equal electrolyte levels.',
+    handling: 'Mount vertically in a clamp stand; ensure both arms have equal electrolyte levels.',
     safetyNote:
       'Do not allow salt bridge gel to dry out or crack, as this breaks ionic conduction.',
     imageKey: 'beaker',
@@ -405,8 +423,7 @@ export const equipmentCatalog: readonly EquipmentCatalogItem[] = [
     use: 'Distributes burner flame heat uniformly beneath flat-bottomed glassware resting on a tripod.',
     handling:
       'Center the gauze on the tripod ring; place beakers or flasks centrally over the white ceramic circle.',
-    safetyNote:
-      'Discard gauze when the wire mesh becomes frayed or the ceramic center wears thin.',
+    safetyNote: 'Discard gauze when the wire mesh becomes frayed or the ceramic center wears thin.',
     imageKey: 'bunsen-burner',
     specification: '150 x 150 mm Galvanized Steel with Ceramic Inset',
   },
@@ -603,8 +620,7 @@ export const equipmentCatalog: readonly EquipmentCatalogItem[] = [
     name: 'Blue Cobalt Glass Optical Filter',
     category: 'assistive-device',
     use: 'Filters out intense yellow 589 nm sodium emission lines to clearly reveal pale violet potassium flame emission.',
-    handling:
-      'Hold close to your eye and view the flame through the blue glass plate.',
+    handling: 'Hold close to your eye and view the flame through the blue glass plate.',
     safetyNote:
       'Clean dust and fingerprints before use; handle edges carefully to avoid chipped glass.',
     imageKey: 'watch-glass',
@@ -629,8 +645,7 @@ export const equipmentCatalog: readonly EquipmentCatalogItem[] = [
     use: 'Blots excess mineral oil from sodium metal and separates insoluble precipitates from liquid filtrates.',
     handling:
       'Fold into quarters, open into a cone, and seat snugly into the glass funnel with a drop of water.',
-    safetyNote:
-      'Dispose of paper contaminated with sodium or reactive metals safely under water.',
+    safetyNote: 'Dispose of paper contaminated with sodium or reactive metals safely under water.',
     imageKey: 'watch-glass',
     specification: 'Ashless Qualitative Filter Paper Circles (110 mm)',
   },
@@ -653,8 +668,7 @@ export const equipmentCatalog: readonly EquipmentCatalogItem[] = [
     use: 'Supplies regulated direct current to drive non-spontaneous electrochemical decomposition in electrolytic cells.',
     handling:
       'Turn voltage dial to zero before connecting leads; increase potential gradually to desired voltage (e.g. 6.0 V).',
-    safetyNote:
-      'Switch off power before adjusting electrodes or touching electrolyte solutions.',
+    safetyNote: 'Switch off power before adjusting electrodes or touching electrolyte solutions.',
     imageKey: 'digital-balance',
     specification: 'Regulated Benchtop DC Power Supply (0–12 V, 0–3 A)',
   },
@@ -687,8 +701,7 @@ export const equipmentCatalog: readonly EquipmentCatalogItem[] = [
     name: 'Silicon Carbide Sandpaper',
     category: 'assistive-device',
     use: 'Polishes metal plates (zinc, copper) to strip non-conductive oxide layers before galvanic cell assembly.',
-    handling:
-      'Rub metal surfaces briskly until bright, shiny metallic luster is restored.',
+    handling: 'Rub metal surfaces briskly until bright, shiny metallic luster is restored.',
     safetyNote:
       'Wipe metal dust off plates with a paper towel; avoid inhaling fine metal particulate dust.',
     imageKey: 'spatula',
@@ -701,8 +714,7 @@ export const equipmentCatalog: readonly EquipmentCatalogItem[] = [
     use: 'Projects a concentrated, narrow horizontal light beam through solutions to observe Tyndall effect scattering in colloids.',
     handling:
       'Direct beam horizontally through the center of the beaker against a dark background screen.',
-    safetyNote:
-      'Do not shine high-intensity light beams directly into observers’ eyes.',
+    safetyNote: 'Do not shine high-intensity light beams directly into observers’ eyes.',
     imageKey: 'digital-balance',
     specification: 'High-Lumen Focusable LED Collimated Light Source',
   },

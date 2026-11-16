@@ -1,11 +1,13 @@
+import { TemperatureActivity } from './CalorimetryActivity'
+import { BuretteActivity } from './TitrationActivity'
+import { OpticalActivity } from './OpticalActivity'
 import { useState } from 'react'
 import type { BenchAdapterSession } from '../state/benchAdapterSession'
 import type { BenchReadingActivity as Activity } from '../lib/benchAdapter'
 import { indicatorNames, type IndicatorId, type PhGroup } from '../lib/indicators'
 import { PH_CHART } from '../lib/measurementLog'
 
-export const benchControlClass =
-  'min-h-11 rounded-lg border border-white/40 bg-[#152b41] px-3 text-sm text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white disabled:opacity-40'
+import { benchControlClass } from '../lib/benchControlClass'
 
 export function BenchReadingActivity({
   session,
@@ -16,6 +18,20 @@ export function BenchReadingActivity({
   activity: Activity
   disabled: boolean
 }) {
+  if (activity.kind === 'temperature')
+    return (
+      <TemperatureActivity
+        session={session}
+        containerId={activity.containerId}
+        disabled={disabled}
+      />
+    )
+  if (activity.kind === 'burette')
+    return <BuretteActivity session={session} activity={activity} disabled={disabled} />
+  if (activity.kind === 'optical')
+    return (
+      <OpticalActivity session={session} containerId={activity.containerId} disabled={disabled} />
+    )
   return activity.kind === 'volume' ? (
     <VolumeActivity session={session} activity={activity} disabled={disabled} />
   ) : (

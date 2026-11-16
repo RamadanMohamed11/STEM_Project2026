@@ -67,16 +67,30 @@ export const phIndicatorsLearning: ExperimentLearningContent = {
 export const colloidsLearning: ExperimentLearningContent = {
   reviewStatus: 'draft',
   about: [
-    'Investigate the optical behavior of true solutions, colloidal dispersions, and coarse suspensions using a focused narrow light beam.',
-    'Colloidal particles range in diameter between 1 nm and 1000 nm, which is sufficiently large to scatter visible light in all directions—a phenomenon known as the Tyndall effect.',
-    'In contrast, solute particles in true solutions are individual ions or small molecules (under 1 nm) that cannot scatter light waves.',
+    'Compare a water blank, a prepared salt solution, and a prepared dilute starch dispersion. Shine a light through each sample and look from the side.',
+    'The starch particles scatter enough light to make the path easier to see. The path in clear water and salt solution is much harder to see in this setup. Clear solutions can still scatter weakly.',
+    'Beam visibility depends on the mixture, concentration, light, and viewing conditions. This comparison of known samples does not identify every unknown mixture or test filtration.',
   ],
   objectives: [
-    { id: 'colloid-particles', text: 'Differentiate true solutions from colloids based on dispersed particle size.' },
-    { id: 'colloid-tyndall', text: 'Demonstrate and explain the Tyndall light scattering effect experimentally.' },
-    { id: 'colloid-filtration', text: 'Predict whether colloidal particles pass through standard laboratory filter paper.' },
-    { id: 'colloid-stability', text: 'Explain the visual appearance and thermodynamic stability of colloidal mixtures.' },
+    {
+      id: 'colloid-particles',
+      text: 'Compare a true solution with a prepared colloidal dispersion.',
+    },
+    {
+      id: 'colloid-tyndall',
+      text: 'Aim the light through a sample and describe its path from the side.',
+    },
+    {
+      id: 'colloid-concentration',
+      text: 'Explain why visible scattering depends on more than particle size.',
+    },
+    {
+      id: 'colloid-limits',
+      text: 'Describe the limits of using a light beam to classify mixtures.',
+    },
   ],
+  modelNote:
+    'This is a qualitative optical teaching model. Scattering coefficients are illustrative, not measured turbidity or particle sizes. Suspended starch travels with the water; settled solids do not. Prepared stocks are not a recipe. Content and curriculum mapping still need teacher review.',
 }
 
 /** 5. Acid-Base Neutralization Titration (Grade 1 Term 1) */

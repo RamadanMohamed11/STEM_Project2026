@@ -31,6 +31,8 @@ export interface SubstanceDefinition {
   hazards?: readonly string[]
   /** L9: a concentrated reagent (e.g. conc. H₂SO₄): adding water to it is a safety mistake. */
   concentrated?: boolean
+  /** Prepared stable dispersion: these solid particles travel with the liquid, not as settled sediment. */
+  suspended?: boolean
   /** L9: substances this must never be mixed with (safety rules raise an alert). */
   incompatibleWith?: readonly string[]
   /**
@@ -65,6 +67,8 @@ export interface ContentEntry {
 }
 
 export interface ContainerDefinition {
+  /** Optional calorimeter model. Default containers retain the original temperature behavior. */
+  thermal?: { specificHeatJPerG: number; cupHeatCapacityJPerK: number; coolingPerSecond: number }
   /** Engine id; usually equals the inventory/equipment id that represents it. */
   id: string
   label: string
@@ -82,6 +86,8 @@ export interface ContainerDefinition {
 
 /** Solid → aqueous dissolution in a solvent, limited by solubility and a teaching rate. */
 export interface DissolutionProcess {
+  /** Optional reference heat of dissolution. Used only with an explicitly configured calorimeter. */
+  enthalpyKjPerMol?: number
   kind: 'dissolution'
   id: string
   soluteId: string
@@ -167,6 +173,7 @@ export interface LabState {
 
 /** External conditions for one tick (provided by the UI/interaction layer). */
 export interface TickConditions {
+  openLids?: readonly string[]
   stirring?: readonly string[]
   /** containerId → °C per second of heating while the heat source is on. */
   heatingCPerSecond?: Readonly<Record<string, number>>

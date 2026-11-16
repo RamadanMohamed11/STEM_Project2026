@@ -268,7 +268,8 @@ export interface PourResult {
 /**
  * Pours `volumeMl` of liquid from one container to another. Every liquid and dissolved
  * (aqueous) species leaves in proportion to the liquid volume, so mixtures keep their
- * composition; settled solids and gases stay behind. If the target overflows, the excess is
+ * composition; explicitly suspended solids travel with the mixture. Settled solids and gases
+ * stay behind. If the target overflows, the excess is
  * spilled (lost) and reported. Amounts are conserved: source loss = target gain + spill.
  */
 export function pourLiquid(
@@ -296,7 +297,11 @@ export function pourLiquid(
   const events: LabEvent[] = []
   for (const [substanceId, amount] of Object.entries(state.containers[from].contents)) {
     const substance = getSubstance(definition, substanceId)
-    if (!substance || (substance.state !== 'liquid' && substance.state !== 'aqueous')) continue
+    if (
+      !substance ||
+      (substance.state !== 'liquid' && substance.state !== 'aqueous' && !substance.suspended)
+    )
+      continue
     if (!target.accepts.includes(substance.state)) continue
     // A full pour moves the exact remaining amount (no floating-point residue).
     const share = fraction >= 1 - 1e-12 ? amount : amount * fraction

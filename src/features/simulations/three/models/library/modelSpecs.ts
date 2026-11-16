@@ -253,7 +253,29 @@ const watchOuter = watchGlassOutline({ radius: 0.26, depth: 0.07 })
 // Catalogue models
 // ---------------------------------------------------------------------------
 
+function solidPortion(id: string, name: string, formula: string, hazard: string): LibraryModelSpec {
+  return {
+    id,
+    label: name,
+    footprintRadius: 0.2,
+    height: 0.54,
+    maxInstances: 1,
+    parts: [
+      {
+        kind: 'glass',
+        outer: cylinderOutline({ radius: 0.16, height: 0.45 }),
+        wall: 0.012,
+        segments: 24,
+      },
+      post(0.04, 0.17, 'plasticWhite', 0, 0.45),
+      label([formula, '4 g MODEL', hazard], 0.23, 0.14, [0, 0.25, 0], { radius: 0.164 }),
+    ],
+  }
+}
+
 const specs: LibraryModelSpec[] = [
+  solidPortion('naoh-solid-portion', 'NaOH Solid Portion', 'NaOH', 'CORROSIVE'),
+  solidPortion('ammonium-nitrate-portion', 'Ammonium Nitrate Portion', 'NH₄NO₃', 'OXIDIZER'),
   // ---- Reaction vessels --------------------------------------------------------------------
   beakerSpec('beaker-100', 'Beaker 100 mL', 100, 0.2, 0.56),
   beakerSpec('beaker-1000', 'Beaker 1000 mL', 1000, 0.38, 1.0),
@@ -542,7 +564,7 @@ const specs: LibraryModelSpec[] = [
       post(0.06, 0.012, 'glassSolid', 0, 0.93, 0, { radiusTop: 0.02, segments: 10 }),
       post(0.08, 0.005, 'glassSolid', 0, 0.85, 0, { radiusTop: 0.012, segments: 10 }),
       // A burette reads 0 at the top; that scale arrives with the L8 instruments.
-      label(['50 mL', 'CLASS A'], 0.09, 0.07, [0, 1.95, 0], { radius: 0.0435, rot: [0, 0.3, 0] }),
+      label(['50 mL', '0.1 mL'], 0.09, 0.07, [0, 1.95, 0], { radius: 0.0435, rot: [0, 0.3, 0] }),
     ],
     vessel: { part: 5, capacityMl: 50, nominalY: 1.04 },
   },
@@ -608,7 +630,7 @@ const specs: LibraryModelSpec[] = [
     label: 'Calorimeter',
     footprintRadius: 0.27,
     height: 0.95,
-    maxInstances: 1,
+    maxInstances: 2,
     parts: [
       {
         kind: 'lathe',
@@ -625,8 +647,8 @@ const specs: LibraryModelSpec[] = [
         ],
       },
       post(0.03, 0.245, 'plasticWhite', 0, 0.46, 0, { segments: 32, color: '#e8f1fa' }),
-      post(0.48, 0.016, 'glassSolid', 0.06, 0.32),
-      post(0.3, 0.005, 'thermoLiquid', 0.06, 0.34, 0, { segments: 8 }),
+      post(0.72, 0.016, 'glassSolid', 0.06, 0.08),
+      post(0.56, 0.005, 'thermoLiquid', 0.06, 0.08, 0, { segments: 8 }),
       {
         kind: 'tube',
         path: [

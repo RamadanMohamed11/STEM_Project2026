@@ -3,6 +3,7 @@ import {
   readVolumeMl,
   readTemperatureC,
   readPh,
+  readMassG,
   type LabState,
 } from '../engine/core/index.ts'
 import {
@@ -31,17 +32,34 @@ import {
 } from './labSessionPersistence.ts'
 
 import { indicatorResult, type IndicatorId } from '../lib/indicators.ts'
-import { checkBenchReading, type ReadingCommand } from '../lib/benchReading.ts'
+import {
+  opticalObservation,
+  freshLight,
+  sameBenchContents,
+  type LightState,
+} from '../lib/opticalObservation.ts'
+import {
+  checkBenchReading,
+  readingInstrument,
+  readingQuantity,
+  type ReadingCommand,
+} from '../lib/benchReading.ts'
 
 type Evidence = { stepId: string; kind: 'transfer' | 'observe'; readingId?: string }
 interface BenchAdapterSnapshot {
-  schemaVersion: 2
+  schemaVersion: 2 | 3
   kind: 'bench-adapter'
   experimentId: string
   definitionId: string
   definitionVersion: string
   evidence: Evidence[]
   resumeIssue: boolean
+  auxiliary?: {
+    light: LightState
+    valveOpen?: boolean
+    endpointSinceS?: number | null
+    lidOpenIds?: readonly string[]
+  }
   scene: LabSessionSnapshot['scene']
   bench: LabSessionSnapshot['bench']
   safety: LabSessionSnapshot['safety']
@@ -67,10 +85,31 @@ export function decodeBenchAdapterSession(
     if (
       !s ||
       s.kind !== 'bench-adapter' ||
-      s.schemaVersion !== 2 ||
+      ![2, 3].includes(s.schemaVersion) ||
+      (s.schemaVersion === 2 && !!(adapter.optics || adapter.titration || adapter.calorimetry)) ||
+      (s.schemaVersion === 3 &&
+        (!s.auxiliary?.light ||
+          typeof s.auxiliary.light.on !== 'boolean' ||
+          !['through', 'above'].includes(s.auxiliary.light.alignment) ||
+          (s.auxiliary.light.targetId !== '' &&
+            !core.chemistry.containers.some((c) => c.id === s.auxiliary!.light.targetId)))) ||
       s.experimentId !== core.experimentId ||
       s.definitionId !== core.id ||
       s.definitionVersion !== core.version ||
+      (adapter.titration &&
+        (typeof s.auxiliary?.valveOpen !== 'boolean' ||
+          !(
+            s.auxiliary.endpointSinceS === null ||
+            (Number.isFinite(s.auxiliary.endpointSinceS) &&
+              Number(s.auxiliary.endpointSinceS) >= 0 &&
+              Number(s.auxiliary.endpointSinceS) <= s.bench?.lab?.timeS)
+          ))) ||
+      (adapter.calorimetry &&
+        (!Array.isArray(s.auxiliary?.lidOpenIds) ||
+          new Set(s.auxiliary.lidOpenIds).size !== s.auxiliary.lidOpenIds.length ||
+          !s.auxiliary.lidOpenIds.every((id) =>
+            adapter.calorimetry!.trials.some((t) => t.cupId === id),
+          ))) ||
       typeof s.resumeIssue !== 'boolean' ||
       !Array.isArray(s.evidence) ||
       s.evidence.length > (core.guidedSteps?.length ?? 0) ||
@@ -98,7 +137,7 @@ export function decodeBenchAdapterSession(
             (r) =>
               r.id === e.readingId &&
               r.targetId === activity.containerId &&
-              r.instrument === (activity.kind === 'volume' ? 'graduated-cylinder' : 'ph-paper'),
+              r.instrument === readingInstrument(activity),
           )
         )
       })
@@ -128,6 +167,10 @@ export function createBenchAdapterSession(
   let active = false
   let resumeIssue = false
   let restored = false
+  let light = freshLight()
+  let valveOpen = false
+  let endpointSinceS: number | null = null
+  let tapReceipt: { from: string; to: string; beforeMl: number; guided: boolean } | null = null
   let message = ''
   let timer: ReturnType<typeof setTimeout> | undefined
   let lastWrite = 0
@@ -163,7 +206,8 @@ export function createBenchAdapterSession(
       a = safety.getState()
     const layout = s.dragStart ?? s
     return {
-      schemaVersion: 2,
+      schemaVersion: 3,
+      auxiliary: { light: { ...light }, valveOpen, endpointSinceS, lidOpenIds: b.lidOpenIds },
       kind: 'bench-adapter',
       experimentId: core.experimentId,
       definitionId: core.id,
@@ -235,7 +279,27 @@ export function createBenchAdapterSession(
     changed()
     return true
   }
+  const updateEndpoint = () => {
+    if (!adapter.titration) return
+    const ok =
+      !valveOpen && evaluateCriteria(core.chemistry, bench.getState().lab, core.successCriteria)
+    if (ok && endpointSinceS === null) endpointSinceS = bench.getState().lab.timeS
+    if (!ok) endpointSinceS = null
+  }
+  const validateTap = () => {
+    const receipt = tapReceipt
+    if (
+      receipt?.guided &&
+      readVolumeMl(core.chemistry, bench.getState().lab, receipt.from) < receipt.beforeMl - 1e-9 &&
+      validateAction({ kind: 'transfer', from: receipt.from, to: receipt.to })
+    )
+      tapReceipt = null
+  }
   const suspend = () => {
+    valveOpen = false
+    bench.setState({ stirring: [] })
+    if (tapReceipt?.guided) resumeIssue = true
+    tapReceipt = null
     if (pending?.guided) {
       const contents = bench.getState().lab.containers[pending.to]?.contents ?? {}
       if (Object.entries(contents).some(([id, amount]) => amount > (pending?.before[id] ?? 0)))
@@ -288,6 +352,11 @@ export function createBenchAdapterSession(
       open: false,
       autoRecord: null,
     })
+    light = saved?.auxiliary?.light ?? freshLight()
+    valveOpen = false
+    endpointSinceS = saved?.auxiliary?.valveOpen ? null : (saved?.auxiliary?.endpointSinceS ?? null)
+    tapReceipt = null
+    bench.setState({ lidOpenIds: saved?.auxiliary?.lidOpenIds ?? [] })
     evidence = saved?.evidence ?? []
     resumeIssue = saved?.resumeIssue ?? false
     freeLab = null
@@ -300,6 +369,139 @@ export function createBenchAdapterSession(
   const session = {
     adapter,
     core,
+    substanceAmount: (containerId: string, substanceId: string) =>
+      bench.getState().lab.containers[containerId]?.contents[substanceId] ?? 0,
+    stepReading: (stepId: string) =>
+      log
+        .getState()
+        .rows.find((row) => row.id === evidence.find((e) => e.stepId === stepId)?.readingId),
+    lightState: () => light,
+    addSolid(from: string, to: string, g: number) {
+      const trial = adapter.calorimetry?.trials.find((t) => t.stockId === from && t.cupId === to)
+      if (!matches() || !trial) return false
+      const fail = (text: string) => {
+        message = text
+        publish()
+        return false
+      }
+      const action = core.guidedSteps?.[evidence.length]?.expectedAction
+      if (
+        safety.getState().mode === 'guided' &&
+        (resumeIssue || action?.kind !== 'transfer' || action.from !== from || action.to !== to)
+      )
+        return fail('Record the baseline temperature before adding this solute.')
+      if (readVolumeMl(core.chemistry, bench.getState().lab, to) < 99.9)
+        return fail('Add 100 mL of water before adding solid. Never pour water onto this solute.')
+      if (!bench.getState().lidOpenIds.includes(to))
+        return fail('Open the cup lid before adding the solid portion.')
+      const before = bench.getState().lab.containers[from]?.contents[trial.soluteId] ?? 0
+      const ok = bench.getState().transferSolid(from, to, trial.soluteId, g)
+      if (!ok) return fail('This solid addition is unavailable. Check the remaining portion.')
+      if ((bench.getState().lab.containers[from]?.contents[trial.soluteId] ?? 0) < before)
+        validateAction({ kind: 'transfer', from, to })
+      changed()
+      return true
+    },
+    titrationState: () => ({
+      valveOpen,
+      endpointSeconds:
+        endpointSinceS === null ? 0 : Math.max(0, bench.getState().lab.timeS - endpointSinceS),
+    }),
+    setValve(on: boolean) {
+      const config = adapter.titration
+      if (!matches() || !config) return false
+      const action = core.guidedSteps?.[evidence.length]?.expectedAction
+      if (
+        on &&
+        safety.getState().mode === 'guided' &&
+        (action?.kind !== 'transfer' || action.from !== config.buretteId)
+      ) {
+        message = 'Finish the current guided action before opening the stopcock.'
+        publish()
+        return false
+      }
+      valveOpen = on
+      updateEndpoint()
+      changed()
+      return true
+    },
+    dispense(from: string, to: string, ml: number) {
+      const config = adapter.titration
+      if (
+        !matches() ||
+        !config ||
+        !Number.isFinite(ml) ||
+        to !== config.flaskId ||
+        ![config.buretteId, config.indicatorId].includes(from) ||
+        bench.getState().pour
+      )
+        return false
+      const fail = (text: string) => {
+        message = text
+        publish()
+        return false
+      }
+      const guided = safety.getState().mode === 'guided'
+      const action = core.guidedSteps?.[evidence.length]?.expectedAction
+      if (
+        guided &&
+        (resumeIssue || action?.kind !== 'transfer' || action.from !== from || action.to !== to)
+      )
+        return fail('Finish the current guided action first.')
+      if (from === config.buretteId) {
+        if (!valveOpen) return fail('Open the stopcock before adding titrant.')
+        if (!bench.getState().stirring.includes(to))
+          return fail('Start Swirling before adding titrant.')
+        const positions = scene.getState().positions,
+          a = positions[from],
+          b = positions[to]
+        if (!a || !b || Math.hypot(a.x - b.x, a.z - b.z) > 0.04)
+          return fail('Place the flask under the burette tip. Reset Experiment restores the setup.')
+        if (![1, 0.1, 0.02].includes(ml)) return false
+        endpointSinceS = null
+      } else if (Math.abs(ml - config.indicatorMl) > 1e-9) return false
+      tapReceipt = {
+        from,
+        to,
+        beforeMl: readVolumeMl(core.chemistry, bench.getState().lab, from),
+        guided,
+      }
+      const ok = bench.getState().dispenseLiquid(from, to, ml)
+      if (!ok) {
+        tapReceipt = null
+        return fail('This addition is unavailable. Check the remaining liquid and equipment.')
+      }
+      validateTap()
+      changed()
+      return true
+    },
+    setLight(patch: Partial<LightState>) {
+      if (!matches() || !adapter.optics) return false
+      const next = { ...light, ...patch }
+      if (
+        typeof next.on !== 'boolean' ||
+        !['through', 'above'].includes(next.alignment) ||
+        (next.targetId !== '' && !core.chemistry.containers.some((c) => c.id === next.targetId))
+      )
+        return false
+      light = next
+      changed()
+      return true
+    },
+    opticalResult(id: string) {
+      return adapter.optics
+        ? opticalObservation(
+            core.chemistry,
+            bench.getState().lab,
+            id,
+            scene.getState().placedIds.includes(adapter.optics.sourceId) &&
+              scene.getState().placedIds.includes(id)
+              ? light
+              : { ...light, on: false },
+            adapter.optics.scatteringPerGPerMl,
+          )
+        : null
+    },
     testIndicator(id: string, indicator: IndicatorId) {
       if (
         !matches() ||
@@ -338,25 +540,58 @@ export function createBenchAdapterSession(
         publish()
         return false
       }
+      if (
+        activity.kind === 'temperature' &&
+        bench.getState().lidOpenIds.includes(activity.containerId)
+      ) {
+        message = 'Close the cup lid before recording temperature.'
+        publish()
+        return false
+      }
+      if (activity.kind === 'burette' && activity.phase === 'final') {
+        updateEndpoint()
+        if (
+          valveOpen ||
+          endpointSinceS === null ||
+          bench.getState().lab.timeS - endpointSinceS < (adapter.titration?.holdSeconds ?? 30)
+        ) {
+          message = 'Close the stopcock and wait for a stable endpoint for 30 model seconds.'
+          publish()
+          return false
+        }
+      }
+      if (activity.kind === 'optical') {
+        const observation = session.opticalResult(activity.containerId)
+        if (!observation?.illuminated) {
+          message = 'Turn on the light and aim it through this sample.'
+          publish()
+          return false
+        }
+        if (
+          command.kind !== 'optical-reading' ||
+          command.value !== Number(observation.readilyVisible)
+        ) {
+          message = 'Look at the beam from the side and try again.'
+          publish()
+          return false
+        }
+      }
       const error = checkBenchReading(activity, command, core.chemistry, bench.getState().lab)
       if (error) {
         message = error
         publish()
         return false
       }
-      const row = log
-        .getState()
-        .record(
-          {
-            instrument: activity.kind === 'volume' ? 'graduated-cylinder' : 'ph-paper',
-            quantity: activity.kind === 'volume' ? 'volume' : 'pH',
-            targetId: activity.containerId,
-            targetLabel: core.chemistry.containers.find((c) => c.id === activity.containerId)!
-              .label,
-            value: command.value,
-          },
-          Date.now(),
-        )
+      const row = log.getState().record(
+        {
+          instrument: readingInstrument(activity),
+          quantity: readingQuantity(activity),
+          targetId: activity.containerId,
+          targetLabel: core.chemistry.containers.find((c) => c.id === activity.containerId)!.label,
+          value: command.value,
+        },
+        Date.now(),
+      )
       const ok = validateAction({ kind: 'observe' }, row.id)
       if (!ok) {
         log.getState().removeRow(row.id)
@@ -391,6 +626,8 @@ export function createBenchAdapterSession(
           id: c.id,
           label: c.label,
           volumeMl: readVolumeMl(core.chemistry, bench.getState().lab, c.id),
+          massG: readMassG(core.chemistry, bench.getState().lab, c.id),
+          unit: c.capacity.unit,
           temperatureC: readTemperatureC(bench.getState().lab, c.id),
         })),
     activate() {
@@ -451,8 +688,25 @@ export function createBenchAdapterSession(
             )
               validateAction({ kind: 'transfer', from: operation.from, to: operation.to })
           }
-          if (b.lab !== p.lab && safety.getState().mode === 'free') resumeIssue = true
-          if (b.lab !== p.lab || b.lit !== p.lit || b.spilledTotalMl !== p.spilledTotalMl) changed()
+          if (
+            b.lab !== p.lab &&
+            safety.getState().mode === 'free' &&
+            !sameBenchContents(b.lab, p.lab)
+          )
+            resumeIssue = true
+          if (b.lab !== p.lab) {
+            validateTap()
+            updateEndpoint()
+          }
+          if (
+            (b.lab !== p.lab &&
+              (!sameBenchContents(b.lab, p.lab) ||
+                Math.floor(b.lab.timeS) !== Math.floor(p.lab.timeS))) ||
+            b.lit !== p.lit ||
+            b.lidOpenIds !== p.lidOpenIds ||
+            b.spilledTotalMl !== p.spilledTotalMl
+          )
+            changed()
         }),
         scene.subscribe((s, p) => {
           if (
@@ -466,7 +720,7 @@ export function createBenchAdapterSession(
         safety.subscribe((s, p) => {
           if (s.mode !== p.mode) {
             if (s.mode === 'free') freeLab = bench.getState().lab
-            else if (freeLab && freeLab !== bench.getState().lab) {
+            else if (freeLab && !sameBenchContents(freeLab, bench.getState().lab)) {
               resumeIssue = true
               pending = null
             }
@@ -499,6 +753,20 @@ export function createBenchAdapterSession(
         !core.chemistry.containers.some((c) => c.id === command.to)
       )
         return false
+      if (adapter.calorimetry?.trials.some((t) => t.cupId === command.to)) {
+        if (!bench.getState().lidOpenIds.includes(command.to)) {
+          message = 'Open the cup lid before adding water.'
+          publish()
+          return false
+        }
+        const trial = adapter.calorimetry.trials.find((t) => t.cupId === command.to)!
+        const contents = bench.getState().lab.containers[command.to]?.contents ?? {}
+        if ((contents[trial.soluteId] ?? 0) + (contents[trial.dissolvedId] ?? 0) > 0) {
+          message = 'Do not pour water onto the solute. Reset Experiment for a fresh trial.'
+          publish()
+          return false
+        }
+      }
       return bench.getState().pourAmount(command.from, command.to, command.volumeMl)
     },
     suspend,

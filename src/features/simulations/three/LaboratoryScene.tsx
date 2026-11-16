@@ -1,3 +1,5 @@
+import type { BenchAdapterSession } from '../state/benchAdapterSession'
+import { BenchExperimentVisuals } from './BenchExperimentVisuals'
 import { Canvas } from '@react-three/fiber'
 import { SceneLabels } from './SceneLabels'
 import type { RootState } from '@react-three/fiber'
@@ -28,7 +30,10 @@ const RENDERER_OPTIONS = {
   powerPreference: 'high-performance',
 } as const
 
-export default function LaboratoryScene({ saltEffects = true }: { saltEffects?: boolean } = {}) {
+export default function LaboratoryScene({
+  saltEffects = true,
+  benchSession,
+}: { saltEffects?: boolean; benchSession?: BenchAdapterSession } = {}) {
   const placementValid = useLabSceneStore((state) => state.placement?.valid ?? null)
   const dragging = useLabSceneStore((state) => state.draggingId !== null)
   const hovering = useLabSceneStore((state) => state.hoveredId !== null)
@@ -116,11 +121,12 @@ export default function LaboratoryScene({ saltEffects = true }: { saltEffects?: 
           <LaboratoryLighting />
           <LaboratoryEnvironment />
           <LaboratoryPhysics paused={!visible}>
-            <SceneInteractionManager />
+            <SceneInteractionManager benchSession={benchSession} />
           </LaboratoryPhysics>
           <PlacementController />
           <WasteBinMarker />
           <BenchPourEffects />
+          {benchSession && <BenchExperimentVisuals session={benchSession} />}
           <BenchHeatingEffects />
           <ReactionEffectsLayer resolve={benchEffectAnchor} />
           <EquipmentAffordanceHints />

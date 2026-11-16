@@ -29,6 +29,9 @@ export interface EquipmentModelProps {
   /** L5: practice liquid volume / colour for library vessels. */
   liquidMl?: number
   liquidColor?: string
+  stopcockOpen?: boolean
+  lidOpen?: boolean
+  solidG?: number
   /** L8: display text of a practice balance (overrides the salt reading). */
   balanceReading?: string
   selected: boolean
@@ -45,6 +48,9 @@ export function EquipmentModel({
   modelId,
   liquidMl,
   liquidColor,
+  stopcockOpen,
+  lidOpen,
+  solidG,
   selected,
   waterMl,
   remainingSaltG,
@@ -81,6 +87,9 @@ export function EquipmentModel({
             selected,
             volumeMl: liquidMl,
             liquidColor,
+            stopcockOpen,
+            lidOpen,
+            solidG,
           })
         : null
   }

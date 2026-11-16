@@ -1,5 +1,6 @@
 import { useEffect, useMemo } from 'react'
 import { CanvasTexture, SRGBColorSpace } from 'three'
+import { vesselScaleMarks } from '../../lib/vesselScaleMarks'
 
 interface VesselMarkingsProps {
   capacityMl: number
@@ -9,6 +10,7 @@ interface VesselMarkingsProps {
   maxHeight: number
   radiusBottom: number
   radiusTop: number
+  reverse?: boolean
   textHeight?: number
 }
 
@@ -22,6 +24,7 @@ export function VesselMarkings({
   radiusBottom,
   radiusTop,
   textHeight = 0.032,
+  reverse = false,
 }: VesselMarkingsProps) {
   const padding = 0.024
   const printedHeight = maxHeight + padding * 2
@@ -34,15 +37,20 @@ export function VesselMarkings({
     const physicalWidth = ((radiusBottom + radiusTop) / 2) * 1.9
     context.strokeStyle = '#0d1b2a'
     context.fillStyle = '#0d1b2a'
-    context.lineWidth = Math.max(2, pixelsPerUnit * 0.0022)
+    const spacingPx = ((maxHeight * stepMl) / capacityMl) * pixelsPerUnit
+    context.lineWidth = Math.min(Math.max(2, pixelsPerUnit * 0.0022), spacingPx * 0.35)
     context.font = `500 ${pixelsPerUnit * textHeight}px Arial, sans-serif`
     context.textAlign = 'left'
     context.textBaseline = 'middle'
     // Account for the different horizontal/vertical texel densities on the patch.
     const fontStretch = canvas.width / physicalWidth / pixelsPerUnit
-    for (let volume = stepMl; volume <= capacityMl; volume += stepMl) {
-      const labelled = volume % labelEveryMl === 0
-      const y = (padding + maxHeight * (1 - volume / capacityMl)) * pixelsPerUnit
+    for (const { volume, labelled, fraction } of vesselScaleMarks(
+      capacityMl,
+      stepMl,
+      labelEveryMl,
+      reverse,
+    )) {
+      const y = (padding + maxHeight * fraction) * pixelsPerUnit
       context.beginPath()
       context.moveTo(canvas.width * 0.12, y)
       context.lineTo(canvas.width * (labelled ? 0.46 : 0.31), y)
@@ -67,6 +75,7 @@ export function VesselMarkings({
     radiusBottom,
     radiusTop,
     textHeight,
+    reverse,
     printedHeight,
   ])
   useEffect(() => () => texture.dispose(), [texture])

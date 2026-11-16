@@ -4,8 +4,16 @@
  * log (time, instrument, value, unit) that feeds the chart, the lab panel and the results page.
  */
 
-export type Instrument = 'balance' | 'thermometer' | 'ph-paper' | 'stopwatch' | 'graduated-cylinder'
-export type Quantity = 'mass' | 'temperature' | 'pH' | 'time' | 'volume'
+export type Instrument =
+  | 'balance'
+  | 'thermometer'
+  | 'ph-paper'
+  | 'stopwatch'
+  | 'graduated-cylinder'
+  | 'light-source'
+  | 'burette'
+export type Quantity =
+  'mass' | 'temperature' | 'pH' | 'time' | 'volume' | 'visibility' | 'titrant-volume'
 
 export interface MeasurementRow {
   id: string
@@ -21,6 +29,8 @@ export interface MeasurementRow {
 }
 
 export const INSTRUMENT_LABELS: Readonly<Record<Instrument, string>> = {
+  burette: 'Burette',
+  'light-source': 'Side-view light observation',
   'graduated-cylinder': 'Graduated Cylinder',
   balance: 'Balance',
   thermometer: 'Thermometer',
@@ -29,6 +39,8 @@ export const INSTRUMENT_LABELS: Readonly<Record<Instrument, string>> = {
 }
 
 export const QUANTITY_UNITS: Readonly<Record<Quantity, string>> = {
+  'titrant-volume': 'mL',
+  visibility: '',
   volume: 'mL',
   mass: 'g',
   temperature: '°C',
@@ -38,6 +50,8 @@ export const QUANTITY_UNITS: Readonly<Record<Quantity, string>> = {
 
 /** Display precision per quantity (balance 0.01 g, thermometer 0.1 °C, pH paper whole numbers). */
 export const QUANTITY_DECIMALS: Readonly<Record<Quantity, number>> = {
+  'titrant-volume': 2,
+  visibility: 0,
   volume: 0,
   mass: 2,
   temperature: 1,
@@ -52,6 +66,8 @@ export function roundTo(value: number, decimals: number) {
 }
 
 export function formatReading(quantity: Quantity, value: number) {
+  if (quantity === 'visibility')
+    return value === 1 ? 'Beam readily visible' : 'Beam not readily visible'
   const text = roundTo(value, QUANTITY_DECIMALS[quantity]).toFixed(QUANTITY_DECIMALS[quantity])
   const unit = QUANTITY_UNITS[quantity]
   return quantity === 'pH' ? `pH ${text}` : `${text} ${unit}`

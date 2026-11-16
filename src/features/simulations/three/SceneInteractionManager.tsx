@@ -1,10 +1,13 @@
+import type { BenchAdapterSession } from '../state/benchAdapterSession'
 import { useEffect } from 'react'
 import { useSaltSimulationStore } from '../state/useSaltSimulationStore'
 import { useLabSceneStore } from '@/features/simulations/state/useLabSceneStore'
 import { EquipmentRenderer } from './EquipmentRenderer'
 import { resolveEquipment, type EquipmentRegistryEntry } from './sceneConfig'
 
-export function SceneInteractionManager() {
+export function SceneInteractionManager({
+  benchSession,
+}: { benchSession?: BenchAdapterSession } = {}) {
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
       const scene = useLabSceneStore.getState()
@@ -29,7 +32,7 @@ export function SceneInteractionManager() {
         .map(resolveEquipment)
         .filter((entry): entry is EquipmentRegistryEntry => entry !== undefined)
         .map((entry) => (
-          <EquipmentRenderer key={entry.id} entry={entry} />
+          <EquipmentRenderer key={entry.id} entry={entry} benchSession={benchSession} />
         ))}
     </group>
   )

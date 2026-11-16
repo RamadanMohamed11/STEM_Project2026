@@ -1,6 +1,6 @@
 import { Link, Outlet, useParams, useSearchParams } from 'react-router'
 import { routePaths } from '@/app/paths'
-import { findExperimentById } from '@/features/experiments/lib/catalogSelectors'
+import { resolveStudentExperiment } from '@/features/experiments/lib/resolveStudentExperiment'
 import { JourneyPlaceholder } from './JourneyPlaceholder'
 import { sampleCurriculum } from '@/features/curriculum/data/sampleCurriculum'
 import { egyptianCurriculum } from '@/features/curriculum/data/egyptianCurriculum'
@@ -11,12 +11,8 @@ import { useStudentExperimentCatalog } from '@/features/experiments/state/useStu
 export function ExperimentRouteLayout() {
   const { experimentId } = useParams<'experimentId'>()
   const [params] = useSearchParams()
-  const { catalog } = useStudentExperimentCatalog()
-  const experiment = experimentId
-    ? (findExperimentById(catalog.experiments, experimentId) ??
-       findExperimentById(catalog.curriculum?.experiments ?? [], experimentId) ??
-       findExperimentById(egyptianCurriculum.experiments, experimentId))
-    : undefined
+  const { catalog, source } = useStudentExperimentCatalog()
+  const experiment = resolveStudentExperiment(catalog, experimentId, source === 'sample')
 
   if (!experiment) {
     return (
@@ -33,7 +29,9 @@ export function ExperimentRouteLayout() {
 
   const returnPath = resolveResultsReturn(params.get('returnTo'), experiment.id, {
     ...catalog,
-    curriculum: catalog.curriculum ?? (catalog.experiments.length > 3 ? egyptianCurriculum : sampleCurriculum),
+    curriculum:
+      catalog.curriculum ??
+      (catalog.experiments.length > 3 ? egyptianCurriculum : sampleCurriculum),
   })
   return (
     <>

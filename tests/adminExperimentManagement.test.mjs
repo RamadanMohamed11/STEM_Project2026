@@ -133,10 +133,13 @@ test('creating and editing experiment metadata, objectives, tools, safety, and c
 test('simulation registry prevents unregistered simulations from being marked playable and blocks unsafe code payloads', () => {
   const initial = createInitialAdminExperimentState()
   const registry = getRegisteredSimulationCatalog()
-  assert.equal(registry.length, 3)
+  assert.equal(registry.length, 4)
   assert.equal(registry[0].simulationId, 'exp-salt-water-001')
 
-  assert.equal(isRegisteredSimulationForExperiment('exp-salt-water-001', 'exp-salt-water-001'), true)
+  assert.equal(
+    isRegisteredSimulationForExperiment('exp-salt-water-001', 'exp-salt-water-001'),
+    true,
+  )
   assert.equal(isRegisteredSimulationForExperiment('exp-volume-002', 'exp-volume-002'), true)
   assert.equal(isRegisteredSimulationForExperiment('exp-volume-002', 'exp-salt-water-001'), false)
 
@@ -530,7 +533,9 @@ test('AdminExperimentsPage (/admin/experiments), ExperimentCatalog, and Experime
       assert.match(draftDetailsHtml, /Experiment Not Found/)
       assert.doesNotMatch(draftDetailsHtml, /Secret Draft Electrolysis Experiment/)
 
-      const publishedPlannedDetailsHtml = await renderPublic('/experiments/exp-custom-published-005')
+      const publishedPlannedDetailsHtml = await renderPublic(
+        '/experiments/exp-custom-published-005',
+      )
       assert.match(publishedPlannedDetailsHtml, /Published Thermal Changes Overview/)
       assert.match(
         publishedPlannedDetailsHtml,

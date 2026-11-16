@@ -89,6 +89,8 @@ export function benchContainerType(typeId: string): BenchContainerType | null {
   const dims = POUR_SOURCE_DIMENSIONS[typeId]
   if (salt && dims) {
     result = { ...salt, rim: dims.rim, lipRadius: dims.radius }
+  } else if (typeId === 'calorimeter') {
+    result = { capacityMl: 250, maxFlowMlPerS: 0, rim: 0.49, lipRadius: 0.245 }
   } else if (typeId === 'wash-bottle') {
     // Squeeze bottle: delivers through its angled nozzle.
     result = {
@@ -131,6 +133,16 @@ export function isBenchLiquidContainer(id: string) {
     !isChemistryLinked(id) && !!resolveEquipment(id) && !!benchContainerType(instanceTypeId(id))
   )
 }
+
+export function benchSolidCapacityG(id: string): number | null {
+  const type = instanceTypeId(id)
+  return resolveEquipment(id) && ['naoh-solid-portion', 'ammonium-nitrate-portion'].includes(type)
+    ? 4
+    : null
+}
+
+export const isBenchContainer = (id: string) =>
+  isBenchLiquidContainer(id) || benchSolidCapacityG(id) !== null
 
 export function canPourFrom(id: string) {
   return (

@@ -130,10 +130,21 @@ interface LibraryModelProps {
   /** Liquid in the vessel (mL). Defaults to the spec's static display contents, if any. */
   volumeMl?: number
   liquidColor?: string
+  stopcockOpen?: boolean
+  lidOpen?: boolean
+  solidG?: number
 }
 
 /** Renders any L4 library model from its declarative spec. */
-export function LibraryModel({ id, selected, volumeMl, liquidColor }: LibraryModelProps) {
+export function LibraryModel({
+  id,
+  selected,
+  volumeMl,
+  liquidColor,
+  stopcockOpen = false,
+  lidOpen = false,
+  solidG = 0,
+}: LibraryModelProps) {
   const spec = getLibraryModel(id)
   if (!spec) return null
   const fill = getVesselFill(id)
@@ -142,6 +153,42 @@ export function LibraryModel({ id, selected, volumeMl, liquidColor }: LibraryMod
 
   return (
     <group name={`library-model-${id}`}>
+      {id === 'burette' && fill && (
+        <VesselMarkings
+          reverse
+          capacityMl={50}
+          stepMl={0.1}
+          labelEveryMl={10}
+          bottomY={1.01 + fill.floorY}
+          maxHeight={fill.nominalY - fill.floorY}
+          radiusBottom={0.043}
+          radiusTop={0.043}
+          textHeight={0.025}
+        />
+      )}
+      {['naoh-solid-portion', 'ammonium-nitrate-portion'].includes(id) &&
+        Array.from({ length: Math.max(0, Math.min(20, Math.ceil(solidG * 5))) }).map((_, i) => (
+          <mesh
+            key={'grain' + i}
+            position={[
+              ((i % 4) - 1.5) * 0.052,
+              0.04 + Math.floor(i / 12) * 0.045,
+              ((Math.floor(i / 4) % 3) - 1) * 0.055,
+            ]}
+          >
+            <boxGeometry args={[0.035, 0.03, 0.035]} />
+            <meshStandardMaterial color="white" roughness={0.9} />
+          </mesh>
+        ))}
+      {id === 'calorimeter' && lidOpen && volume > 0 && (
+        <mesh
+          position={[0, 0.03 + 0.42 * Math.min(1, volume / 250), 0]}
+          rotation={[-Math.PI / 2, 0, 0]}
+        >
+          <circleGeometry args={[0.18, 24]} />
+          <meshStandardMaterial color={color ?? '#cde1f2'} transparent opacity={0.7} />
+        </mesh>
+      )}
       {spec.parts.map((part, index) => {
         switch (part.kind) {
           case 'glass':
@@ -180,6 +227,22 @@ export function LibraryModel({ id, selected, volumeMl, liquidColor }: LibraryMod
               </group>
             )
           default:
+            if (id === 'calorimeter' && index === 1)
+              return (
+                <group key={index} position={lidOpen ? [0.6, -0.46, 0] : [0, 0, 0]}>
+                  <SolidPart part={part} selected={selected} />
+                </group>
+              )
+            if (id === 'burette' && index === 6)
+              return (
+                <group
+                  key={index}
+                  position={[0, 0.97, 0]}
+                  rotation={[0, 0, stopcockOpen ? Math.PI / 2 : 0]}
+                >
+                  <SolidPart part={{ ...part, at: [0, 0, 0] }} selected={selected} />
+                </group>
+              )
             return <SolidPart key={index} part={part} selected={selected} />
         }
       })}

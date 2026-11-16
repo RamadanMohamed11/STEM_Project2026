@@ -11,6 +11,30 @@ import { phPaperReading } from './measurementLog.ts'
 export type ReadingCommand =
   | { kind: 'volume-reading'; value: number; eyeLevel: boolean; bottom: boolean }
   | { kind: 'indicator-reading'; value: number; group: PhGroup }
+  | { kind: 'optical-reading'; value: number }
+  | { kind: 'burette-reading'; value: number; eyeLevel: boolean; bottom: boolean }
+  | { kind: 'temperature-reading'; value: number }
+
+export const readingInstrument = (activity: BenchReadingActivity) =>
+  activity.kind === 'temperature'
+    ? ('thermometer' as const)
+    : activity.kind === 'burette'
+      ? ('burette' as const)
+      : activity.kind === 'volume'
+        ? ('graduated-cylinder' as const)
+        : activity.kind === 'optical'
+          ? ('light-source' as const)
+          : ('ph-paper' as const)
+export const readingQuantity = (activity: BenchReadingActivity) =>
+  activity.kind === 'temperature'
+    ? ('temperature' as const)
+    : activity.kind === 'burette'
+      ? ('titrant-volume' as const)
+      : activity.kind === 'volume'
+        ? ('volume' as const)
+        : activity.kind === 'optical'
+          ? ('visibility' as const)
+          : ('pH' as const)
 
 /** Validate a student's reading against the current engine, never a pre-filled answer. */
 export function checkBenchReading(
@@ -22,6 +46,33 @@ export function checkBenchReading(
   const volume = readVolumeMl(chemistry, lab, activity.containerId)
   if (volume <= 0) return 'Add a sample before recording a reading.'
   if (!Number.isFinite(command.value)) return 'Enter a valid reading.'
+  if (activity.kind === 'temperature') {
+    if (command.kind !== 'temperature-reading') return 'Read the thermometer first.'
+    if (Math.abs(command.value * 10 - Math.round(command.value * 10)) > 1e-6)
+      return 'Record temperature to the nearest 0.1 °C.'
+    return Math.abs(
+      command.value - (lab.containers[activity.containerId]?.temperatureC ?? Infinity),
+    ) <= 0.051
+      ? null
+      : 'Check the current thermometer reading.'
+  }
+  if (activity.kind === 'burette') {
+    if (command.kind !== 'burette-reading' || !command.eyeLevel || !command.bottom)
+      return 'Read the bottom of the meniscus at eye level.'
+    if (
+      command.value < 0 ||
+      command.value > 50 ||
+      Math.abs(command.value * 20 - Math.round(command.value * 20)) > 1e-6
+    )
+      return 'Estimate the burette reading to the nearest 0.05 mL.'
+    return Math.abs(command.value - (50 - volume)) <= 0.051
+      ? null
+      : 'Check the burette scale and try again.'
+  }
+  if (activity.kind === 'optical')
+    return command.kind === 'optical-reading' && [0, 1].includes(command.value)
+      ? null
+      : 'Choose what you can see from the side.'
   if (activity.kind === 'volume') {
     if (command.kind !== 'volume-reading') return 'Read the cylinder scale first.'
     if (!command.eyeLevel) return 'Choose eye level to avoid parallax.'

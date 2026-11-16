@@ -1,10 +1,18 @@
+import { benchSolidCapacityG } from '../lib/benchLiquids'
+import { indicatorResult } from '../lib/indicators'
+import type { BenchAdapterSession } from '../state/benchAdapterSession'
 import { useEffect } from 'react'
 import { SceneLabel as Html } from './SceneLabels'
 import { useFrame } from '@react-three/fiber'
 
 import { useLabSceneStore } from '../state/useLabSceneStore'
 import { useSaltSimulationStore } from '../state/useSaltSimulationStore'
-import { benchColor, benchVolumeMl, useBenchLiquidsStore } from '../state/useBenchLiquidsStore'
+import {
+  benchColor,
+  benchPh,
+  benchVolumeMl,
+  useBenchLiquidsStore,
+} from '../state/useBenchLiquidsStore'
 import { pourSourceDimensions, receiverRimHeight } from '../lib/benchLiquids'
 import { getPourPose } from './equipmentPose'
 import { undissolvedSaltG } from '../engine/saltExperiment'
@@ -21,13 +29,25 @@ import { useMeasurementLogStore } from '../state/useMeasurementLogStore'
 import type { EquipmentRegistryEntry } from './sceneConfig'
 
 /** Rendering follows quantities and operation poses; native pointer ownership is isolated in a hook. */
-export function EquipmentRenderer({ entry }: { entry: EquipmentRegistryEntry }) {
+export function EquipmentRenderer({
+  entry,
+  benchSession,
+}: {
+  entry: EquipmentRegistryEntry
+  benchSession?: BenchAdapterSession
+}) {
   const position = useLabSceneStore((state) => state.positions[entry.id] ?? entry.defaultPosition)
   const rotation = useLabSceneStore((state) => state.rotations[entry.id] ?? 0)
   const selected = useLabSceneStore((state) => state.selectedIds.includes(entry.id))
   const hovered = useLabSceneStore((state) => state.hoveredId === entry.id)
   // L4: items snapped onto a holder (tripod ring, clamp jaws) are raised to the snap point.
-  const elevation = useLabSceneStore((state) => snapElevation(entry.id, state.relationships))
+  const elevation = useLabSceneStore(
+    (state) =>
+      snapElevation(entry.id, state.relationships) +
+      (benchSession?.adapter.titration?.flaskId === entry.id
+        ? benchSession.adapter.titration.flaskLiftM
+        : 0),
+  )
   const waterMl = useSaltSimulationStore((state) =>
     entry.id === 'water' || entry.id === 'beaker' || entry.id === 'graduated-cylinder'
       ? state.experiment.waterMl[entry.id]
@@ -40,7 +60,23 @@ export function EquipmentRenderer({ entry }: { entry: EquipmentRegistryEntry }) 
   const adapterLabel = useBenchLiquidsStore(
     (state) => state.configuration?.containers.find((c) => c.id === entry.id)?.label,
   )
-  const benchTint = useBenchLiquidsStore((state) => benchColor(state, entry.id) ?? undefined)
+  const lidOpen = useBenchLiquidsStore((s) => s.lidOpenIds.includes(entry.id))
+  const solidG = useBenchLiquidsStore((s) =>
+    benchSolidCapacityG(entry.id) !== null
+      ? Object.values(s.lab.containers[entry.id]?.contents ?? {}).reduce((sum, n) => sum + n, 0)
+      : undefined,
+  )
+  const modelTemperature = useBenchLiquidsStore((s) =>
+    benchSession?.adapter.calorimetry?.trials.some((t) => t.cupId === entry.id)
+      ? s.lab.containers[entry.id]?.temperatureC.toFixed(1)
+      : undefined,
+  )
+  const benchTint = useBenchLiquidsStore((state) =>
+    benchSession?.adapter.titration?.flaskId === entry.id &&
+    (state.lab.containers[entry.id]?.contents['phenolphthalein-indicator'] ?? 0) > 0
+      ? indicatorResult('phenolphthalein', benchPh(state, entry.id) ?? 7)?.color
+      : (benchColor(state, entry.id) ?? undefined),
+  )
   // L8: a practice balance shows the tared mass of the vessel on its pan.
   const practiceBalance = isPracticeBalance(entry.id)
   const relationships = useLabSceneStore((state) => (practiceBalance ? state.relationships : null))
@@ -80,6 +116,20 @@ export function EquipmentRenderer({ entry }: { entry: EquipmentRegistryEntry }) 
     const visual = pivot.current
     if (!visual) return
     const scene = useLabSceneStore.getState()
+    const light = benchSession?.lightState()
+    const aim = light && scene.positions[light.targetId]
+    if (benchSession?.adapter.optics?.sourceId === entry.id && aim && !active.current) {
+      const from = scene.positions[entry.id]
+      const dx = aim.x - from.x,
+        dz = aim.z - from.z
+      visual.position.set(0, PIVOT_HEIGHT, 0)
+      visual.rotation.set(
+        0,
+        -Math.atan2(dz, dx) - rotation,
+        light?.alignment === 'above' ? Math.atan2(0.725, Math.hypot(dx, dz)) : 0,
+      )
+      return
+    }
     const session = active.current
     const boatAttached =
       entry.id === 'weighing-boat' && scene.relationships[entry.id]?.targetId === 'digital-balance'
@@ -183,6 +233,13 @@ export function EquipmentRenderer({ entry }: { entry: EquipmentRegistryEntry }) 
                 waterMl={waterMl ?? benchMl}
                 liquidMl={benchMl}
                 liquidColor={benchTint}
+                lidOpen={lidOpen}
+                solidG={solidG}
+                stopcockOpen={
+                  entry.id === benchSession?.adapter.titration?.buretteId
+                    ? benchSession.titrationState().valveOpen
+                    : undefined
+                }
                 balanceReading={balanceReading}
                 remainingSaltG={remainingSaltG}
                 pouring={pouring}
@@ -191,11 +248,16 @@ export function EquipmentRenderer({ entry }: { entry: EquipmentRegistryEntry }) 
             </group>
           </group>
           {adapterLabel && (
-            <Html center position={[0, 1.05, 0]} zIndexRange={[19, 0]}>
+            <Html
+              center
+              position={[0, benchSession?.adapter.titration?.flaskId === entry.id ? 0.55 : 1.05, 0]}
+              zIndexRange={[19, 0]}
+            >
               <span
                 className={`whitespace-nowrap rounded bg-[#0d1b2a]/90 px-2 py-1 text-xs text-white ${selected || hovered ? '' : 'hidden sm:block'}`}
               >
                 {adapterLabel}
+                {modelTemperature !== undefined ? ` · ${modelTemperature} °C` : ''}
               </span>
             </Html>
           )}

@@ -164,6 +164,11 @@ export function validateChemistryDefinition(input: unknown): DefinitionIssue[] {
     if (substanceIds.has(substance.id)) add(path, `Duplicate substance id "${substance.id}".`)
     substanceIds.add(substance.id)
     if (!STATES.includes(substance.state)) add(`${path}.state`, 'Unknown physical state.')
+    if (
+      substance.suspended !== undefined &&
+      (typeof substance.suspended !== 'boolean' || substance.state !== 'solid')
+    )
+      add(`${path}.suspended`, 'Only a solid can opt into suspended-particle transport.')
     if (typeof substance.name !== 'string' || !substance.name.trim())
       add(`${path}.name`, 'Name required.')
     if (typeof substance.formula !== 'string') add(`${path}.formula`, 'Formula required.')
@@ -189,6 +194,13 @@ export function validateChemistryDefinition(input: unknown): DefinitionIssue[] {
       add(`${path}.capacity`, 'Capacity needs a positive value and unit g or mL.')
     if (!Array.isArray(container.accepts) || !container.accepts.every((s) => STATES.includes(s)))
       add(`${path}.accepts`, 'accepts must list physical states.')
+    if (
+      container.thermal &&
+      (!isPositive(container.thermal.specificHeatJPerG) ||
+        !isNonNegative(container.thermal.cupHeatCapacityJPerK) ||
+        !isNonNegative(container.thermal.coolingPerSecond))
+    )
+      add(`${path}.thermal`, 'Invalid calorimeter parameters.')
     let used = 0
     for (const [j, entry] of (container.initialContents ?? []).entries()) {
       const substance = getSubstance(chemistry, entry.substanceId)
@@ -215,6 +227,15 @@ export function validateChemistryDefinition(input: unknown): DefinitionIssue[] {
         add(`${path}.solubilityGPer100Ml`, 'Must be ≥ 0.')
       if (!isNonNegative(process.rateGPerSecondStirred))
         add(`${path}.rateGPerSecondStirred`, 'Must be ≥ 0.')
+      if (
+        process.enthalpyKjPerMol !== undefined &&
+        (!Number.isFinite(process.enthalpyKjPerMol) ||
+          !isPositive(getSubstance(chemistry, process.soluteId)?.molarMassGPerMol))
+      )
+        add(
+          `${path}.enthalpyKjPerMol`,
+          'Dissolution heat needs a finite enthalpy and true solute molar mass.',
+        )
       if (getSubstance(chemistry, process.solventId)?.state !== 'liquid')
         add(`${path}.solventId`, 'Solvent must be a liquid.')
       if (getSubstance(chemistry, process.dissolvedId)?.state !== 'aqueous')

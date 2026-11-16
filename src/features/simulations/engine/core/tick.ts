@@ -3,6 +3,7 @@ import {
   amountOf,
   getSubstance,
   readVolumeMl,
+  readMassG,
   withContents,
   withTemperature,
 } from './state.ts'
@@ -68,7 +69,12 @@ function updateTemperatures(
         ? current.temperatureC + heating * dt
         : current.temperatureC +
           (definition.ambientTemperatureC - current.temperatureC) *
-            Math.min(1, definition.coolingPerSecond * dt)
+            Math.min(
+              1,
+              (container.thermal?.coolingPerSecond ?? definition.coolingPerSecond) *
+                (conditions.openLids?.includes(container.id) ? 5 : 1) *
+                dt,
+            )
     // A boiling liquid holds the temperature at its boiling point.
     temperature = Math.min(temperature, lowestBoilingPointPresent(definition, next, container.id))
     if (temperature !== current.temperatureC)
@@ -78,6 +84,7 @@ function updateTemperatures(
 }
 
 function applyDissolution(
+  definition: ChemistryDefinition,
   state: LabState,
   process: DissolutionProcess,
   dt: number,
@@ -119,6 +126,20 @@ function applyDissolution(
         [process.soluteId]: -amount,
         [process.dissolvedId]: amount,
       })
+      const thermal = definition.containers.find((c) => c.id === containerId)?.thermal
+      const molarMass = getSubstance(definition, process.soluteId)?.molarMassGPerMol
+      if (thermal && molarMass && process.enthalpyKjPerMol !== undefined) {
+        const capacity =
+          readMassG(definition, next, containerId) * thermal.specificHeatJPerG +
+          thermal.cupHeatCapacityJPerK
+        const heatJ = -(amount / molarMass) * process.enthalpyKjPerMol * 1000
+        if (capacity > 0)
+          next = withTemperature(
+            next,
+            containerId,
+            next.containers[containerId].temperatureC + heatJ / capacity,
+          )
+      }
       events.push(
         {
           type: 'dissolved',
@@ -292,7 +313,7 @@ export function simulateTick(
   for (const process of definition.processes)
     next =
       process.kind === 'dissolution'
-        ? applyDissolution(next, process, dtSeconds, conditions, containerIds, events)
+        ? applyDissolution(definition, next, process, dtSeconds, conditions, containerIds, events)
         : applyEvaporation(definition, next, process, dtSeconds, conditions, containerIds, events)
 
   for (const rule of definition.reactions)

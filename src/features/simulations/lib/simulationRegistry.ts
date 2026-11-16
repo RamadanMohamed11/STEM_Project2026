@@ -1,3 +1,4 @@
+import { colloidsBenchAdapter } from '../data/colloidsBenchAdapter.ts'
 import { volumeBenchAdapter } from '../data/volumeBenchAdapter.ts'
 import { phBenchAdapter } from '../data/phBenchAdapter.ts'
 import { saltExperimentDefinition } from '../data/saltExperimentDefinition.ts'
@@ -58,7 +59,11 @@ export function getRegisteredExperimentIds() {
 }
 
 // Reviewed production adapters only; development fixtures and core-only prototypes stay out.
-const benchAdapters: readonly BenchAdapterDefinition[] = [volumeBenchAdapter, phBenchAdapter]
+const benchAdapters: readonly BenchAdapterDefinition[] = [
+  volumeBenchAdapter,
+  phBenchAdapter,
+  colloidsBenchAdapter,
+]
 
 export function isBenchAdapterForExperiment(
   experiment: Experiment,
@@ -106,6 +111,7 @@ export const allCoreExperiments: readonly CoreExperimentDefinition[] = [
   ...l11CoreExperiments,
   volumeBenchAdapter.core,
   phBenchAdapter.core,
+  colloidsBenchAdapter.core,
 ]
 
 export const coreExperimentRegistry: ReadonlyMap<string, CoreExperimentDefinition> = new Map(

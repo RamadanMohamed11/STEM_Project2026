@@ -158,11 +158,24 @@ const REGISTERED_SIMULATIONS: readonly RegisteredSimulationDescriptor[] = [
     chemistryEngine: saltExperimentDefinition.chemistryEngine,
     label: 'Salt Dissolution 3D Workbench (exp-salt-water-001)',
   },
-  ...['exp-volume-002', 'exp-ph-003'].map((id) => ({
+  ...[
+    'exp-volume-002',
+    'exp-ph-003',
+    'exp-colloids-004',
+  ].map((id) => ({
     simulationId: id,
     experimentId: id,
     chemistryEngine: 'bench',
-    label: id === 'exp-volume-002' ? 'Liquid Volume 3D Workbench' : 'pH Indicators 3D Workbench',
+    label:
+      id === 'exp-volume-002'
+        ? 'Liquid Volume 3D Workbench'
+        : id === 'exp-ph-003'
+          ? 'pH Indicators 3D Workbench'
+          : id === 'exp-colloids-004'
+            ? 'Solutions and Colloids Workbench'
+            : id === 'exp-titration-005'
+              ? 'Acid–Base Titration Workbench'
+              : 'Heat of Solution Workbench',
   })),
 ]
 
@@ -228,9 +241,7 @@ export function assertExperimentAdminAccess(
 export function sortManagedExperiments(
   experiments: readonly ManagedExperiment[],
 ): ManagedExperiment[] {
-  return [...experiments].sort(
-    (a, b) => a.order - b.order || a.id.localeCompare(b.id),
-  )
+  return [...experiments].sort((a, b) => a.order - b.order || a.id.localeCompare(b.id))
 }
 
 function defaultSeedExperiments(): ManagedExperiment[] {
@@ -269,9 +280,7 @@ function defaultSeedExperiments(): ManagedExperiment[] {
       safety: exp.safety
         ? {
             ...exp.safety,
-            recommendedPpe: exp.safety.recommendedPpe
-              ? [...exp.safety.recommendedPpe]
-              : undefined,
+            recommendedPpe: exp.safety.recommendedPpe ? [...exp.safety.recommendedPpe] : undefined,
           }
         : undefined,
       safetyReviewStatus: 'draft',
@@ -313,13 +322,15 @@ export function createInitialAdminExperimentState(
   }
 }
 
-function sanitizeStringList(items: readonly string[] | undefined): {
-  ok: true
-  values: string[]
-} | {
-  ok: false
-  message: string
-} {
+function sanitizeStringList(items: readonly string[] | undefined):
+  | {
+      ok: true
+      values: string[]
+    }
+  | {
+      ok: false
+      message: string
+    } {
   if (!items) return { ok: true, values: [] }
   const cleaned: string[] = []
   for (const raw of items) {
@@ -328,7 +339,8 @@ function sanitizeStringList(items: readonly string[] | undefined): {
     if (UNSAFE_MEDIA_OR_CODE_PATTERN.test(trimmed)) {
       return {
         ok: false,
-        message: 'Executable code or untrusted script content is not permitted in experiment metadata.',
+        message:
+          'Executable code or untrusted script content is not permitted in experiment metadata.',
       }
     }
     cleaned.push(trimmed)
@@ -353,9 +365,7 @@ function sanitizeObjectives(
         message: 'Executable code is not permitted in learning objectives.',
       }
     }
-    const baseId =
-      raw.id?.trim() ||
-      `${experimentSlug}-obj-${i + 1}`
+    const baseId = raw.id?.trim() || `${experimentSlug}-obj-${i + 1}`
     const uniqueId = seenIds.has(baseId) ? `${baseId}-${i + 1}` : baseId
     seenIds.add(uniqueId)
     result.push({ id: uniqueId, text })
@@ -462,11 +472,7 @@ export function createManagedExperiment(
 
   const requestedStatus: ExperimentStatus = input.status ?? 'planned'
   const requestedSimulationId =
-    input.simulationId !== undefined
-      ? input.simulationId
-      : requestedStatus === 'demo'
-        ? id
-        : null
+    input.simulationId !== undefined ? input.simulationId : requestedStatus === 'demo' ? id : null
 
   if (requestedStatus === 'demo' || requestedSimulationId !== null) {
     if (!isRegisteredSimulationForExperiment(id, requestedSimulationId)) {
@@ -609,9 +615,7 @@ export function updateManagedExperiment(
   }
 
   const shortDescription =
-    input.shortDescription !== undefined
-      ? input.shortDescription.trim()
-      : existing.shortDescription
+    input.shortDescription !== undefined ? input.shortDescription.trim() : existing.shortDescription
   if (shortDescription.length < 5 || shortDescription.length > 600) {
     return {
       ok: false,
@@ -620,8 +624,7 @@ export function updateManagedExperiment(
     }
   }
 
-  const categoryId =
-    input.categoryId !== undefined ? input.categoryId.trim() : existing.categoryId
+  const categoryId = input.categoryId !== undefined ? input.categoryId.trim() : existing.categoryId
   if (!state.categories.some((cat) => cat.id === categoryId)) {
     return {
       ok: false,
@@ -662,8 +665,7 @@ export function updateManagedExperiment(
     }
   }
 
-  const slug =
-    input.slug !== undefined ? normalizeExperimentSlug(input.slug) : existing.slug
+  const slug = input.slug !== undefined ? normalizeExperimentSlug(input.slug) : existing.slug
   if (!slug || !SLUG_PATTERN.test(slug)) {
     return {
       ok: false,
@@ -799,10 +801,7 @@ export function updateManagedExperiment(
     safety: nextSafety,
     safetyReviewStatus: input.safetyReviewStatus ?? existing.safetyReviewStatus,
     mediaReferences: mediaCheck.values,
-    lessonId:
-      input.lessonId !== undefined
-        ? input.lessonId?.trim() || null
-        : existing.lessonId,
+    lessonId: input.lessonId !== undefined ? input.lessonId?.trim() || null : existing.lessonId,
     order,
     updatedAt: new Date().toISOString(),
   }
