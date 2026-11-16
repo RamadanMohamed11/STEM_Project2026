@@ -610,7 +610,7 @@ const rawEgyptianExperiments: readonly Experiment[] = [
     slug: 'acidity-and-basicity-of-element-oxides',
     title: 'Acidity and Basicity of Element Oxides',
     shortDescription:
-      'Compare the chemical behavior of magnesium oxide and carbon dioxide in water using litmus and universal indicator.',
+      'Compare prepared MgO-derived suspension and dissolved CO₂ with a water blank using approximate pH paper readings.',
     categoryId: 'chemistry',
     difficulty: 'intermediate',
     estimatedDurationMinutes: 20,
@@ -618,9 +618,14 @@ const rawEgyptianExperiments: readonly Experiment[] = [
     illustration: 'ph-indicators',
     safety: {
       level: 'low',
+      hazards: ['irritant'],
       requiresSupervision: true,
-      note: 'Burning magnesium ribbon produces an intense ultraviolet emission; never look directly at the flame. Use crucible tongs.',
-      recommendedPpe: ['Safety goggles with UV attenuation', 'Heat-resistant tongs'],
+      note: 'Use teacher-prepared wet samples. Avoid dust, contact and tasting. This activity does not burn metals or generate sulfur dioxide.',
+      recommendedPpe: [
+        'Chemical splash goggles',
+        'Laboratory coat',
+        'Suitable gloves when required by the activity risk assessment',
+      ],
     },
   },
 

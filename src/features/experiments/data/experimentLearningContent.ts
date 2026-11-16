@@ -217,24 +217,30 @@ export const flameTestsLearning: ExperimentLearningContent = {
 export const oxidesLearning: ExperimentLearningContent = {
   reviewStatus: 'draft',
   about: [
-    'Investigate the chemical behavior of main group metal and non-metal oxides across Period 3 of the Periodic Table.',
-    'Magnesium burns in oxygen to form basic magnesium oxide, which dissolves in water to turn red litmus blue.',
-    'Sulfur burns in oxygen to form acidic sulfur dioxide gas, which dissolves in water to turn blue litmus red, demonstrating the periodic trend from basic to acidic oxides.',
+    'Compare three prepared virtual samples: water, a magnesium-oxide-derived suspension and water containing dissolved carbon dioxide.',
+    'Magnesium oxide can hydrate to magnesium hydroxide. Most solid remains undissolved; a small dissolved amount makes the aqueous part basic.',
+    'Dissolved CO₂ forms a weak acidic system in water. Compare pH paper estimates with the water blank. This activity does not burn magnesium or sulfur and does not generate SO₂.',
   ],
   objectives: [
     {
-      id: 'oxide-combustion',
-      text: 'Synthesize metal and non-metal oxides safely using combustion spoons in oxygen.',
+      id: 'oxides-1',
+      text: 'Compare a basic oxide-derived sample with an acidic oxide in water.',
     },
     {
-      id: 'oxide-classification',
-      text: 'Classify oxides into basic, acidic, and amphoteric categories via aqueous indicator tests.',
+      id: 'oxides-2',
+      text: 'Use pH paper to classify the prepared samples.',
     },
     {
-      id: 'oxide-trends',
-      text: 'Deduce periodic trends in oxide acidity across a horizontal period.',
+      id: 'oxides-3',
+      text: 'Explain why a basic suspension is not the same as a fully dissolved solution.',
+    },
+    {
+      id: 'oxides-4',
+      text: 'Recognize that two examples do not describe every oxide.',
     },
   ],
+  modelNote:
+    'Owner-approved MgO/CO₂ comparison; academic review remains pending. Stocks are prepared in advance. MgO hydration is not simulated live. Mg(OH)₂ uses limited solubility near 25 °C; solid remains. CO₂ uses an apparent first acid constant of 4.3×10⁻⁷ for the combined dissolved-CO₂/carbonic-acid system. Ideal activities, water density 1 g/mL and approximate paper readings are assumed; outgassing and further carbonate equilibria are omitted.',
 }
 
 /** 10. Halogen Displacement in Aqueous Halides (Grade 2 Term 1) */

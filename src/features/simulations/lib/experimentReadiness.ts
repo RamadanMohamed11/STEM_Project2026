@@ -2,10 +2,7 @@ import type { Experiment } from '../../../types/experiment.ts'
 import { getCoreExperiment, resolveLaboratorySimulation } from './simulationRegistry.ts'
 
 /** Content conflicts recorded in SCIENCE_REVIEW.md; neither prototype is a playable adapter. */
-const identityConflicts: Readonly<Record<string, string>> = {
-  'exp-oxides-009':
-    'The core describes carbonate and acid, while the catalog describes oxide comparisons.',
-}
+const identityConflicts: Readonly<Record<string, string>> = {}
 
 export function getExperimentReadiness(experiment: Experiment) {
   const simulation = resolveLaboratorySimulation(experiment)
