@@ -2,9 +2,14 @@ import {
   evaluateCriteria,
   readVolumeMl,
   readTemperatureC,
+  readPh,
   type LabState,
 } from '../engine/core/index.ts'
-import { validateBenchAdapter, type BenchAdapterDefinition } from '../lib/benchAdapter.ts'
+import {
+  getBenchCore,
+  validateBenchAdapter,
+  type BenchAdapterDefinition,
+} from '../lib/benchAdapter.ts'
 import {
   isValidBenchLayout,
   isValidPracticeBench,
@@ -25,9 +30,12 @@ import {
   applyLabSession,
 } from './labSessionPersistence.ts'
 
-type Evidence = { stepId: string; kind: 'transfer' | 'observe' }
+import { indicatorResult, type IndicatorId } from '../lib/indicators.ts'
+import { checkBenchReading, type ReadingCommand } from '../lib/benchReading.ts'
+
+type Evidence = { stepId: string; kind: 'transfer' | 'observe'; readingId?: string }
 interface BenchAdapterSnapshot {
-  schemaVersion: 1
+  schemaVersion: 2
   kind: 'bench-adapter'
   experimentId: string
   definitionId: string
@@ -55,11 +63,11 @@ export function decodeBenchAdapterSession(
   try {
     if (!json || json.length > 2_000_000) return null
     const s: BenchAdapterSnapshot = JSON.parse(json)
-    const core = adapter.core
+    const core = getBenchCore(adapter)
     if (
       !s ||
       s.kind !== 'bench-adapter' ||
-      s.schemaVersion !== 1 ||
+      s.schemaVersion !== 2 ||
       s.experimentId !== core.experimentId ||
       s.definitionId !== core.id ||
       s.definitionVersion !== core.version ||
@@ -82,6 +90,21 @@ export function decodeBenchAdapterSession(
     )
       return null
     if (
+      s.evidence.some((e) => {
+        const activity = adapter.activities?.[e.stepId]
+        return (
+          activity &&
+          !s.measurements.rows.some(
+            (r) =>
+              r.id === e.readingId &&
+              r.targetId === activity.containerId &&
+              r.instrument === (activity.kind === 'volume' ? 'graduated-cylinder' : 'ph-paper'),
+          )
+        )
+      })
+    )
+      return null
+    if (
       s.evidence.length === core.guidedSteps?.length &&
       !evaluateCriteria(core.chemistry, s.bench.lab, core.successCriteria)
     )
@@ -99,7 +122,7 @@ export function createBenchAdapterSession(
 ) {
   const issues = validateBenchAdapter(adapter)
   if (issues.length) throw new Error(`Unsupported laboratory adapter: ${issues.join(' ')}`)
-  const { core } = adapter
+  const core = getBenchCore(adapter)
   let evidence: Evidence[] = []
   let checkpoint: BenchAdapterSnapshot | null = null
   let active = false
@@ -117,6 +140,7 @@ export function createBenchAdapterSession(
   } | null = null
   let freeLab: LabState | null = null
   const listeners = new Set<() => void>()
+  let paperTest: { id: string; contents: string } | null = null
   let revision = 0
   const publish = () => {
     revision++
@@ -127,7 +151,11 @@ export function createBenchAdapterSession(
     matches() &&
     evidence.length === core.guidedSteps?.length &&
     !resumeIssue &&
-    evaluateCriteria(core.chemistry, bench.getState().lab, core.successCriteria)
+    evaluateCriteria(core.chemistry, bench.getState().lab, core.successCriteria) &&
+    evidence.every(
+      (e) =>
+        !adapter.activities?.[e.stepId] || log.getState().rows.some((r) => r.id === e.readingId),
+    )
   const capture = (): BenchAdapterSnapshot => {
     const b = bench.getState(),
       s = scene.getState(),
@@ -135,7 +163,7 @@ export function createBenchAdapterSession(
       a = safety.getState()
     const layout = s.dragStart ?? s
     return {
-      schemaVersion: 1,
+      schemaVersion: 2,
       kind: 'bench-adapter',
       experimentId: core.experimentId,
       definitionId: core.id,
@@ -177,10 +205,12 @@ export function createBenchAdapterSession(
   }
   const validateAction = (
     action: { kind: 'transfer'; from: string; to: string } | { kind: 'observe' },
+    readingId?: string,
   ) => {
     if (!matches() || resumeIssue || safety.getState().mode !== 'guided') return false
     const step = core.guidedSteps?.[evidence.length]
     if (!step || step.expectedAction.kind !== action.kind) return false
+    if (adapter.activities?.[step.id] && !readingId) return false
     if (
       step.expectedAction.kind === 'transfer' &&
       (action.kind !== 'transfer' ||
@@ -191,7 +221,10 @@ export function createBenchAdapterSession(
     if (!evaluateCriteria(core.chemistry, bench.getState().lab, step.completeWhen)) return false
     // An observation is evidence only after an earlier physical action in this session.
     if (action.kind === 'observe' && evidence.length === 0) return false
-    const next = [...evidence, { stepId: step.id, kind: action.kind }]
+    const next = [
+      ...evidence,
+      { stepId: step.id, kind: action.kind, ...(readingId ? { readingId } : {}) },
+    ]
     if (
       next.length === core.guidedSteps?.length &&
       !evaluateCriteria(core.chemistry, bench.getState().lab, core.successCriteria)
@@ -259,12 +292,79 @@ export function createBenchAdapterSession(
     resumeIssue = saved?.resumeIssue ?? false
     freeLab = null
     pending = null
+    paperTest = null
     message = ''
     if (safety.getState().mode === 'free') freeLab = bench.getState().lab
     active = true
   }
   const session = {
     adapter,
+    core,
+    testIndicator(id: string, indicator: IndicatorId) {
+      if (
+        !matches() ||
+        bench.getState().pour ||
+        !core.chemistry.containers.some((c) => c.id === id)
+      )
+        return null
+      const ph = readPh(core.chemistry, bench.getState().lab, id)
+      if (ph === null) return null
+      const result = indicatorResult(indicator, ph)
+      paperTest =
+        indicator === 'universal-paper'
+          ? { id, contents: JSON.stringify(bench.getState().lab.containers[id]?.contents) }
+          : null
+      return result
+    },
+    activity: () => adapter.activities?.[core.guidedSteps?.[evidence.length]?.id ?? ''],
+    recordReading(command: ReadingCommand) {
+      const activity = session.activity()
+      if (
+        !matches() ||
+        !activity ||
+        bench.getState().pour ||
+        resumeIssue ||
+        safety.getState().mode !== 'guided' ||
+        completed()
+      )
+        return false
+      if (
+        activity.kind === 'indicator' &&
+        (paperTest?.id !== activity.containerId ||
+          paperTest.contents !==
+            JSON.stringify(bench.getState().lab.containers[activity.containerId]?.contents))
+      ) {
+        message = 'Test this sample with Universal pH Paper before recording.'
+        publish()
+        return false
+      }
+      const error = checkBenchReading(activity, command, core.chemistry, bench.getState().lab)
+      if (error) {
+        message = error
+        publish()
+        return false
+      }
+      const row = log
+        .getState()
+        .record(
+          {
+            instrument: activity.kind === 'volume' ? 'graduated-cylinder' : 'ph-paper',
+            quantity: activity.kind === 'volume' ? 'volume' : 'pH',
+            targetId: activity.containerId,
+            targetLabel: core.chemistry.containers.find((c) => c.id === activity.containerId)!
+              .label,
+            value: command.value,
+          },
+          Date.now(),
+        )
+      const ok = validateAction({ kind: 'observe' }, row.id)
+      if (!ok) {
+        log.getState().removeRow(row.id)
+        message = 'Complete the current experiment action first.'
+        publish()
+      }
+      return ok
+    },
     subscribe(listener: () => void) {
       listeners.add(listener)
       return () => {

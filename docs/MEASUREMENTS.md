@@ -1,5 +1,7 @@
 # L8 — Measurement Instruments & Data Log
 
+LAB-02/03 update (16 November 2026): the shared log also accepts a student-entered graduated-cylinder volume estimate (`volume`, mL, nearest 1 mL). The meniscus activity requires the correct eye position/edge and an estimate checked against live liquid state. The indicator activity records whole-number pH-paper estimates only after a current-sample test. Both reuse the existing log/results and link validated evidence to the recorded row. Generic adapter snapshot schema 2 restores those links within the same tab; salt retains its existing schema. See [LAB_02_VOLUME.md](LAB_02_VOLUME.md) and [LAB_03_INDICATORS.md](LAB_03_INDICATORS.md).
+
 Students can measure bench vessels with real instruments, record the readings, and see them as a table and a chart, both in the lab and on the results page. All readings come from the L1 engine state, so they are not invented sensor values.
 
 ## Instruments

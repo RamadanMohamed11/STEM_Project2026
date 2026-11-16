@@ -205,105 +205,77 @@ function createSyllabusLearningStages(params: CreateStagesParams): ExperimentLea
 export const liquidVolumeLearningStages = createSyllabusLearningStages({
   experimentId: 'exp-volume-002',
   experimentTitle: 'Measuring Liquid Volume',
-  reactionClassificationNote:
-    'Liquid volume measurement using graduated laboratory glassware is a physical quantitative observation technique, not a chemical reaction.',
+  reactionClassificationNote: 'Physical volume reading; no chemical reaction.',
   stage1: {
-    subtitle: 'Selecting graduated cylinders, beakers, pipettes, and wash bottles',
-    summary:
-      'Identify calibrated laboratory glassware including the graduated cylinder, beaker, volumetric pipette, and wash bottle. Each apparatus offers different volumetric precision.',
+    subtitle: 'Meet the glassware',
+    summary: 'Use the 100 mL cylinder, water stock beaker, and receiving beaker.',
     steps: [
-      'Inspect the graduated cylinder for clear milliliter scale divisions and an intact rubber bumper ring.',
-      'Check that the beaker graduation marks are labeled as approximate volumes.',
-      'Examine the volumetric pipette and verify its single calibration fill mark.',
+      'Find the cylinder scale. Each small division is 2 mL.',
+      'Keep glassware upright on a level surface.',
     ],
     scientificExplanation:
-      'Narrow vertical columns in graduated cylinders yield high volumetric sensitivity per millimeter of height. Wide beakers have large cross-sectional areas where slight height variations correspond to significant volume errors.',
-    highlights: [
-      'Graduated Cylinder — Primary apparatus for measuring liquid volume (±0.5 mL).',
-      'Beaker — Storage and mixing vessel; graduations are approximate (±5%).',
-      'Volumetric Pipette — Fixed-volume transfer instrument with high analytical tolerance.',
-    ],
-    relatedInventoryIds: ['graduated-cylinder', 'beaker', 'pipette', 'wash-bottle'],
+      'A narrow cylinder makes small volume changes easier to read than a wide beaker. Instrument accuracy depends on its specification, condition, and use.',
+    highlights: ['Cylinder: 2 mL divisions.', 'Beaker marks are approximate.'],
+    relatedInventoryIds: ['graduated-cylinder', 'beaker'],
+    processClassification: 'measurement-technique',
   },
   stage2: {
-    subtitle: 'Distilled water as a pure reference fluid for volumetric calibration',
-    summary:
-      'Distilled water (H₂O) serves as the standard calibration liquid. Its known surface tension against borosilicate glass produces a classic concave meniscus.',
+    subtitle: 'Water only',
+    summary: 'The stock starts with 180 mL of water. No chemical reaction is modeled.',
     steps: [
-      'Use 100 mL of room-temperature distilled water from a clean wash bottle.',
-      'Confirm that the liquid is free of bubbles and suspended particulate matter.',
+      'Use only the prepared water stock.',
+      'Keep the bench dry and report damaged glassware.',
     ],
     scientificExplanation:
-      'Polar water molecules form hydrogen bonds with silicate oxygen atoms on glass surfaces (adhesion), pulling the liquid boundary upward while cohesive forces maintain surface continuity, creating a curved concave meniscus.',
-    highlights: [
-      'Distilled Water (H₂O) — Demineralized solvent providing standard surface tension.',
-      'Quantity: 100 mL target volume in a 100 mL cylinder.',
-    ],
+      'Water wets clean glass and forms a concave meniscus, a surface curved down in the center.',
+    highlights: ['Virtual water, no reagent preparation.'],
     relatedInventoryIds: ['distilled-water'],
     processClassification: 'measurement-technique',
-    processBadgeLabel: 'Pure Reference Fluid',
   },
   stage3: {
-    subtitle: 'Pouring, aligning eye level, and reading the bottom of the meniscus',
-    summary:
-      'Follow standard analytical protocol: pour liquid slowly into the cylinder, bring eye level horizontally flush with the liquid surface, and align the bottom of the concave curve with the target line.',
+    subtitle: 'Pour and read',
+    summary: 'Pour 35–45 mL into the cylinder, then record your own estimate.',
     steps: [
-      'Place the 100 mL graduated cylinder on a level, stable workbench.',
-      'Pour distilled water from the wash bottle until the liquid level nears the 100 mL graduation mark.',
-      'Lower your gaze until your line of sight is strictly horizontal with the liquid boundary.',
-      'Add water dropwise until the lowest central tangent of the curved meniscus rests precisely on the 100 mL line.',
-      'Transfer the liquid into a 250 mL beaker to contrast scale markings.',
+      'Pour water from Water Stock into the 100 mL Cylinder.',
+      'Choose Eye Level and Bottom in the reading activity.',
+      'Estimate to the nearest 1 mL, then record.',
+      'Pour all the cylinder water into the Receiving Beaker.',
     ],
     scientificExplanation:
-      'Viewing the meniscus from above projects the liquid boundary downward onto a lower mark; viewing from below projects it upward onto a higher mark. Only horizontal alignment eliminates parallax optical distortion.',
-    highlights: [
-      'Step 1: Place cylinder on a level surface.',
-      'Step 2: Fill near target volume.',
-      'Step 3: Align eye horizontally with meniscus.',
-      'Step 4: Read lowest point of the concave curve.',
-    ],
-    relatedInventoryIds: ['graduated-cylinder', 'wash-bottle', 'beaker'],
+      'Viewing above or below the surface can cause parallax, an apparent shift against the scale. The guide illustrates eye position without calculating a fixed error.',
+    highlights: ['Completion needs a real pour and a valid student reading.'],
+    relatedInventoryIds: ['graduated-cylinder', 'beaker'],
+    processClassification: 'measurement-technique',
   },
   stage4: {
-    subtitle: 'Quantifying meniscus curvature and identifying parallax reading deviations',
-    summary:
-      'Compare readings taken from eye level versus elevated and depressed angles. Record the quantitative discrepancy to understand measurement uncertainty in volumetric analysis.',
+    subtitle: 'Your observation',
+    summary: 'Look between the two closest scale marks. No answer is filled in for you.',
     steps: [
-      'Record the eye-level reading: exactly 100.0 mL.',
-      'Observe from an elevated angle (30° above horizontal) and record the apparent volume (approx. 98.5 mL).',
-      'Observe from a depressed angle (30° below horizontal) and record the apparent volume (approx. 101.5 mL).',
-      'Calculate the parallax deviation: |apparent - true| = 1.5 mL.',
+      'Find the bottom of the curved surface.',
+      'Estimate between the 2 mL marks.',
+      'Compare your recorded estimate with the model value in Results.',
     ],
     scientificExplanation:
-      'Graduation lines etched on the outer circumference of glassware form an optical angle with the internal liquid surface when viewed off-axis, introducing systematic reading bias.',
+      'An estimate between marks is useful, but extra decimal places do not make an instrument more accurate.',
     highlights: [
-      'Eye-level true reading: 100.0 mL (accurate).',
-      'High angle parallax error: underestimates volume (-1.5 mL).',
-      'Low angle parallax error: overestimates volume (+1.5 mL).',
+      'Nearest 1 mL estimate.',
+      'The ±1 mL acceptance window is an activity tolerance, not a glassware certificate.',
     ],
-    relatedInventoryIds: ['graduated-cylinder', 'distilled-water'],
+    relatedInventoryIds: ['graduated-cylinder'],
     processClassification: 'measurement-technique',
-    processBadgeLabel: 'Parallax Analysis',
   },
   stage5: {
-    subtitle: 'Evaluating volumetric glassware tolerances and scientific conclusions',
-    summary:
-      'Confirm that the bottom of the concave meniscus at eye level provides true volumetric measurement. Conclude that graduated cylinders provide suitable precision for laboratory solutions while beakers are strictly for holding fluids.',
+    subtitle: 'Compare the readings',
+    summary: 'The result uses your recorded reading and the actual transferred water.',
     steps: [
-      'Compare the 100 mL volume transferred into the beaker against the beaker’s 100 mL mark.',
-      'Note the ±5% deviation visible on the wider vessel.',
-      'Conclude that graduated cylinders and pipettes are mandatory for quantitative volumetric preparation.',
+      'Open Results after all three actions are validated.',
+      'Compare the student estimate with the current model volume.',
     ],
     scientificExplanation:
-      'Glassware tolerance depends on internal bore diameter. Cylinders have narrow internal diameters (uncertainty ±0.5 mL), while volumetric pipettes narrow further at the neck (uncertainty ±0.05 mL). Beakers lack certified tolerances and should never be used for stoichiometry.',
-    highlights: [
-      'Observed Result: Accurate, repeatable 100.0 mL measurement achieved at eye level.',
-      'Scientific Conclusion: Surface adhesion creates concave meniscus; reading bottom eliminates error.',
-      'Equipment Rule: Use cylinders/pipettes for measurement, beakers only for mixing/holding.',
-    ],
-    relatedInventoryIds: ['graduated-cylinder', 'beaker', 'pipette', 'distilled-water'],
+      'No water is created by reading the scale. Transferring the water changes its container, not its total amount when no liquid spills.',
+    highlights: ['Beakers hold and mix; cylinders support more careful readings.','Your estimate and the exact model volume are different kinds of information.'],
+    relatedInventoryIds: ['graduated-cylinder', 'beaker'],
     processClassification: 'measurement-technique',
-    processBadgeLabel: 'Volumetric Verification',
   },
 })
 

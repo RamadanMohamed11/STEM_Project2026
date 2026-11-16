@@ -26,22 +26,21 @@ export const saltDissolutionLearning: ExperimentLearningContent = {
 export const liquidVolumeLearning: ExperimentLearningContent = {
   reviewStatus: 'draft',
   about: [
-    'This activity introduces graduated glassware and volumetric liquid measurement in the chemical laboratory.',
-    'The focus is reading the concave meniscus at eye level to eliminate parallax errors and comparing the precision of graduated cylinders, volumetric pipettes, and beakers.',
-    'Students develop practical competence in selecting appropriate laboratory glassware for specific analytical tolerances.',
+    'Pour water into a virtual 100 mL graduated cylinder. Read the bottom of its curved surface, called the meniscus, at eye level.',
+    'Use the enlarged scale to estimate a reading between its 2 mL divisions. Record your own reading before transferring the water into a receiving beaker.',
+    'A beaker is useful for holding and mixing liquid. Its wide, approximate scale is less useful for careful volume readings. Accuracy depends on the actual instrument and how it is used.',
   ],
   objectives: [
-    { id: 'volume-scale', text: 'Recognize the volume scale and subdivisions on graduated glassware.' },
-    { id: 'volume-meniscus', text: 'Locate and read the bottom of a concave liquid meniscus at eye level.' },
-    {
-      id: 'volume-reading',
-      text: 'Explain why parallax error occurs when a scale is viewed from above or below.',
-    },
+    { id: 'volume-scale', text: 'Read the divisions on a graduated cylinder.' },
+    { id: 'volume-meniscus', text: 'Read the bottom of a water meniscus at eye level.' },
+    { id: 'volume-reading', text: 'Record an estimated volume and explain parallax.' },
     {
       id: 'volume-comparison',
-      text: 'Compare the measurement accuracy of graduated cylinders versus beakers.',
+      text: 'Choose a cylinder rather than a beaker for a careful volume reading.',
     },
   ],
+  modelNote:
+    'This cylinder has 2 mL divisions. Estimate to the nearest 1 mL. The activity accepts readings within 1 mL of its model volume; this is a teaching tolerance, not a certified glassware accuracy. The viewing line illustrates eye position without inventing a fixed parallax error.',
 }
 
 /** 3. Exploring pH Indicators (Grade 1 Term 1) */

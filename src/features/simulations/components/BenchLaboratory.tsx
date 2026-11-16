@@ -15,6 +15,9 @@ import {
   restoreSaltLaboratory,
   type BenchAdapterSession,
 } from '../state/benchAdapterSession'
+import { BenchReadingActivity } from './BenchReadingActivity'
+import { useMeasurementLogStore } from '../state/useMeasurementLogStore'
+import { formatReading } from '../lib/measurementLog'
 import type { BenchAdapterDefinition } from '../lib/benchAdapter'
 
 const serverRevision = () => 0
@@ -56,6 +59,7 @@ export function BenchLaboratory({
     return <p role="status">Preparing laboratory…</p>
   return (
     <ActiveBenchLaboratory
+      key={`${adapter.core.experimentId}:${adapter.core.version}`}
       session={session}
       detailsPath={detailsPath}
       resultsPath={resultsPath}
@@ -80,11 +84,26 @@ function ActiveBenchLaboratory({
   const pouring = useBenchLiquidsStore((s) => Boolean(s.pour))
   const status = session.status()
   const readings = session.readings()
-  const [from, setFrom] = useState(readings[0]?.id ?? '')
-  const [to, setTo] = useState(readings[1]?.id ?? '')
-  const [amount, setAmount] = useState('40')
+  const activity = session.activity()
+  const step = session.core.guidedSteps?.[status.stepIndex]
+  const expected = step?.expectedAction
+  const [custom, setCustom] = useState<{ from: string; to: string; amount: string } | null>(null)
+  const from =
+    custom?.from ?? (expected?.kind === 'transfer' ? expected.from : (readings[0]?.id ?? ''))
+  const to = custom?.to ?? (expected?.kind === 'transfer' ? expected.to : (readings[1]?.id ?? ''))
+  const amount =
+    custom?.amount ??
+    String(
+      expected?.kind === 'transfer' && status.stepIndex > 0
+        ? Math.min(
+            session.adapter.initialPourMl ?? 40,
+            readings.find((r) => r.id === from)?.volumeMl ?? 0,
+          )
+        : (session.adapter.initialPourMl ?? 40),
+    )
+  const update = (patch: Partial<{ from: string; to: string; amount: string }>) =>
+    setCustom({ from, to, amount, ...patch })
   const [optionsOpen, setOptionsOpen] = useState(false)
-  const step = session.adapter.core.guidedSteps?.[status.stepIndex]
   return (
     <div
       data-lab-workspace
@@ -156,25 +175,40 @@ function ActiveBenchLaboratory({
           </p>
         )}
         <dl className="my-2 flex flex-wrap gap-x-5 gap-y-1">
-          {readings.map((r) => (
-            <div key={r.id}>
-              <dt>{r.label}</dt>
-              <dd>
-                <output aria-label={`${r.label} volume`}>{r.volumeMl.toFixed(1)} mL</output>
-              </dd>
-            </div>
-          ))}
+          {readings
+            .filter((r) => activity?.kind !== 'volume' || r.id !== activity.containerId)
+            .map((r) => (
+              <div key={r.id}>
+                <dt>{r.label}</dt>
+                <dd>
+                  <output aria-label={`${r.label} volume`}>{r.volumeMl.toFixed(1)} mL</output>
+                </dd>
+              </div>
+            ))}
         </dl>
+        {activity && (
+          <BenchReadingActivity
+            key={`${step?.id}:${status.restored}`}
+            session={session}
+            activity={activity}
+            disabled={pouring || mode === 'free' || status.resumeIssue}
+          />
+        )}
         <form
           className="flex flex-wrap items-end gap-2"
           onSubmit={(e) => {
             e.preventDefault()
-            session.dispatch({ kind: 'transfer', from, to, volumeMl: Number(amount) })
+            if (session.dispatch({ kind: 'transfer', from, to, volumeMl: Number(amount) }))
+              setCustom(null)
           }}
         >
           <label className="flex flex-col gap-1">
             From
-            <select className={controlClass} value={from} onChange={(e) => setFrom(e.target.value)}>
+            <select
+              className={controlClass}
+              value={from}
+              onChange={(e) => update({ from: e.target.value })}
+            >
               {readings.map((r) => (
                 <option key={r.id} value={r.id}>
                   {r.label}
@@ -184,7 +218,11 @@ function ActiveBenchLaboratory({
           </label>
           <label className="flex flex-col gap-1">
             To
-            <select className={controlClass} value={to} onChange={(e) => setTo(e.target.value)}>
+            <select
+              className={controlClass}
+              value={to}
+              onChange={(e) => update({ to: e.target.value })}
+            >
               {readings.map((r) => (
                 <option key={r.id} value={r.id}>
                   {r.label}
@@ -201,26 +239,26 @@ function ActiveBenchLaboratory({
               step="0.1"
               required
               value={amount}
-              onChange={(e) => setAmount(e.target.value)}
+              onChange={(e) => update({ amount: e.target.value })}
             />
           </label>
           <button className={controlClass} disabled={pouring || from === to}>
             Pour
           </button>
-          <button
-            type="button"
-            className={controlClass}
-            disabled={pouring || mode === 'free' || status.resumeIssue || status.completed}
-            onClick={() => session.dispatch({ kind: 'observe' })}
-          >
-            Record Observation
-          </button>
+          {!activity && (
+            <button
+              type="button"
+              className={controlClass}
+              disabled={pouring || mode === 'free' || status.resumeIssue || status.completed}
+              onClick={() => session.dispatch({ kind: 'observe' })}
+            >
+              Record Observation
+            </button>
+          )}
         </form>
-        {status.message && (
-          <p role="alert" className="mt-2">
-            {status.message}
-          </p>
-        )}
+        <p id="bench-action-message" role="alert" className="mt-2">
+          {status.message}
+        </p>
         <nav aria-label="Experiment actions" className="mt-2 flex flex-wrap gap-2">
           <button
             className={controlClass}
@@ -258,6 +296,7 @@ export function BenchAdapterResults({
     serverRevision,
   )
   const status = session?.status()
+  const rows = useMeasurementLogStore((s) => s.rows)
   return (
     <section className="mx-auto max-w-3xl space-y-5 p-6 text-ink">
       <h1 className="text-2xl font-semibold">Experiment Results</h1>
@@ -275,7 +314,19 @@ export function BenchAdapterResults({
               </div>
             ))}
           </dl>
-          <p>Values come from the simulation model. Quiz results are separate.</p>
+          <h2 className="text-xl font-semibold">Your Recorded Readings</h2>
+          <ul className="space-y-2">
+            {rows.map((r) => (
+              <li key={r.id}>
+                {r.targetLabel}: {formatReading(r.quantity, r.value)} (
+                {r.instrument === 'ph-paper' ? 'paper estimate' : 'student estimate'})
+              </li>
+            ))}
+          </ul>
+          <p>
+            Volumes above are current model values. Your earlier readings are estimates. Values come
+            from the simulation model. Quiz results are separate.
+          </p>
         </>
       ) : (
         <p>

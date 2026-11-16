@@ -140,7 +140,10 @@ function validBench(
     !bench.lit.every((id) => placed.includes(id) && isHeatSource(id))
   )
     return false
-  const expected = placed.filter(isBenchLiquidContainer)
+  const expected = placed.filter(
+    (id) =>
+      isBenchLiquidContainer(id) && (!configured || configured.containers.some((c) => c.id === id)),
+  )
   const chemistry = configured ?? buildBenchDefinition(expected)
   return (
     values(
@@ -236,6 +239,7 @@ function validMeasurements(log: LabSessionSnapshot['measurements']) {
   )
     return false
   const instrumentQuantity = {
+    'graduated-cylinder': 'volume',
     balance: 'mass',
     thermometer: 'temperature',
     'ph-paper': 'pH',

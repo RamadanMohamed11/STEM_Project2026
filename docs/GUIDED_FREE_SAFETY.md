@@ -1,5 +1,7 @@
 # L9 — Guided Mode, Free Mode & Mistake Detection
 
+LAB-02/03 (16 November 2026): volume and pH use the shared bench adapter session. Free-mode operations keep guided evidence paused; a changed bench requires an explicit reset before Guided can resume. Required readings cannot be replaced by clicking Record Observation, and switching experiments restores a matching experiment/definition/version checkpoint. Measurement rows and evidence links use generic snapshot schema 2; salt's existing workflow, safety engine and storage contract are unchanged. See the individual LAB documents for actual tests and model limits.
+
 ## Modes
 
 The lab header has a **Guided / Free** switch.

@@ -37,6 +37,9 @@ export function EquipmentRenderer({ entry }: { entry: EquipmentRegistryEntry }) 
   const benchMl = useBenchLiquidsStore((state) =>
     state.lab.containers[entry.id] ? benchVolumeMl(state, entry.id) : undefined,
   )
+  const adapterLabel = useBenchLiquidsStore(
+    (state) => state.configuration?.containers.find((c) => c.id === entry.id)?.label,
+  )
   const benchTint = useBenchLiquidsStore((state) => benchColor(state, entry.id) ?? undefined)
   // L8: a practice balance shows the tared mass of the vessel on its pan.
   const practiceBalance = isPracticeBalance(entry.id)
@@ -187,6 +190,15 @@ export function EquipmentRenderer({ entry }: { entry: EquipmentRegistryEntry }) 
               {entry.id === 'beaker' && <BeakerSaltContent undissolvedG={remainingSolidG} />}
             </group>
           </group>
+          {adapterLabel && (
+            <Html center position={[0, 1.05, 0]} zIndexRange={[19, 0]}>
+              <span
+                className={`whitespace-nowrap rounded bg-[#0d1b2a]/90 px-2 py-1 text-xs text-white ${selected || hovered ? '' : 'hidden sm:block'}`}
+              >
+                {adapterLabel}
+              </span>
+            </Html>
+          )}
           {(selected || hovered) && (
             <mesh
               raycast={() => undefined}

@@ -4,8 +4,8 @@
  * log (time, instrument, value, unit) that feeds the chart, the lab panel and the results page.
  */
 
-export type Instrument = 'balance' | 'thermometer' | 'ph-paper' | 'stopwatch'
-export type Quantity = 'mass' | 'temperature' | 'pH' | 'time'
+export type Instrument = 'balance' | 'thermometer' | 'ph-paper' | 'stopwatch' | 'graduated-cylinder'
+export type Quantity = 'mass' | 'temperature' | 'pH' | 'time' | 'volume'
 
 export interface MeasurementRow {
   id: string
@@ -21,6 +21,7 @@ export interface MeasurementRow {
 }
 
 export const INSTRUMENT_LABELS: Readonly<Record<Instrument, string>> = {
+  'graduated-cylinder': 'Graduated Cylinder',
   balance: 'Balance',
   thermometer: 'Thermometer',
   'ph-paper': 'pH paper',
@@ -28,6 +29,7 @@ export const INSTRUMENT_LABELS: Readonly<Record<Instrument, string>> = {
 }
 
 export const QUANTITY_UNITS: Readonly<Record<Quantity, string>> = {
+  volume: 'mL',
   mass: 'g',
   temperature: '°C',
   pH: '',
@@ -36,6 +38,7 @@ export const QUANTITY_UNITS: Readonly<Record<Quantity, string>> = {
 
 /** Display precision per quantity (balance 0.01 g, thermometer 0.1 °C, pH paper whole numbers). */
 export const QUANTITY_DECIMALS: Readonly<Record<Quantity, number>> = {
+  volume: 0,
   mass: 2,
   temperature: 1,
   pH: 0,

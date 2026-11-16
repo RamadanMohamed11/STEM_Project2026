@@ -4,7 +4,7 @@ import { routePaths } from '@/app/paths'
 import { demoCatalog } from '@/features/experiments/data/mockExperiments'
 import {
   previewExperimentId,
-  resolveSimulation,
+  resolveLaboratorySimulation,
 } from '@/features/simulations/lib/simulationRegistry'
 import { AppShellFooter } from '@/components/layout/AppShellFooter'
 import { Header } from '@/components/layout/Header'
@@ -21,7 +21,7 @@ export function AppShell() {
   const labId = matchPath(routePaths.laboratory, pathname)?.params.experimentId
   const immersive = Boolean(
     labId &&
-    resolveSimulation(
+    resolveLaboratorySimulation(
       demoCatalog.experiments.find(
         (experiment) => experiment.id === (labId === 'preview' ? previewExperimentId : labId),
       ),
@@ -41,9 +41,7 @@ export function AppShell() {
   return (
     <div
       className={`min-h-screen min-w-0 bg-canvas text-ink md:grid transition-[grid-template-columns] duration-300 ease-in-out ${
-        isCollapsed
-          ? 'md:grid-cols-[76px_minmax(0,1fr)]'
-          : 'md:grid-cols-[252px_minmax(0,1fr)]'
+        isCollapsed ? 'md:grid-cols-[76px_minmax(0,1fr)]' : 'md:grid-cols-[252px_minmax(0,1fr)]'
       }`}
     >
       <a
