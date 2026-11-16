@@ -1,3 +1,4 @@
+import { getExperimentAvailability } from '../../simulations/lib/experimentReadiness.ts'
 import type {
   CurriculumAssociation,
   Experiment,
@@ -107,7 +108,8 @@ export function filterExperiments(data: CatalogData, filters: CatalogFilters): E
   return data.experiments.filter((experiment) => {
     if (assignedIds && !assignedIds.has(experiment.id)) return false
     if (filters.categoryId !== 'all' && experiment.categoryId !== filters.categoryId) return false
-    if (filters.status !== 'all' && experiment.status !== filters.status) return false
+    if (filters.status !== 'all' && getExperimentAvailability(experiment) !== filters.status)
+      return false
     if (
       filters.semesterId !== 'all' &&
       getExperimentCurriculum(experiment, data.units, data.lessons).semesterId !==

@@ -1,3 +1,4 @@
+import { canStartExperiment } from '@/features/simulations/lib/experimentReadiness'
 import { ArrowRight, FlaskConical } from 'lucide-react'
 import { Link, useSearchParams } from 'react-router'
 import { getExperimentPaths, routePaths } from '@/app/paths'
@@ -182,7 +183,7 @@ export function CurriculumExperimentsLibrary({
                                   className="mt-1.5 sm:mt-0 h-1.5 w-1.5 rounded-full bg-teal shrink-0"
                                   aria-hidden="true"
                                 />
-                                {exp.status === 'demo' ? (
+                                {canStartExperiment(exp) ? (
                                   <Link
                                     to={getExperimentPaths(exp.id).details}
                                     className="group inline-flex items-center gap-1.5 font-medium text-teal hover:text-teal-dark hover:underline focus-visible:outline-teal focus-visible:ring-2 focus-visible:ring-teal focus-visible:ring-offset-1 rounded transition-colors"

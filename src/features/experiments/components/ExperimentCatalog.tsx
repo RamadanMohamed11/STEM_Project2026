@@ -1,3 +1,4 @@
+import { canStartExperiment } from '@/features/simulations/lib/experimentReadiness'
 import { useMemo } from 'react'
 import { ArrowUpRight, CheckCircle2, Info } from 'lucide-react'
 import { Link } from 'react-router'
@@ -47,7 +48,7 @@ export function ExperimentCatalog({ catalogData }: ExperimentCatalogProps = {}) 
     () => new Map(catalog.categories.map((category) => [category.id, category])),
     [catalog.categories],
   )
-  const availableCount = catalog.experiments.filter((item) => item.status === 'demo').length
+  const availableCount = catalog.experiments.filter(canStartExperiment).length
   const plannedCount = catalog.experiments.length - availableCount
 
   return (
@@ -118,7 +119,7 @@ export function ExperimentCatalog({ catalogData }: ExperimentCatalogProps = {}) 
             yet. Choose another selection or return to your lessons.
           </p>
         )}
-        {results.length > 0 && results.every((item) => item.status === 'planned') && (
+        {results.length > 0 && results.every((item) => !canStartExperiment(item)) && (
           <p className="mb-5 text-sm text-slate">
             Coming Soon. These experiments are planned. Their 3D labs are not available yet.
           </p>

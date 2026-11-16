@@ -1,0 +1,48 @@
+# LAB-00A — Experiment readiness audit
+
+16 November 2026. Student-facing availability now comes from a valid registered laboratory, not a raw catalog `demo` flag. No scientific definition, curriculum association, database record or provider setting was changed.
+
+## Changes
+
+`experimentReadiness.ts` provides a single readiness inventory and effective availability. Catalog counts, combined availability/search filters, lesson-only empty states, curriculum links, cards and details use the same gate. The existing public lab route continues to refuse unsupported definitions; unknown IDs never fall back to salt. Planned details remain readable through the catalog's View Experiment link, and no unsupported Start action is added.
+
+Two historical raw-demo fallbacks now consistently say Coming Soon. Their tests were updated intentionally; this is not a relaxation of the simulation guard.
+
+## All 23 IDs
+
+| Experiment ID                  | Raw status | Integrated 3D | Readiness / next task               |
+| ------------------------------ | ---------- | ------------- | ----------------------------------- |
+| `exp-salt-water-001`           | demo       | Yes           | Ready adapter; review in LAB-01     |
+| `exp-volume-002`               | planned    | No            | No integrated definition; LAB-02    |
+| `exp-ph-003`                   | planned    | No            | No integrated definition; LAB-03    |
+| `exp-colloids-004`             | planned    | No            | No integrated definition; LAB-04    |
+| `exp-titration-005`            | demo       | No            | Engine definition only; LAB-05      |
+| `exp-heat-dissolution-006`     | demo       | No            | Identity conflict; review in LAB-06 |
+| `exp-heat-neutralization-007`  | planned    | No            | No integrated definition; LAB-07    |
+| `exp-flame-tests-008`          | demo       | No            | Engine definition only; LAB-08      |
+| `exp-oxides-009`               | demo       | No            | Identity conflict; review in LAB-09 |
+| `exp-halogen-displacement-010` | planned    | No            | No integrated definition; LAB-10    |
+| `exp-conductivity-011`         | planned    | No            | No integrated definition; LAB-11    |
+| `exp-sodium-water-012`         | demo       | No            | Engine definition only; LAB-12      |
+| `exp-ammonia-prep-013`         | planned    | No            | No integrated definition; LAB-13    |
+| `exp-catalysis-014`            | planned    | No            | No integrated definition; LAB-14    |
+| `exp-anions-015`               | demo       | No            | Engine definition only; LAB-15      |
+| `exp-cations-016`              | planned    | No            | No integrated definition; LAB-16    |
+| `exp-volumetric-titration-017` | planned    | No            | No integrated definition; LAB-17    |
+| `exp-equilibrium-018`          | planned    | No            | No integrated definition; LAB-18    |
+| `exp-daniell-cell-019`         | planned    | No            | No integrated definition; LAB-19    |
+| `exp-electrolysis-020`         | planned    | No            | No integrated definition; LAB-20    |
+| `exp-organic-detection-021`    | planned    | No            | No integrated definition; LAB-21    |
+| `exp-ethylene-prep-022`        | planned    | No            | No integrated definition; LAB-22    |
+| `exp-esterification-023`       | planned    | No            | No integrated definition; LAB-23    |
+
+The raw-data inventory contains 7 demo flags; the validated playable count is **1**. The other **22** are Coming Soon for laboratory access. Four have engine-only definitions; two more have definitions whose activity conflicts with their catalog identity. `toPublicExperiment` already normalizes published metadata against the registry; the UI now applies the same rule even when given raw curriculum/demo fixtures.
+
+## Verification
+
+- New readiness tests enumerate every ID, partition 1 available / 22 planned, combine search with availability, and render all 23 cards/details to check actions and labels.
+- TypeScript, ESLint and production build passed (Vite 1.81s; existing large-chunk warning).
+- Real Chrome: **6 checks passed** at 1440px and 375px, no page errors or horizontal overflow. Catalog offers exactly one Start Experiment link (salt); curriculum does not label the unintegrated titration as ready; the planned volume lab URL creates no Canvas or salt fallback. Evidence: `artifacts/lab00a-browser.json`, `output/playwright/lab00a-*`.
+- **Final full suite: 554/554 passed**, zero failures/skips/cancellations, **163.9s** (`artifacts/lab00a-tests-final.log`). Initial run: 553/554 passed; the sole failure expected the former Lab Unavailable wording. The updated lesson test passed independently. No scientific assertions were weakened.
+
+This is implementation readiness, not teacher approval or verified Ministry syllabus alignment. Live hosted rows may have separate edits; no remote catalog mutation or deployment was performed.

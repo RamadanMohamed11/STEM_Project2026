@@ -1,3 +1,4 @@
+import { canStartExperiment } from '@/features/simulations/lib/experimentReadiness'
 import { ButtonLink } from '@/components/ui/ButtonLink'
 import { getCurriculumPath, routePaths } from '@/app/paths'
 import { ExperimentCard } from '@/features/experiments/components/ExperimentCard'
@@ -35,7 +36,7 @@ export function LessonExperiments({
     )
 
   const plannedOnly =
-    experiments.length > 0 && experiments.every((item) => item.status === 'planned')
+    experiments.length > 0 && experiments.every((item) => !canStartExperiment(item))
   return (
     <div className="mx-auto max-w-6xl space-y-7">
       <Breadcrumbs items={curriculumBreadcrumbs(context, 'Experiments')} />

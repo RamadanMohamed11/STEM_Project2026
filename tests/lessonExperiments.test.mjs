@@ -23,7 +23,9 @@ test('lesson listings reuse catalog cards and honor associations, availability a
     )
     const before = JSON.stringify(data)
     const render = async (path, element = React.createElement(AppRoutes)) =>
-      await renderToStaticMarkup(React.createElement(MemoryRouter, { initialEntries: [path] }, element))
+      await renderToStaticMarkup(
+        React.createElement(MemoryRouter, { initialEntries: [path] }, element),
+      )
     const path = '/curriculum/lessons/sample-lesson-1-1'
     const multiple = await render(path)
     assert.match(multiple, /Experiments in This Lesson/)
@@ -89,7 +91,10 @@ test('lesson listings reuse catalog cards and honor associations, availability a
     assert.match(available, />Start Experiment</)
     assert.ok(available.includes('href="/experiments/exp-salt-water-001/lab"'))
     assert.match(await render('/experiments/exp-salt-water-001'), /Dissolving Salt in Water/)
-    assert.match(await render('/experiments/exp-salt-water-001/lab'), /Immersive laboratory workspace/)
+    assert.match(
+      await render('/experiments/exp-salt-water-001/lab'),
+      /Immersive laboratory workspace/,
+    )
     assert.match(await render('/experiments/exp-volume-002'), /This experiment is planned/)
     const unsupported = await render(
       path,
@@ -98,7 +103,7 @@ test('lesson listings reuse catalog cards and honor associations, availability a
         index: 0,
       }),
     )
-    assert.match(unsupported, /Lab Unavailable/)
+    assert.match(unsupported, /Coming Soon/)
     assert.doesNotMatch(unsupported, />Start Experiment<|href="[^\"]*\/lab"/)
     const planned = await render(
       path,

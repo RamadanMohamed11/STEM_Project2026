@@ -9,7 +9,7 @@ import {
   safetyLevelLabels,
 } from '@/features/experiments/data/catalogDisplay'
 import { getLabPath } from '@/features/experiments/lib/catalogSelectors'
-import { resolveSimulation } from '@/features/simulations/lib/simulationRegistry'
+import { canStartExperiment } from '@/features/simulations/lib/experimentReadiness'
 import type { Experiment, ExperimentCategory } from '@/types/experiment'
 
 interface ExperimentCardProps {
@@ -20,7 +20,7 @@ interface ExperimentCardProps {
 }
 
 export function ExperimentCard({ experiment, category, index, returnTo }: ExperimentCardProps) {
-  const available = Boolean(resolveSimulation(experiment))
+  const available = canStartExperiment(experiment)
   const staggerClass = `stagger-${(index % 6) + 1}`
 
   return (
@@ -48,15 +48,13 @@ export function ExperimentCard({ experiment, category, index, returnTo }: Experi
       <div className="flex flex-1 flex-col p-5 sm:p-6">
         <div className="mb-3 flex flex-wrap items-center gap-2">
           <StatusPill tone={available ? 'ready' : 'warning'}>
-            {experiment.status === 'planned'
-              ? 'Coming Soon'
-              : available
-                ? experimentStatusLabels.demo
-                : 'Lab Unavailable'}
+            {available ? experimentStatusLabels.demo : 'Coming Soon'}
           </StatusPill>
           <span className="text-xs text-ink/65">Illustrative content</span>
         </div>
-        <h3 className="text-xl font-semibold tracking-tight text-navy transition-colors duration-200 group-hover:text-teal-dark">{experiment.title}</h3>
+        <h3 className="text-xl font-semibold tracking-tight text-navy transition-colors duration-200 group-hover:text-teal-dark">
+          {experiment.title}
+        </h3>
         <p className="mt-3 flex-1 text-sm leading-[1.75] text-ink/75">
           {experiment.shortDescription}
         </p>
@@ -94,7 +92,11 @@ export function ExperimentCard({ experiment, category, index, returnTo }: Experi
             className="group/link mb-2 inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-teal-dark transition-colors hover:underline focus-visible:outline-2 focus-visible:outline-teal focus-visible:outline-offset-2"
           >
             <span>View Experiment</span>
-            <ArrowUpRight size={16} aria-hidden="true" className="transition-transform duration-200 group-hover/link:translate-x-0.5 group-hover/link:-translate-y-0.5" />
+            <ArrowUpRight
+              size={16}
+              aria-hidden="true"
+              className="transition-transform duration-200 group-hover/link:translate-x-0.5 group-hover/link:-translate-y-0.5"
+            />
           </Link>
           {available ? (
             <Link
@@ -102,7 +104,11 @@ export function ExperimentCard({ experiment, category, index, returnTo }: Experi
               className="inline-flex min-h-11 w-full items-center justify-between gap-3 rounded-lg bg-teal px-4 py-3 text-sm font-semibold text-white shadow-sm transition-all duration-200 hover:bg-teal-dark hover:shadow-md hover:-translate-y-0.5 focus-visible:outline-3 focus-visible:outline-teal focus-visible:outline-offset-2 active:translate-y-0 active:scale-[0.98]"
             >
               <span>Start Experiment</span>
-              <ArrowUpRight size={18} aria-hidden="true" className="transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+              <ArrowUpRight
+                size={18}
+                aria-hidden="true"
+                className="transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+              />
             </Link>
           ) : (
             <p className="flex min-h-11 items-center gap-2 rounded-lg bg-surface-muted px-4 py-3 text-sm font-medium text-ink/75">

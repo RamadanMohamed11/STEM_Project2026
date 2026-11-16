@@ -70,7 +70,9 @@ test('direct details routes render structured introductions/objectives, honest a
       '/src/features/experiments/components/ExperimentOverview.tsx',
     )
     const render = async (path, element = React.createElement(AppRoutes)) =>
-      await renderToStaticMarkup(React.createElement(MemoryRouter, { initialEntries: [path] }, element))
+      await renderToStaticMarkup(
+        React.createElement(MemoryRouter, { initialEntries: [path] }, element),
+      )
     const salt = demoCatalog.experiments[0]
     const html = await render(`/experiments/${salt.id}`)
     assert.match(html, /<h1[^>]*>Dissolving Salt in Water/)
@@ -128,7 +130,10 @@ test('direct details routes render structured introductions/objectives, honest a
     )
     assert.match(returns, /Back to Search Results/)
     assert.ok(returns.includes('href="/experiments?q=salt"'))
-    assert.match(await render('/experiments/exp-salt-water-001/lab'), /Immersive laboratory workspace/)
+    assert.match(
+      await render('/experiments/exp-salt-water-001/lab'),
+      /Immersive laboratory workspace/,
+    )
     assert.match(await render('/experiments/preview/lab'), /Immersive laboratory workspace/)
     const custom = await render(
       '/experiments',
@@ -150,7 +155,7 @@ test('direct details routes render structured introductions/objectives, honest a
       '/experiments',
       React.createElement(ExperimentOverview, { experiment: { ...salt, id: 'unsupported' } }),
     )
-    assert.match(unsupported, /Lab Unavailable/)
+    assert.match(unsupported, /Coming Soon/)
     assert.doesNotMatch(unsupported, /Start 3D Experiment/)
   } finally {
     await vite.close()

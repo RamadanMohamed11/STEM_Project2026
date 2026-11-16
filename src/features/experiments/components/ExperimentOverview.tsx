@@ -3,7 +3,7 @@ import { ButtonLink } from '@/components/ui/ButtonLink'
 import { StatusPill } from '@/components/ui/StatusPill'
 import { ExperimentIllustration } from './ExperimentIllustration'
 import { experimentDifficultyLabels } from '../data/catalogDisplay'
-import { resolveSimulation } from '@/features/simulations/lib/simulationRegistry'
+import { canStartExperiment } from '@/features/simulations/lib/experimentReadiness'
 import { SimulationJourneyActions } from '@/features/simulations/components/SimulationJourneyActions'
 import type { Experiment, ExperimentCategory } from '@/types/experiment'
 
@@ -14,13 +14,8 @@ export function ExperimentOverview({
   experiment: Experiment
   category?: ExperimentCategory
 }) {
-  const laboratoryAvailable = Boolean(resolveSimulation(experiment))
-  const status =
-    experiment.status === 'planned'
-      ? 'Coming Soon'
-      : laboratoryAvailable
-        ? 'Available Demo'
-        : 'Lab Unavailable'
+  const laboratoryAvailable = canStartExperiment(experiment)
+  const status = laboratoryAvailable ? 'Available Demo' : 'Coming Soon'
   return (
     <header className="space-y-6">
       <div className="max-w-3xl space-y-3">
@@ -78,14 +73,9 @@ export function ExperimentOverview({
         </nav>
       )}
       <SimulationJourneyActions experiment={experiment} />
-      {experiment.status === 'planned' && (
+      {!laboratoryAvailable && (
         <p className="text-sm leading-relaxed text-slate">
           This experiment is planned. Its 3D lab is not available yet.
-        </p>
-      )}
-      {experiment.status === 'demo' && !laboratoryAvailable && (
-        <p className="text-sm leading-relaxed text-slate">
-          A 3D lab is not available for this experiment yet.
         </p>
       )}
     </header>
