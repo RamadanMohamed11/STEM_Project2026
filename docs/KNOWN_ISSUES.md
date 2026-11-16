@@ -2,8 +2,8 @@
 
 ## LAB-00A / LAB-00B integration limits (16 November 2026)
 
-- LAB-02/03 now register three supported local student laboratories: salt, volume and pH. The other 20 remain unavailable, including four engine-only and two identity-conflicted prototypes. Hosted Planned/draft catalog rows remain separately gated; local implementation does not publish or change hosted data.
-- The bench adapter now supports liquid transfers, student meniscus readings and model-driven indicator tests. Remaining instruments, solids, gas apparatus and other experiment-specific operations belong to the individual LAB tasks. The development-only transfer proof stays excluded from production.
+- LAB-04–06 now extend the supported local registry to six laboratories: salt, volume, pH, colloids, titration and heat-of-solution calorimetry. Seventeen remain unavailable (three engine-only, one identity-conflicted and thirteen without definitions). Hosted Planned/draft rows and the hosted simulation-ID constraint remain separately gated; local implementation does not publish or change hosted data.
+- The bench adapter supports only its explicitly reviewed transfer/reading/optical/titration/calorimetry protocols. Gas apparatus and other experiment-specific operations still belong to the individual LAB tasks. The development-only transfer proof stays excluded from production.
 - Generic sessions restore within the same tab when sessionStorage is available. Direct generic results refresh requires reopening its lab to hydrate the correct session first. Storage failures keep current-app memory switching functional but cannot preserve state across a refresh.
 - LAB-01's fresh isolated full salt regression exits 1: **246/251 assertions pass**, with five rendered-stream timing failures (motion sampling at operation **2**, stream visible outside flow at **4, 6, 9, 12**). Actual mouse stirring, 100 mL / 5 g workflow completion, conservation, all 45 selection checks and all 16 reset/stale-tick checks pass. The second full workflow was skipped for budget. The harness also exceeded its diagnostic time budget collecting the final state after those checks; total runtime 1001.04s. Sources stayed unchanged, no console/page errors occurred, and the owned port was released. This is not an all-pass browser regression. See [TEST_RESULTS.md](TEST_RESULTS.md).
 - Scientific/teacher-review blockers are unchanged. See [LAB_ADAPTERS.md](LAB_ADAPTERS.md), [LAB_READINESS.md](LAB_READINESS.md) and [SCIENCE_REVIEW.md](SCIENCE_REVIEW.md).
@@ -83,7 +83,7 @@ The reusable hazard catalog is draft guidance requiring academic review. No haza
 - The experiment's own chemistry-linked items (salt beaker, cylinder…) do not snap onto holders yet.
 - Snapping happens only when the item is dragged onto the holder, not when the holder is dragged under the item.
 - Rotating a holder does not swing its snapped items around it.
-- The burette shows a capacity label instead of a top-down 0–50 mL scale; that scale comes with the L8 instruments.
+- LAB-05 adds the downward 0–50 mL burette scale and reviewed stopcock protocol. This does not implement separating-funnel taps or other unregistered experiment protocols.
 - Standing items without a stand (test tube, hard-glass tube) stand upright on the bench for clarity.
 - See 3D_MODELS.md.
 
@@ -91,7 +91,7 @@ The reusable hazard catalog is draft guidance requiring academic review. No haza
 
 - Practice pouring covers library vessels and practice copies only; the guided salt experiment keeps its own validated pour.
 - Practice history is in memory for the current lab visit. A pour entry is blocked if evaporation occurred during the pour or later unrecorded evaporation/chemistry changed its amounts; undo cannot recreate lost material. Restart clears that history. Fresh placement uses stock defaults; use Undo to recover a removed vessel's contents. See LIQUIDS_POURING.md (I2).
-- The burette and separating-funnel taps come with L8.
+- LAB-05 implements only the reviewed titration burette/stopcock protocol; separating-funnel taps remain outside that adapter.
 - The catalogue liquids are colourless, so mixtures look clear; pH is the visible result for now.
 - Tilting uses a tilt control and buttons in the panel, not a 3D grab-and-tip gesture.
 - See LIQUIDS_POURING.md.
@@ -166,3 +166,12 @@ The new keyboard/mobile/rendering changes require real browser and touch-device 
 ## I17 accessibility audit limitation — 9 November 2026
 
 Shared accessibility fixes and evidence are documented in ACCESSIBILITY.md. The owner confirmed there is no admin account yet. Authorized admin CRUD/dialog keyboard flows, real screen-reader verification, successful auth/recovery service flows, complete populated scientific results states and exhaustive gradient/state contrast remain unverified. Signed-out admin guards are not evidence of admin-page completion. Do not claim site-wide WCAG AA conformance from the automated/token checks alone.
+
+## LAB-04–06 model and release limits — 16 November 2026
+
+- Optical contrast coefficients, drop size, stirring rates and cup heat-loss coefficients are illustrative model inputs, not calibrated apparatus. Clear solutions have weak nonzero scattering. No universal unknown identification or filtration test is claimed.
+- Titration uses prepared 20 mL 0.100 M HCl and 0.100 M NaOH, a primed tip and trace indicator. Pipetting, standardization, real solvent/indicator equilibria, heat and replicate statistics are omitted. Endpoint and equivalence are distinct. Readings/30-second hold use the active model clock.
+- Calorimetry compares separate 4 g NaOH/NH4NO3 trials in 100 mL water. Specific heat, concentration-independent enthalpy and lid loss are approximations. Rounded/late thermometer readings change the estimate; no exact reference-value result is promised. No real preparation instructions or practical safety approval are supplied. Old CuSO4 crystallization remains unchanged but is not the public LAB-06 activity.
+- Direct results refresh still asks students to reopen the laboratory to restore its versioned session. There is no offline progress, durable database record or practical competence certificate.
+- Hosted catalog/constraint changes and teacher approval remain required before production publication. Desktop viewport emulation does not certify physical-phone performance. Actual final tests are in TEST_RESULTS.md.
+- Latest full salt regression: **248/251 passed, exit 1** (842.38s). Scientific workflow completion, all 45 selection checks and all 16 reset checks passed. Remaining rendered-stream failures are operations **2, 4 and 12**. Repeat full completion after reset was skipped for time budget. Source was unchanged during the run, with no page/cleanup errors and the owned port released. This is not an all-pass browser suite.

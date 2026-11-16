@@ -66,3 +66,7 @@ The route is outside the normal page shell to keep the viewport immersive. Its l
 - Reproducible new-adapter driver: `python tests/browserBenchAdapters.py --url http://localhost:5173`. Ignored evidence is under `artifacts/lab00b-*` and `output/playwright/lab00b-*`.
 
 No independent scientific approval, Ministry syllabus certification, live account/backend changes or physical-phone FPS/accessibility certification is claimed. Remaining experiment work is itemized in [LAB_EXPERIMENT_TASKS.md](LAB_EXPERIMENT_TASKS.md); scientific blockers remain in [SCIENCE_REVIEW.md](SCIENCE_REVIEW.md). No push or deployment.
+
+## LAB-04–06 protocol extensions
+
+Reviewed capabilities now include an opt-in suspended-particle pour and qualitative light observations, a prepared burette/stopcock and swirling protocol, and two separate insulated-cup solid/dissolution/temperature trials. Unsupported prototypes still fail adapter validation. Only explicit registrations become available; raw Demo flags do not provide a playable UI. The model and renderer remain shared. Session schema 3 stores guarded light, lid and closed-valve/endpoint state; schema 2 remains compatible with earlier volume/pH sessions. Free actions retain the same paused-evidence rule. Protocol activity readings link to existing log rows and all results are derived from those readings plus the authoritative engine. Detailed science, safety and scope limits: [LAB04_06_IMPLEMENTATION.md](LAB04_06_IMPLEMENTATION.md).

@@ -102,3 +102,10 @@ The owner chooses one task at a time. This plan does not start LAB-01 or LAB-00B
 - **LAB-03:** implemented the finite prepared-sample/indicator activity with model-linked colors, approximate paper readings, tested evidence and matching draft content/materials.
 - Final automated suite: **574/574**, plus typecheck/lint/build passed. New lab browser flows: **34 checks**, desktop and 375px. Salt mobile review: **3 checks**. Full salt regression: **246/251**, exit 1; not an all-pass browser suite. Full evidence is in [TEST_RESULTS.md](TEST_RESULTS.md).
 - Local supported registry: **3 available / 20 unavailable**. No other LAB task, hosted publication/constraint change, push or deployment is included. Teacher approval and physical-device testing remain separate.
+
+## LAB-04–06 implementation follow-up — 16 November 2026
+
+- LAB-04 adds actual sample transfers, concentration/path-linked qualitative scattering and required student light observations. It avoids absolute no-scattering and unperformed filtration claims.
+- LAB-05 reconciles the 20 mL 0.100 M acid/base quantities and supplies a live burette, stopcock, swirling, eye-level readings, pH-driven indicator endpoint and actual recorded-volume calculation.
+- LAB-06 uses the owner-delegated calorimetry choice: separate 4 g NaOH / 4 g NH4NO3 trials, each with 100 mL water, actual baseline/final readings and corrected solution/cup heat accounting. The old copper sulfate prototype remains unchanged and unregistered.
+- Local registry: **6 available / 17 unavailable**. No new curriculum assignments, official approval, backend publication, push or deployment. Scope/model details and references are in [LAB04_06_IMPLEMENTATION.md](LAB04_06_IMPLEMENTATION.md); actual checks are in [TEST_RESULTS.md](TEST_RESULTS.md).

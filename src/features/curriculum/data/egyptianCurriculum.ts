@@ -1,4 +1,10 @@
-import type { CurriculumData, Grade, LessonExperiment, Term, Unit } from '../../../types/curriculum.ts'
+import type {
+  CurriculumData,
+  Grade,
+  LessonExperiment,
+  Term,
+  Unit,
+} from '../../../types/curriculum.ts'
 import type { Experiment, Lesson } from '../../../types/experiment.ts'
 import {
   saltDissolutionLearning,
@@ -70,7 +76,8 @@ export const egyptianTerms: readonly Term[] = [
     slug: 'first-term',
     title: 'First Term',
     order: 1,
-    description: 'Transition Elements, Qualitative & Quantitative Chemical Analysis, and Equilibrium.',
+    description:
+      'Transition Elements, Qualitative & Quantitative Chemical Analysis, and Equilibrium.',
   },
   {
     id: 'term-secondary-3-2',
@@ -537,8 +544,13 @@ const rawEgyptianExperiments: readonly Experiment[] = [
     safety: {
       level: 'medium',
       requiresSupervision: true,
-      note: 'Solid sodium hydroxide pellets are caustic and strongly exothermic upon hydration. Never touch with bare hands; use a clean dry spatula.',
-      recommendedPpe: ['Chemical splash goggles', 'Nitrile gloves', 'Laboratory coat'],
+      hazards: ['corrosive', 'oxidizer', 'irritant'],
+      note: 'NaOH is corrosive. Ammonium nitrate is an oxidizer; keep away from heat and contamination. Keep trials separate: strong bases and ammonium salts can release ammonia. Add solid to water, never water onto solid. Real work requires teacher review.',
+      recommendedPpe: [
+        'Chemical splash goggles',
+        'Laboratory coat',
+        'Suitable gloves selected through the activity risk assessment',
+      ],
     },
   },
 
@@ -858,7 +870,12 @@ const rawEgyptianExperiments: readonly Experiment[] = [
       level: 'high',
       requiresSupervision: true,
       note: 'Hot concentrated sulfuric acid at 180°C is extremely corrosive and can cause severe chemical burns. Ethene gas is flammable. Work strictly in a fume hood.',
-      recommendedPpe: ['Full face shield', 'Chemical splash apron', 'Heavy butyl rubber gloves', 'Fume hood'],
+      recommendedPpe: [
+        'Full face shield',
+        'Chemical splash apron',
+        'Heavy butyl rubber gloves',
+        'Fume hood',
+      ],
     },
   },
 

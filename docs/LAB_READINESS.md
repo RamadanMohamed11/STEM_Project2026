@@ -48,3 +48,7 @@ The raw-data inventory contains 7 demo flags; the validated playable count is **
 - **Final full suite: 554/554 passed**, zero failures/skips/cancellations, **163.9s** (`artifacts/lab00a-tests-final.log`). Initial run: 553/554 passed; the sole failure expected the former Lab Unavailable wording. The updated lesson test passed independently. No scientific assertions were weakened.
 
 This is implementation readiness, not teacher approval or verified Ministry syllabus alignment. Live hosted rows may have separate edits; no remote catalog mutation or deployment was performed.
+
+## LAB-04–06 follow-up — 16 November 2026
+
+The current local registry supports **6 available / 17 unavailable** laboratories: salt, volume, pH, solutions/colloids, acid/base titration and heat-of-solution calorimetry. Three remaining definitions are engine-only (flame tests, sodium/water, chloride precipitation); oxide comparison retains its independent identity conflict; thirteen have no implemented definition. Historical counts above describe earlier checkpoints. LAB-06 now uses the owner-selected two-solute calorimetry activity; the old copper prototype remains unregistered. Hosted Planned/draft rows and the hosted simulation-ID constraint are not changed. See [LAB04_06_IMPLEMENTATION.md](LAB04_06_IMPLEMENTATION.md).

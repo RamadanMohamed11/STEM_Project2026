@@ -163,6 +163,7 @@ const REGISTERED_SIMULATIONS: readonly RegisteredSimulationDescriptor[] = [
     'exp-ph-003',
     'exp-colloids-004',
     'exp-titration-005',
+    'exp-heat-dissolution-006',
   ].map((id) => ({
     simulationId: id,
     experimentId: id,

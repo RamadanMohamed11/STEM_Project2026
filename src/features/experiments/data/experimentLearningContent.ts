@@ -127,16 +127,30 @@ export const titrationLearning: ExperimentLearningContent = {
 export const heatDissolutionLearning: ExperimentLearningContent = {
   reviewStatus: 'draft',
   about: [
-    'Determine the molar heat of solution using an insulated calorimeter when solid salts dissolve in water.',
-    'Dissolution involves breaking solute-solute and solvent-solvent bonds (endothermic) and forming hydrated ion-solvent bonds (exothermic).',
-    'Students measure temperature changes to classify ammonium nitrate dissolution as endothermic and sodium hydroxide dissolution as exothermic.',
+    'Compare two separate virtual heat-of-solution trials. Each uses 100 mL water and a pre-weighed 4 g portion: sodium hydroxide for one cup and ammonium nitrate for the other.',
+    'Record the initial temperature, add the solid to water in small portions, close the lid, and stir. Observe the temperature rise for NaOH and fall for ammonium nitrate. Keep the materials separate.',
+    'Record the temperature after dissolution. Estimate heat using the mass of the whole solution and the heat capacity of the cup. Heat exchange and the time of the reading affect your result.',
   ],
   objectives: [
-    { id: 'heat-calorimeter', text: 'Operate an insulated calorimeter to measure solution temperature changes.' },
-    { id: 'heat-endo-exo', text: 'Classify dissolution processes as endothermic or exothermic based on temperature shifts.' },
-    { id: 'heat-calculation', text: 'Calculate enthalpy changes using q = m · c · ΔT and molar quantities.' },
-    { id: 'heat-bonds', text: 'Relate observed heat changes to lattice energy and ion hydration energies.' },
+    {
+      id: 'heat-calorimeter',
+      text: 'Use the virtual cup, lid, stirrer and thermometer.',
+    },
+    {
+      id: 'heat-endo-exo',
+      text: 'Classify temperature changes as exothermic or endothermic.',
+    },
+    {
+      id: 'heat-calculation',
+      text: 'Estimate heat and molar heat of solution from your recorded temperatures.',
+    },
+    {
+      id: 'heat-limits',
+      text: 'Explain the effects of heat loss, solution mass and model assumptions.',
+    },
   ],
+  modelNote:
+    'This is a virtual comparison, not a real reagent-preparation recipe. Reference dissolution heats at infinite dilution near 25 °C are model inputs, not guaranteed measured results. The model uses water density 1 g/mL, solution specific heat 4.18 J/g·°C and cup heat capacity 10 J/°C, with heat exchange to the room. Teacher review is required.',
 }
 
 /** 7. Heat of Neutralization Measurement (Grade 1 Term 2) */
@@ -148,9 +162,18 @@ export const heatNeutralizationLearning: ExperimentLearningContent = {
     'Because strong electrolytes are fully dissociated, the standard heat of neutralization has a constant negative value of approximately -57.3 kJ/mol.',
   ],
   objectives: [
-    { id: 'neut-net-ionic', text: 'Identify the net ionic reaction common to strong acid-strong base neutralizations.' },
-    { id: 'neut-temperature', text: 'Measure peak temperature rise when combining equimolar acid and base solutions.' },
-    { id: 'neut-enthalpy', text: 'Calculate the molar heat of neutralization per mole of water produced.' },
+    {
+      id: 'neut-net-ionic',
+      text: 'Identify the net ionic reaction common to strong acid-strong base neutralizations.',
+    },
+    {
+      id: 'neut-temperature',
+      text: 'Measure peak temperature rise when combining equimolar acid and base solutions.',
+    },
+    {
+      id: 'neut-enthalpy',
+      text: 'Calculate the molar heat of neutralization per mole of water produced.',
+    },
   ],
 }
 
@@ -163,10 +186,22 @@ export const flameTestsLearning: ExperimentLearningContent = {
     'Upon relaxing back to lower ground levels, the electrons emit electromagnetic radiation at specific wavelengths matching characteristic visible colors.',
   ],
   objectives: [
-    { id: 'flame-cleaning', text: 'Clean a platinum wire loop in concentrated hydrochloric acid until flame-neutral.' },
-    { id: 'flame-colors', text: 'Identify sodium (golden yellow), potassium (lilac), and calcium (brick red) flame colors.' },
-    { id: 'flame-spectra', text: 'Explain flame emission spectra in terms of quantized electronic energy level transitions.' },
-    { id: 'flame-cobalt', text: 'Use cobalt blue glass to filter out interfering yellow sodium wavelengths.' },
+    {
+      id: 'flame-cleaning',
+      text: 'Clean a platinum wire loop in concentrated hydrochloric acid until flame-neutral.',
+    },
+    {
+      id: 'flame-colors',
+      text: 'Identify sodium (golden yellow), potassium (lilac), and calcium (brick red) flame colors.',
+    },
+    {
+      id: 'flame-spectra',
+      text: 'Explain flame emission spectra in terms of quantized electronic energy level transitions.',
+    },
+    {
+      id: 'flame-cobalt',
+      text: 'Use cobalt blue glass to filter out interfering yellow sodium wavelengths.',
+    },
   ],
 }
 
@@ -179,9 +214,18 @@ export const oxidesLearning: ExperimentLearningContent = {
     'Sulfur burns in oxygen to form acidic sulfur dioxide gas, which dissolves in water to turn blue litmus red, demonstrating the periodic trend from basic to acidic oxides.',
   ],
   objectives: [
-    { id: 'oxide-combustion', text: 'Synthesize metal and non-metal oxides safely using combustion spoons in oxygen.' },
-    { id: 'oxide-classification', text: 'Classify oxides into basic, acidic, and amphoteric categories via aqueous indicator tests.' },
-    { id: 'oxide-trends', text: 'Deduce periodic trends in oxide acidity across a horizontal period.' },
+    {
+      id: 'oxide-combustion',
+      text: 'Synthesize metal and non-metal oxides safely using combustion spoons in oxygen.',
+    },
+    {
+      id: 'oxide-classification',
+      text: 'Classify oxides into basic, acidic, and amphoteric categories via aqueous indicator tests.',
+    },
+    {
+      id: 'oxide-trends',
+      text: 'Deduce periodic trends in oxide acidity across a horizontal period.',
+    },
   ],
 }
 
@@ -194,9 +238,18 @@ export const halogenDisplacementLearning: ExperimentLearningContent = {
     'An immiscible organic extraction solvent (cyclohexane) isolates free halogens to confirm characteristic orange and violet colors.',
   ],
   objectives: [
-    { id: 'halogen-displacement', text: 'Demonstrate that a more reactive halogen displaces a less reactive halide ion.' },
-    { id: 'halogen-organic-layer', text: 'Extract and identify free bromine (orange) and iodine (violet) in organic solvent.' },
-    { id: 'halogen-activity-series', text: 'Order chlorine, bromine, and iodine in decreasing sequence of oxidizing power.' },
+    {
+      id: 'halogen-displacement',
+      text: 'Demonstrate that a more reactive halogen displaces a less reactive halide ion.',
+    },
+    {
+      id: 'halogen-organic-layer',
+      text: 'Extract and identify free bromine (orange) and iodine (violet) in organic solvent.',
+    },
+    {
+      id: 'halogen-activity-series',
+      text: 'Order chlorine, bromine, and iodine in decreasing sequence of oxidizing power.',
+    },
   ],
 }
 
@@ -209,9 +262,18 @@ export const conductivityLearning: ExperimentLearningContent = {
     'Weak electrolytes (acetic acid) partially dissociate to conduct current weakly, while non-electrolytes (sugar solution) contain no mobile ions and do not conduct.',
   ],
   objectives: [
-    { id: 'cond-circuit', text: 'Assemble and operate a safe electrolyte testing circuit with carbon electrodes.' },
-    { id: 'cond-classification', text: 'Classify substances into strong electrolytes, weak electrolytes, and non-electrolytes.' },
-    { id: 'cond-mechanism', text: 'Explain electrical conduction in solutions through the migration of mobile hydrated ions.' },
+    {
+      id: 'cond-circuit',
+      text: 'Assemble and operate a safe electrolyte testing circuit with carbon electrodes.',
+    },
+    {
+      id: 'cond-classification',
+      text: 'Classify substances into strong electrolytes, weak electrolytes, and non-electrolytes.',
+    },
+    {
+      id: 'cond-mechanism',
+      text: 'Explain electrical conduction in solutions through the migration of mobile hydrated ions.',
+    },
   ],
 }
 
@@ -224,10 +286,22 @@ export const sodiumWaterLearning: ExperimentLearningContent = {
     'Addition of phenolphthalein confirms the presence of hydroxide ions as the solution turns intense pink.',
   ],
   objectives: [
-    { id: 'sod-safety', text: 'Apply strict safety protocols when handling water-reactive alkali metals.' },
-    { id: 'sod-observations', text: 'Document physical phenomena: melting, rapid movement, hydrogen gas evolution, and flame.' },
-    { id: 'sod-alkaline', text: 'Confirm the formation of sodium hydroxide using phenolphthalein indicator.' },
-    { id: 'sod-equation', text: 'Write and balance the chemical equation for sodium reacting with water.' },
+    {
+      id: 'sod-safety',
+      text: 'Apply strict safety protocols when handling water-reactive alkali metals.',
+    },
+    {
+      id: 'sod-observations',
+      text: 'Document physical phenomena: melting, rapid movement, hydrogen gas evolution, and flame.',
+    },
+    {
+      id: 'sod-alkaline',
+      text: 'Confirm the formation of sodium hydroxide using phenolphthalein indicator.',
+    },
+    {
+      id: 'sod-equation',
+      text: 'Write and balance the chemical equation for sodium reacting with water.',
+    },
   ],
 }
 
@@ -240,9 +314,18 @@ export const ammoniaPrepLearning: ExperimentLearningContent = {
     'Water injected into an inverted ammonia flask dissolves the gas instantly, causing an atmospheric pressure surge that drives a vivid blue litmus fountain.',
   ],
   objectives: [
-    { id: 'amm-prep', text: 'Assemble apparatus for heating dry solids and collecting less dense gases.' },
-    { id: 'amm-drying', text: 'Explain why quicklime (CaO) is used as a drying agent instead of concentrated H₂SO₄.' },
-    { id: 'amm-fountain', text: 'Conduct the fountain experiment to demonstrate high solubility and alkalinity.' },
+    {
+      id: 'amm-prep',
+      text: 'Assemble apparatus for heating dry solids and collecting less dense gases.',
+    },
+    {
+      id: 'amm-drying',
+      text: 'Explain why quicklime (CaO) is used as a drying agent instead of concentrated H₂SO₄.',
+    },
+    {
+      id: 'amm-fountain',
+      text: 'Conduct the fountain experiment to demonstrate high solubility and alkalinity.',
+    },
   ],
 }
 
@@ -255,9 +338,18 @@ export const catalysisLearning: ExperimentLearningContent = {
     'Weighing the recovered manganese dioxide confirms that catalysts participate in lowering activation energy without being permanently consumed.',
   ],
   objectives: [
-    { id: 'cat-rate', text: 'Measure the rate of oxygen gas evolution over time using a gas syringe or water displacement.' },
-    { id: 'cat-definition', text: 'Verify experimentally that a catalyst alters rate without changing its mass or composition.' },
-    { id: 'cat-transition-metals', text: 'Explain catalytic activity of transition metals via variable oxidation states and vacant d-orbitals.' },
+    {
+      id: 'cat-rate',
+      text: 'Measure the rate of oxygen gas evolution over time using a gas syringe or water displacement.',
+    },
+    {
+      id: 'cat-definition',
+      text: 'Verify experimentally that a catalyst alters rate without changing its mass or composition.',
+    },
+    {
+      id: 'cat-transition-metals',
+      text: 'Explain catalytic activity of transition metals via variable oxidation states and vacant d-orbitals.',
+    },
   ],
 }
 
@@ -270,9 +362,18 @@ export const anionsLearning: ExperimentLearningContent = {
     'Students record diagnostic precipitate colors and gas odors according to classical qualitative inorganic analysis.',
   ],
   objectives: [
-    { id: 'anions-main-test', text: 'Perform primary test reactions by adding dilute HCl to unknown solid anion salts.' },
-    { id: 'anions-gas-identification', text: 'Identify characteristic evolved gases using limewater and acidified potassium dichromate.' },
-    { id: 'anions-confirmatory', text: 'Execute confirmatory silver nitrate and barium chloride precipitation tests.' },
+    {
+      id: 'anions-main-test',
+      text: 'Perform primary test reactions by adding dilute HCl to unknown solid anion salts.',
+    },
+    {
+      id: 'anions-gas-identification',
+      text: 'Identify characteristic evolved gases using limewater and acidified potassium dichromate.',
+    },
+    {
+      id: 'anions-confirmatory',
+      text: 'Execute confirmatory silver nitrate and barium chloride precipitation tests.',
+    },
   ],
 }
 
@@ -285,9 +386,18 @@ export const cationsLearning: ExperimentLearningContent = {
     'Excess reagent differentiates amphoteric aluminum hydroxide (which dissolves to form sodium meta-aluminate) from non-amphoteric transition hydroxides.',
   ],
   objectives: [
-    { id: 'cat-precipitates', text: 'Synthesize and identify gelatinous hydroxide precipitates for Cu²⁺, Fe²⁺, Fe³⁺, and Al³⁺.' },
-    { id: 'cat-amphoteric', text: 'Demonstrate amphoteric dissolution of aluminum hydroxide in excess strong base.' },
-    { id: 'cat-equations', text: 'Formulate ionic precipitation equations for analytical group detection.' },
+    {
+      id: 'cat-precipitates',
+      text: 'Synthesize and identify gelatinous hydroxide precipitates for Cu²⁺, Fe²⁺, Fe³⁺, and Al³⁺.',
+    },
+    {
+      id: 'cat-amphoteric',
+      text: 'Demonstrate amphoteric dissolution of aluminum hydroxide in excess strong base.',
+    },
+    {
+      id: 'cat-equations',
+      text: 'Formulate ionic precipitation equations for analytical group detection.',
+    },
   ],
 }
 
@@ -300,9 +410,18 @@ export const volumetricTitrationLearning: ExperimentLearningContent = {
     'Titration data is collected to concordancy and evaluated using the volumetric equation (Ma · Va / na = Mb · Vb / nb).',
   ],
   objectives: [
-    { id: 'vol-standard', text: 'Prepare an accurate primary standard solution using analytical balance and volumetric flask.' },
-    { id: 'vol-concordant', text: 'Perform multiple titration trials to achieve concordant titres within 0.1 mL.' },
-    { id: 'vol-calculation', text: 'Calculate the molarity, concentration in g/L, and percentage purity of the analyte.' },
+    {
+      id: 'vol-standard',
+      text: 'Prepare an accurate primary standard solution using analytical balance and volumetric flask.',
+    },
+    {
+      id: 'vol-concordant',
+      text: 'Perform multiple titration trials to achieve concordant titres within 0.1 mL.',
+    },
+    {
+      id: 'vol-calculation',
+      text: 'Calculate the molarity, concentration in g/L, and percentage purity of the analyte.',
+    },
   ],
 }
 
@@ -315,9 +434,18 @@ export const equilibriumLearning: ExperimentLearningContent = {
     'Adding excess reactant deepens the red color, while adding ammonium chloride shifts equilibrium in the reverse direction, visually confirming Le Chatelier’s principle.',
   ],
   objectives: [
-    { id: 'eq-dynamic', text: 'Describe dynamic chemical equilibrium where forward and reverse rates are equal.' },
-    { id: 'eq-le-chatelier', text: 'Predict and explain concentration shift directions using Le Chatelier’s principle.' },
-    { id: 'eq-colorimetry', text: 'Relate solution color intensity to equilibrium complex concentration.' },
+    {
+      id: 'eq-dynamic',
+      text: 'Describe dynamic chemical equilibrium where forward and reverse rates are equal.',
+    },
+    {
+      id: 'eq-le-chatelier',
+      text: 'Predict and explain concentration shift directions using Le Chatelier’s principle.',
+    },
+    {
+      id: 'eq-colorimetry',
+      text: 'Relate solution color intensity to equilibrium complex concentration.',
+    },
   ],
 }
 
@@ -330,10 +458,22 @@ export const daniellCellLearning: ExperimentLearningContent = {
     'Students measure the cell electromotive force (EMF) with a high-resistance digital voltmeter to verify the theoretical standard potential of +1.10 V.',
   ],
   objectives: [
-    { id: 'dan-assembly', text: 'Assemble half-cells and prime a potassium nitrate salt bridge to maintain electrical neutrality.' },
-    { id: 'dan-emf', text: 'Measure standard cell electromotive force (EMF) using a digital voltmeter.' },
-    { id: 'dan-half-reactions', text: 'Write oxidation, reduction, and overall cell reactions with IUPAC cell notation.' },
-    { id: 'dan-salt-bridge', text: 'Explain the essential role of the salt bridge in completing the circuit and preventing polarization.' },
+    {
+      id: 'dan-assembly',
+      text: 'Assemble half-cells and prime a potassium nitrate salt bridge to maintain electrical neutrality.',
+    },
+    {
+      id: 'dan-emf',
+      text: 'Measure standard cell electromotive force (EMF) using a digital voltmeter.',
+    },
+    {
+      id: 'dan-half-reactions',
+      text: 'Write oxidation, reduction, and overall cell reactions with IUPAC cell notation.',
+    },
+    {
+      id: 'dan-salt-bridge',
+      text: 'Explain the essential role of the salt bridge in completing the circuit and preventing polarization.',
+    },
   ],
 }
 
@@ -346,9 +486,18 @@ export const electrolysisLearning: ExperimentLearningContent = {
     'Students analyze the relationship between electrical charge passed and mass of deposited copper in accordance with Faraday’s laws of electrolysis.',
   ],
   objectives: [
-    { id: 'elec-cell', text: 'Construct an electrolytic cell with DC power source, ammeter, and electrodes.' },
-    { id: 'elec-electrodes', text: 'Distinguish anode (oxidation) and cathode (reduction) reactions in an electrolytic system.' },
-    { id: 'elec-faraday', text: 'State and apply Faraday’s first law relating deposit mass to electrical current and time.' },
+    {
+      id: 'elec-cell',
+      text: 'Construct an electrolytic cell with DC power source, ammeter, and electrodes.',
+    },
+    {
+      id: 'elec-electrodes',
+      text: 'Distinguish anode (oxidation) and cathode (reduction) reactions in an electrolytic system.',
+    },
+    {
+      id: 'elec-faraday',
+      text: 'State and apply Faraday’s first law relating deposit mass to electrical current and time.',
+    },
   ],
 }
 
@@ -361,10 +510,22 @@ export const organicDetectionLearning: ExperimentLearningContent = {
     'Evolved vapors are passed over white anhydrous copper(II) sulfate (which turns blue) and through clear limewater (which turns turbid), confirming hydrogen and carbon.',
   ],
   objectives: [
-    { id: 'org-apparatus', text: 'Assemble a hard-glass combustion tube connected to condensation and absorption vessels.' },
-    { id: 'org-detection-c', text: 'Confirm the presence of carbon through carbon dioxide formation and limewater turbidity.' },
-    { id: 'org-detection-h', text: 'Confirm the presence of hydrogen through water vapor condensation and copper sulfate hydration.' },
-    { id: 'org-equations', text: 'Write balanced equations for the oxidation of organic constituents by copper(II) oxide.' },
+    {
+      id: 'org-apparatus',
+      text: 'Assemble a hard-glass combustion tube connected to condensation and absorption vessels.',
+    },
+    {
+      id: 'org-detection-c',
+      text: 'Confirm the presence of carbon through carbon dioxide formation and limewater turbidity.',
+    },
+    {
+      id: 'org-detection-h',
+      text: 'Confirm the presence of hydrogen through water vapor condensation and copper sulfate hydration.',
+    },
+    {
+      id: 'org-equations',
+      text: 'Write balanced equations for the oxidation of organic constituents by copper(II) oxide.',
+    },
   ],
 }
 
@@ -377,10 +538,22 @@ export const ethylenePrepLearning: ExperimentLearningContent = {
     'Students test the unsaturated carbon-carbon double bond by observing rapid decolorization of reddish bromine water in carbon tetrachloride and alkaline potassium permanganate (Baeyer’s test).',
   ],
   objectives: [
-    { id: 'eth-prep', text: 'Assemble distillation glassware with thermometer and caustic wash bottle for gas generation.' },
-    { id: 'eth-dehydration', text: 'Explain the role of concentrated sulfuric acid as a dehydrating agent at 180°C.' },
-    { id: 'eth-bromine-test', text: 'Perform the bromine water addition test to detect alkene unsaturation.' },
-    { id: 'eth-baeyer-test', text: 'Conduct Baeyer’s test and explain oxidation to ethylene glycol.' },
+    {
+      id: 'eth-prep',
+      text: 'Assemble distillation glassware with thermometer and caustic wash bottle for gas generation.',
+    },
+    {
+      id: 'eth-dehydration',
+      text: 'Explain the role of concentrated sulfuric acid as a dehydrating agent at 180°C.',
+    },
+    {
+      id: 'eth-bromine-test',
+      text: 'Perform the bromine water addition test to detect alkene unsaturation.',
+    },
+    {
+      id: 'eth-baeyer-test',
+      text: 'Conduct Baeyer’s test and explain oxidation to ethylene glycol.',
+    },
   ],
 }
 
@@ -393,10 +566,22 @@ export const esterificationLearning: ExperimentLearningContent = {
     'Students detect the characteristic sweet, fruity aroma of the ester product and analyze esterification as a reversible condensation equilibrium.',
   ],
   objectives: [
-    { id: 'est-reaction', text: 'Synthesize an ester by heating a carboxylic acid and alcohol with sulfuric acid catalyst.' },
-    { id: 'est-neutralization', text: 'Use sodium carbonate solution to quench excess acid and isolate volatile ester aroma.' },
-    { id: 'est-mechanism', text: 'Write the esterification equilibrium equation and identify the role of the dehydrating catalyst.' },
-    { id: 'est-safety', text: 'Employ safe wafting technique to detect chemical odors without inhalation risk.' },
+    {
+      id: 'est-reaction',
+      text: 'Synthesize an ester by heating a carboxylic acid and alcohol with sulfuric acid catalyst.',
+    },
+    {
+      id: 'est-neutralization',
+      text: 'Use sodium carbonate solution to quench excess acid and isolate volatile ester aroma.',
+    },
+    {
+      id: 'est-mechanism',
+      text: 'Write the esterification equilibrium equation and identify the role of the dehydrating catalyst.',
+    },
+    {
+      id: 'est-safety',
+      text: 'Employ safe wafting technique to detect chemical odors without inhalation risk.',
+    },
   ],
 }
 
@@ -427,6 +612,8 @@ export const experimentLearningContentCatalog: Record<string, ExperimentLearning
   'exp-esterification-023': esterificationLearning,
 }
 
-export function getExperimentLearningContent(experimentId: string): ExperimentLearningContent | undefined {
+export function getExperimentLearningContent(
+  experimentId: string,
+): ExperimentLearningContent | undefined {
   return experimentLearningContentCatalog[experimentId]
 }

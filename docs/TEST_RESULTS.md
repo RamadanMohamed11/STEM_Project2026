@@ -237,3 +237,37 @@ Evidence (ignored): `artifacts/lab01-03-tests-final.log`, `lab01-03-typecheck-fi
 ### Scope and release limits
 
 No physical-phone/FPS certification or independent teacher approval is claimed. New activities work against the versioned frontend-only catalog. Hosted Planned/draft rows and the existing database simulation-ID constraint were not changed; production activation requires its separate reviewed release step. See LAB_01_SALT_REVIEW.md, LAB_02_VOLUME.md and LAB_03_INDICATORS.md for architecture, safety/model limits and publication requirements.
+
+## LAB-04–06 — Optics, titration and heat of solution (16 November 2026)
+
+Local implementation only. Canonical IDs, existing details/lab/results routes and the single lab renderer are reused. The local inventory is now **6 available / 17 unavailable**. Existing hosted publication rows, the hosted simulation-ID constraint, authentication and curriculum associations are unchanged.
+
+| Check | Actual result |
+| --- | --- |
+| `npm run typecheck` | Passed, exit 0 |
+| `npm run lint` | Passed, exit 0 |
+| `npm test` | **587/587 passed**, zero failures/skips/cancellations; **216.44s** |
+| `npm run build` | Passed, exit 0; Vite **1.79s**, existing large-chunk advisory |
+| `python tests/browserColloidsTitrationCalorimetry.py` | **26 checks passed**, 1440×900 and 375×900; zero console/page errors |
+| `python tests/browserLabReleaseReview.py` | **20 final checks passed**, both widths; zero console/page errors |
+| `python tests/browserVolumeIndicators.py` | **34 regression checks passed**, both widths; zero console/page errors |
+| `python tests/browserSaltMobileReview.py` | **3 regression checks passed**, 375px; zero page errors |
+| `python tests/browserSmartTransfers.py` | **248/251 assertions passed; exit 1; 842.38s**, three existing rendered-stream failures |
+
+The full suite includes five optics tests, six titration/calorimetry protocol/energy/session tests, and two graduation tests. Existing salt, liquid/hot-item undo-redo, persistence, chemistry, route, curriculum, quiz and account tests remain included. The corrected legacy titration core test now checks true equivalence versus the indicator endpoint and mass conservation instead of preserving incorrect old quantities. The legacy copper prototype test still passes, but that prototype is excluded from the canonical LAB-06 registry.
+
+The complete new browser flows use visible student controls and real engine actions, never seeded scientific stores. They require actual sample pours and correctly lit observations; controlled burette additions, swirling, a 30-model-second endpoint hold and two student readings; and two separate calorimeter water/baseline/solid/dissolution/final-reading trials. Results are derived from evidence-linked readings and real model quantities. Refresh, reset, supporting-page/Back/Forward navigation and per-experiment isolation are exercised. Late/rounded readings remain estimates.
+
+The final release review followed the printed-scale correction and the non-salt Free-mode selector correction. It verified direct lab URLs for all three activities, unknown/planned guards, one Canvas, no page overflow, reduced-motion keyboard mode controls, Escape/focus return on the mobile menu, the actual burette scale texture and real Free pours during a solid-addition step. The renderer was **Intel UHD / ANGLE Direct3D11**, not a physical phone or an FPS benchmark. Fine 0.1 mL ticks now use integer indices and proportional line weight: all six numbered tens (0–50) render without floating-point omissions or merged strokes.
+
+Screenshots in ignored `output/playwright/`: `lab04-colloid-{1440,375}.png` shows the light comparison and observation controls; `lab05-endpoint-{1440,375}.png` shows the pale-pink model endpoint and enlarged reading scale; `lab06-thermometer-{1440,375}.png` and `lab06-results-{1440,375}.png` show the separate trials and actual signed heat calculations. `lab-final-exp-{colloids-004,titration-005,heat-dissolution-006}-{1440,375}.png` is the final direct-route/viewport review. `lab05-real-scale-{1440,375}.png` is the exported live texture. Desktop preserves the full bench and inline header controls. At 375px, the title wraps within the compact header and the lower activity panel scrolls inside the viewport; no horizontal overflow was detected.
+
+Earlier attempts are not counted as final passes: an initial full Node run had two outdated catalog/model expectations (fixed, then independently verified); development reloads interrupted partial software-rendered browser pours; another browser helper expected Continue Experiment after completion (the real action is View Laboratory), and its console output needed UTF-8 for chemical subscripts. The complete corrected browser run reports the 26 checks above. A subsequent visual review caught the fine-scale tick/number issue; its correction has two Node tests and the separate final 20-check live review. The focused Free-mode helper uses the actual combobox role/name; its initial raw wrapping-label lookup was corrected. No console suppression, StrictMode removal or relaxed scientific assertions were used.
+
+The first salt attempt in this batch was stopped after its 45 selection checks to correct that printed-scale issue. Its owned process tree was stopped and its partial log retained as `artifacts/lab04-06-salt-interrupted.log`; it is not a completed regression result. The final salt rerun uses frozen source with HMR/watch disabled and no other heavy browser/Node test running.
+
+The completed salt run started **18:22:50 UTC** and ended **18:36:52 UTC**. All **45 selection/cancellation** and **16 reset/stale-tick** assertions passed. The real 100 mL / 5 g workflow reached validated completion with mouse stirring and conserved quantities. Three nonblocking visual assertions failed: stream-motion sampling at `material-transfer-2`, and a stream sampled outside flow at `material-transfer-4` and `material-transfer-12`. These remain failures, so the browser suite is **not all-pass**. A second complete post-reset workflow was explicitly skipped: only 111.1s remained against a measured 665.9s reserve. There was no final diagnostic-budget failure, no source change during execution, no page error and no cleanup error; port 5175 was released. Fresh evidence is preserved in `artifacts/lab04-06-salt-summary.json`.
+
+After this run, a selector-default correction confined to the non-salt `ActiveBenchLaboratory` keeps Free-mode liquid selectors on real liquid vessels when the current guided action uses a gram-based solid stock. Its focused browser check performs a real Free pour, verifies paused evidence/conflicting resume and resets. The salt workflow/controller and validated transfer implementation remain unchanged.
+
+Evidence: `artifacts/lab04-06-node-final.log`, `lab04-06-typecheck.log`, `lab04-06-lint.log`, `lab04-06-build.log`, `lab04-06-browser.json`, `lab04-06-release-review.json`, `lab04-06-volume-ph-regression.log`, `lab04-06-salt-mobile.log` and `lab04-06-salt-browser.log`. Existing Three.Clock/Rapier/SSR Three warnings remain documented. No teacher approval, official syllabus certification, hosted publication, push or deployment is claimed. Science/safety references and model limits are in [LAB04_06_IMPLEMENTATION.md](LAB04_06_IMPLEMENTATION.md).

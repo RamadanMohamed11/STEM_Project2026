@@ -8,9 +8,7 @@ interface StageParam {
   readonly highlights: readonly string[]
   readonly relatedInventoryIds: readonly string[]
   readonly processClassification?:
-    | 'physical-dissolution'
-    | 'chemical-reaction'
-    | 'measurement-technique'
+    'physical-dissolution' | 'chemical-reaction' | 'measurement-technique'
   readonly processBadgeLabel?: string
 }
 
@@ -94,7 +92,9 @@ function createSyllabusLearningStages(params: CreateStagesParams): ExperimentLea
           keyConcepts: ['chemical reagents', 'stoichiometry', 'solution properties'],
           futureAiPromptContext: {
             focusTopic: `Chemicals and reagents for ${params.experimentTitle}`,
-            scientificGuardrails: ['Adhere strictly to verified concentration and safety standards.'],
+            scientificGuardrails: [
+              'Adhere strictly to verified concentration and safety standards.',
+            ],
           },
         },
       },
@@ -273,7 +273,10 @@ export const liquidVolumeLearningStages = createSyllabusLearningStages({
     ],
     scientificExplanation:
       'No water is created by reading the scale. Transferring the water changes its container, not its total amount when no liquid spills.',
-    highlights: ['Beakers hold and mix; cylinders support more careful readings.','Your estimate and the exact model volume are different kinds of information.'],
+    highlights: [
+      'Beakers hold and mix; cylinders support more careful readings.',
+      'Your estimate and the exact model volume are different kinds of information.',
+    ],
     relatedInventoryIds: ['graduated-cylinder', 'beaker'],
     processClassification: 'measurement-technique',
   },
@@ -578,113 +581,112 @@ export const heatDissolutionLearningStages = createSyllabusLearningStages({
   experimentId: 'exp-heat-dissolution-006',
   experimentTitle: 'Measuring Heat of Solution in a Calorimeter',
   reactionClassificationNote:
-    'Enthalpy of solution (ΔH_sol) represents the net thermal energy exchanged during dissolution: ΔH_sol = ΔH_lattice (endothermic, bond breaking) + ΔH_hydration (exothermic, ion-dipole attraction).',
+    'Draft virtual comparison of two separate dissolution trials. NaOH releases heat; NH₄NO₃ absorbs heat. This is not a copper sulfate crystallization activity or a real preparation guide.',
   stage1: {
-    subtitle: 'Calorimeter vessel, precision thermometer, cylinder, and balance',
+    subtitle: 'Two insulated cups with lids and thermometers',
     summary:
-      'Set up an insulated coffee-cup calorimeter, precision laboratory thermometer (0.1°C), 100 mL graduated cylinder, and digital balance for measuring temperature changes.',
+      'Each solute has its own insulated cup, lid and model thermometer. A shared water stock supplies 100 mL to each cup.',
     steps: [
-      'Check that the polystyrene calorimeter lid fits snugly to prevent convective heat loss.',
-      'Mount the thermometer through the lid stopper so its bulb is suspended centrally without touching the bottom or walls.',
-      'Tare a weighing boat on the digital balance.',
+      'Identify the NaOH cup and the NH₄NO₃ cup.',
+      'Keep the two cups and solid portions separate.',
+      'Open a lid to add material; close it before recording a temperature.',
     ],
     scientificExplanation:
-      'Polystyrene foam provides an adiabatic boundary with low thermal conductivity and negligible calorimeter heat capacity, ensuring heat released or absorbed transfers almost entirely to the aqueous solvent.',
+      'Insulation slows heat exchange but does not stop it. An open lid increases exchange. The model includes solution heat capacity and a cup heat capacity of 10 J/°C.',
     highlights: [
-      'Calorimeter — Insulated reaction cup minimizing heat exchange with surroundings.',
-      'Thermometer — Calibrated to 0.1°C for detecting subtle thermal changes.',
-      'Graduated Cylinder — Measures exact 100 mL water solvent volume.',
+      'Model thermometer reads to 0.1 °C.',
+      'Lid and stirring controls affect the trial.',
+      'No perfect insulation or certified instrument accuracy is claimed.',
     ],
-    relatedInventoryIds: ['calorimeter', 'thermometer', 'graduated-cylinder', 'digital-balance', 'spatula'],
+    relatedInventoryIds: ['calorimeter', 'thermometer'],
   },
   stage2: {
-    subtitle: 'Solvent water and solid crystalline solutes (NaOH and NH₄NO₃)',
+    subtitle: 'Separate pre-weighed virtual portions',
     summary:
-      'Measure 100 mL of distilled water and weigh 4.0 g samples of sodium hydroxide pellets (exothermic dissolution) and ammonium nitrate crystals (endothermic dissolution).',
+      'Each trial uses 100 mL water and 4 g of one solute. NaOH and NH₄NO₃ must never be mixed.',
     steps: [
-      'Measure 100 mL of distilled water at thermal equilibrium with the laboratory.',
-      'Weigh 4.0 g of solid sodium hydroxide pellets using a clean, dry spatula.',
-      'Weigh 4.0 g of solid ammonium nitrate crystals.',
+      'Use the labeled pre-weighed 4 g NaOH portion only with its own cup.',
+      'Use the labeled pre-weighed 4 g NH₄NO₃ portion only with its own cup.',
+      'Real activities need teacher risk assessment and suitable eye, body and hand protection.',
     ],
     scientificExplanation:
-      'Solid NaOH dissolves with massive heat release because ion hydration energy greatly exceeds crystal lattice energy. Conversely, NH₄NO₃ absorbs heat because crystal lattice dissociation energy exceeds ion hydration energy.',
+      'NaOH is corrosive. Ammonium nitrate is an oxidizer and must be kept away from heat and contamination. Mixing ammonium salts with strong bases can release ammonia.',
     highlights: [
-      'Solvent: 100 mL distilled water (mass m = 100 g, c = 4.18 J/g·°C).',
-      'Exothermic Solute: 4.0 g NaOH pellets (ΔH_sol < 0).',
-      'Endothermic Solute: 4.0 g NH₄NO₃ crystals (ΔH_sol > 0).',
+      'Virtual portions are provided; weighing is not simulated.',
+      'Do not heat either trial.',
+      'Do not treat these controls as a real laboratory recipe.',
     ],
     relatedInventoryIds: [
       'distilled-water',
       'sodium-hydroxide-pellets',
       'ammonium-nitrate-crystals',
     ],
-    processClassification: 'chemical-reaction',
-    processBadgeLabel: 'Calorimetric Solutes',
+    processClassification: 'physical-dissolution',
+    processBadgeLabel: 'Separate Dissolution Trials',
   },
   stage3: {
-    subtitle: 'Solute addition, gentle continuous stirring, and peak temperature tracking',
+    subtitle: 'Water first, then baseline, then solid',
     summary:
-      'Transfer water to the calorimeter, record baseline temperature T₁, add the solid solute, seal immediately, stir gently, and track temperature until the maximum or minimum peak is reached.',
+      'Complete the NaOH trial, then repeat with a fresh separate NH₄NO₃ cup. Add solid to water, never water onto the solid.',
     steps: [
-      'Pour 100 mL of water into the calorimeter and record initial temperature T₁.',
-      'Add 4.0 g of NaOH pellets, replace lid immediately, and stir continuously with the glass stirrer.',
-      'Record temperature every 15 seconds until the peak temperature T₂ is attained.',
-      'Rinse calorimeter thoroughly, dry completely, and repeat procedure using 4.0 g of NH₄NO₃.',
+      'Open the first cup and pour in 100 mL water.',
+      'Close the lid and record the baseline thermometer reading.',
+      'Open the lid and add the 4 g virtual portion in 1 g additions to the water.',
+      'Close the lid and start stirring. Wait until all solid dissolves, then record the temperature near its maximum or minimum.',
+      'Repeat using the other solute and its separate cup.',
     ],
     scientificExplanation:
-      'Continuous stirring prevents local solute saturation and accelerates dissolution kinetics, ensuring peak temperature is reached before ambient heat exchange occurs.',
+      'Dissolution can begin before stirring. Stirring speeds it up in this model. Heat exchange continues, so a late reading moves back toward room temperature.',
     highlights: [
-      'Step 1: Record baseline water temperature T₁.',
-      'Step 2: Add solid and seal calorimeter immediately.',
-      'Step 3: Stir gently until temperature reaches maximum or minimum.',
-      'Step 4: Record extreme temperature T₂.',
+      'Both baseline and final readings are needed.',
+      'The NaOH cup warms; the NH₄NO₃ cup cools.',
+      'The app does not clean and reuse one cup between incompatible solutes.',
     ],
-    relatedInventoryIds: ['calorimeter', 'thermometer', 'spatula'],
+    relatedInventoryIds: ['calorimeter', 'thermometer'],
   },
   stage4: {
-    subtitle: 'Calculating heat exchanged (q) and molar enthalpy of solution (ΔH_sol)',
-    summary:
-      'Use q = mcΔT and ΔH_sol = -q/n to quantify molar enthalpy of solution for both compounds.',
+    subtitle: 'Calculate using solution and cup heat capacity',
+    summary: 'Use the actual recorded temperatures and solution mass to estimate heat of solution.',
     steps: [
-      'For NaOH: T₁ = 22.0°C, T₂ = 32.5°C; ΔT = +10.5°C; q = 100 g × 4.18 J/g·°C × 10.5°C = +4389 J = +4.39 kJ.',
-      'Calculate moles: n(NaOH) = 4.0 g / 40.0 g/mol = 0.10 mol; ΔH_sol = -q/n = -43.9 kJ/mol (exothermic).',
-      'For NH₄NO₃: T₁ = 22.0°C, T₂ = 15.8°C; ΔT = -6.2°C; q = 100 g × 4.18 J/g·°C × (-6.2°C) = -2592 J = -2.59 kJ.',
-      'Calculate moles: n(NH₄NO₃) = 4.0 g / 80.0 g/mol = 0.050 mol; ΔH_sol = -q/n = +51.8 kJ/mol (endothermic).',
+      'Calculate ΔT = final − baseline temperature.',
+      'Use q = (solution mass × 4.18 J/g·°C + 10 J/°C) × ΔT. A completed trial contains about 104 g of solution, not just 100 g of water.',
+      'Calculate moles from the dissolved solute mass and molar mass: NaOH 39.997 g/mol; NH₄NO₃ 80.043 g/mol.',
+      'Estimate ΔH = −q / moles; convert J to kJ.',
     ],
     scientificExplanation:
-      'The law of conservation of energy dictates q_solution + q_reaction = 0. When the water temperature rises (ΔT > 0), the dissolution process released energy (ΔH < 0).',
+      'The solution and cup gain the heat released by dissolution or supply the heat absorbed. Heat exchange and rounding make the result an estimate, not an exact reference value.',
     highlights: [
-      'NaOH Enthalpy: ΔT = +10.5°C · ΔH_sol ≈ -43.9 kJ/mol (exothermic).',
-      'NH₄NO₃ Enthalpy: ΔT = -6.2°C · ΔH_sol ≈ +51.8 kJ/mol (endothermic).',
-      'Formula: q = mcΔT and ΔH = -q / n.',
+      'NaOH: positive ΔT and negative ΔH.',
+      'NH₄NO₃: negative ΔT and positive ΔH.',
+      'Specific heat is approximated as 4.18 J/g·°C for both dilute solutions.',
     ],
     relatedInventoryIds: ['calorimeter', 'thermometer'],
     processClassification: 'measurement-technique',
-    processBadgeLabel: 'Enthalpy Calculation',
+    processBadgeLabel: 'Heat of Solution Estimate',
   },
   stage5: {
-    subtitle: 'Thermochemical equations and lattice versus hydration energy balance',
+    subtitle: 'Explain the opposite temperature changes',
     summary:
-      'Dissolving NaOH releases thermal energy into the solvent, while dissolving NH₄NO₃ absorbs thermal energy from the solvent. This confirms thermochemical principles.',
+      'Separating ions from a crystal takes energy. Hydrating those ions releases energy. The balance differs between solutes.',
     steps: [
-      'Write thermochemical equation for NaOH: NaOH(s) → Na⁺(aq) + OH⁻(aq), ΔH_sol = -43.9 kJ/mol.',
-      'Write thermochemical equation for NH₄NO₃: NH₄NO₃(s) → NH₄⁺(aq) + NO₃⁻(aq), ΔH_sol = +51.8 kJ/mol.',
-      'Explain that ΔH_sol depends on competition between endothermic lattice dissociation and exothermic hydration.',
+      'NaOH(s) → Na⁺(aq) + OH⁻(aq): exothermic dissolution.',
+      'NH₄NO₃(s) → NH₄⁺(aq) + NO₃⁻(aq): endothermic dissolution.',
+      'Compare your estimates with the model reference values: −44.51 kJ/mol for NaOH and +25.69 kJ/mol for NH₄NO₃ at 25 °C and infinite dilution.',
     ],
     scientificExplanation:
-      'In NaOH, small Na⁺ and OH⁻ ions possess strong electrostatic attraction to water dipoles, releasing large hydration enthalpy (|ΔH_hyd| > ΔH_lattice). In NH₄NO₃, polyatomic ions have lower charge density, so lattice energy exceeds hydration energy.',
+      'Reference enthalpies are simplified model inputs. Real enthalpies depend on temperature and concentration. Your finite-concentration trial and rounded readings need not reproduce infinite-dilution reference values.',
     highlights: [
-      'Exothermic Equation: NaOH(s) → Na⁺(aq) + OH⁻(aq), ΔH = -43.9 kJ/mol.',
-      'Endothermic Equation: NH₄NO₃(s) → NH₄⁺(aq) + NO₃⁻(aq), ΔH = +51.8 kJ/mol.',
-      'Safety: Solid NaOH is caustic and corrosive; avoid skin contact and rinse spills immediately.',
+      'Results depend on actual readings and reading time.',
+      'The model omits concentration-dependent heat capacity and enthalpy.',
+      'Draft demonstration content needs teacher review before institutional use.',
     ],
     relatedInventoryIds: [
       'distilled-water',
       'sodium-hydroxide-pellets',
       'ammonium-nitrate-crystals',
     ],
-    processClassification: 'chemical-reaction',
-    processBadgeLabel: 'Thermochemical Results',
+    processClassification: 'physical-dissolution',
+    processBadgeLabel: 'Dissolution Results',
   },
 })
 
@@ -1124,7 +1126,11 @@ export const halogenDisplacementLearningStages = createSyllabusLearningStages({
       'Iodine Extraction: Upper organic layer turns vivid violet/purple (I₂ liberated).',
       'Redox Ranking: Cl₂ displaces both Br⁻ and I⁻.',
     ],
-    relatedInventoryIds: ['chlorine-water', 'potassium-bromide-solution', 'potassium-iodide-solution'],
+    relatedInventoryIds: [
+      'chlorine-water',
+      'potassium-bromide-solution',
+      'potassium-iodide-solution',
+    ],
     processClassification: 'measurement-technique',
     processBadgeLabel: 'Organic Layer Data',
   },
@@ -1253,7 +1259,11 @@ export const conductivityLearningStages = createSyllabusLearningStages({
       'Weak Electrolyte: Faint bulb glow; brightness increases with dilution.',
       'Non-Electrolyte: Complete absence of bulb illumination.',
     ],
-    relatedInventoryIds: ['conductivity-apparatus', 'sodium-chloride-solution', 'dilute-acetic-acid'],
+    relatedInventoryIds: [
+      'conductivity-apparatus',
+      'sodium-chloride-solution',
+      'dilute-acetic-acid',
+    ],
     processClassification: 'measurement-technique',
     processBadgeLabel: 'Conductivity Table',
   },
@@ -1309,7 +1319,14 @@ export const sodiumWaterLearningStages = createSyllabusLearningStages({
       'Crucible Tongs — Ensures hands never come within direct reach of reacting metal.',
       'Filter Paper — Removes flammable mineral oil before water contact.',
     ],
-    relatedInventoryIds: ['safety-shield', 'crucible-tongs', 'knife', 'filter-paper', 'trough', 'test-tube'],
+    relatedInventoryIds: [
+      'safety-shield',
+      'crucible-tongs',
+      'knife',
+      'filter-paper',
+      'trough',
+      'test-tube',
+    ],
   },
   stage2: {
     subtitle: 'Paraffin-stored metallic sodium, distilled water, and phenolphthalein',
@@ -1480,7 +1497,13 @@ export const ammoniaPrepLearningStages = createSyllabusLearningStages({
       'Step 3: Test flask fullness with moist red litmus (turns blue).',
       'Step 4: Squeeze dropper into flask to launch the spectacular fountain.',
     ],
-    relatedInventoryIds: ['hard-glass-tube', 'bunsen-burner', 'round-bottom-flask', 'dropper', 'trough'],
+    relatedInventoryIds: [
+      'hard-glass-tube',
+      'bunsen-burner',
+      'round-bottom-flask',
+      'dropper',
+      'trough',
+    ],
   },
   stage4: {
     subtitle: 'Recording fountain vacuum dynamics and dramatic color transition',
@@ -2290,7 +2313,12 @@ export const electrolysisLearningStages = createSyllabusLearningStages({
       'DC Power Supply — Provides electrical energy to drive non-spontaneous reactions.',
       'Inert Graphite Electrodes — Resist chemical attack by chlorine gas.',
     ],
-    relatedInventoryIds: ['electrolytic-cell', 'dc-power-supply', 'carbon-electrodes', 'connecting-wires'],
+    relatedInventoryIds: [
+      'electrolytic-cell',
+      'dc-power-supply',
+      'carbon-electrodes',
+      'connecting-wires',
+    ],
   },
   stage2: {
     subtitle: 'Aqueous copper(II) chloride electrolyte and moist starch-iodide paper',
@@ -2402,7 +2430,13 @@ export const organicDetectionLearningStages = createSyllabusLearningStages({
       'Delivery Tube Bulb — Houses anhydrous CuSO₄ to intercept water vapor.',
       'Limewater Receiver — Captures carbon dioxide to form insoluble calcium carbonate.',
     ],
-    relatedInventoryIds: ['hard-glass-tube', 'bunsen-burner', 'clamp-stand', 'gas-delivery-tube', 'test-tube'],
+    relatedInventoryIds: [
+      'hard-glass-tube',
+      'bunsen-burner',
+      'clamp-stand',
+      'gas-delivery-tube',
+      'test-tube',
+    ],
   },
   stage2: {
     subtitle: 'Organic matter sample, black copper(II) oxide, anhydrous CuSO₄, and limewater',
@@ -2541,7 +2575,8 @@ export const ethylenePrepLearningStages = createSyllabusLearningStages({
     ],
   },
   stage2: {
-    subtitle: 'Ethanol, concentrated sulfuric acid, NaOH wash solution, Baeyer reagent, bromine water',
+    subtitle:
+      'Ethanol, concentrated sulfuric acid, NaOH wash solution, Baeyer reagent, bromine water',
     summary:
       'Absolute ethanol (C₂H₅OH), concentrated sulfuric acid (H₂SO₄, 98%), 20% NaOH solution, alkaline potassium permanganate (Baeyer’s reagent), and bromine dissolved in carbon tetrachloride or water.',
     steps: [
@@ -2603,11 +2638,7 @@ export const ethylenePrepLearningStages = createSyllabusLearningStages({
       'Bromine Result: Red-brown bromine color disappears completely (addition product formed).',
       'Diagnostic Sign: Rapid addition without light confirms unsaturated double bond (C=C).',
     ],
-    relatedInventoryIds: [
-      'alkaline-potassium-permanganate',
-      'bromine-water',
-      'gas-jar',
-    ],
+    relatedInventoryIds: ['alkaline-potassium-permanganate', 'bromine-water', 'gas-jar'],
     processClassification: 'measurement-technique',
     processBadgeLabel: 'Unsaturation Data',
   },

@@ -3,8 +3,6 @@ import { getCoreExperiment, resolveLaboratorySimulation } from './simulationRegi
 
 /** Content conflicts recorded in SCIENCE_REVIEW.md; neither prototype is a playable adapter. */
 const identityConflicts: Readonly<Record<string, string>> = {
-  'exp-heat-dissolution-006':
-    'The core describes crystallization, while the catalog describes calorimetry.',
   'exp-oxides-009':
     'The core describes carbonate and acid, while the catalog describes oxide comparisons.',
 }

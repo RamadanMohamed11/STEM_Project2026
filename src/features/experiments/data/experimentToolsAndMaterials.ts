@@ -14,37 +14,46 @@ export const saltDissolutionToolsAndMaterials: ExperimentToolsAndMaterialsData =
       name: 'Beaker',
       purpose: 'Holds the water solvent and provides space for adding and stirring the solid salt.',
       specification: '250 mL Borosilicate Glass',
-      safetyNote: 'Inspect for chips or cracks before use. Support by the body and base when handling.',
+      safetyNote:
+        'Inspect for chips or cracks before use. Support by the body and base when handling.',
     }),
     resolveToolItem('graduated-cylinder', {
       name: 'Graduated Cylinder',
       purpose: 'Measures exactly 100 mL of water before transferring it into the reaction beaker.',
       specification: '100 mL Calibrated Glass',
-      safetyNote: 'Always read the bottom of the curved meniscus at eye level on a flat, level surface.',
+      safetyNote:
+        'Always read the bottom of the curved meniscus at eye level on a flat, level surface.',
     }),
     resolveToolItem('stirring-rod', {
       name: 'Glass Stirring Rod',
       purpose: 'Helps mix liquids and speeds up the dissolution of solid salt crystals in water.',
       specification: 'Solid Borosilicate Glass',
-      safetyNote: 'Stir gently in circular motions without striking the glass bottom or sides of the beaker.',
+      safetyNote:
+        'Stir gently in circular motions without striking the glass bottom or sides of the beaker.',
     }),
     resolveToolItem('digital-balance', {
       name: 'Digital Balance',
-      purpose: 'Measures the net mass of sodium chloride placed in the tared weighing boat (5.00 g).',
+      purpose:
+        'Measures the net mass of sodium chloride placed in the tared weighing boat (5.00 g).',
       specification: 'Two-decimal electronic balance (0.01 g precision)',
-      safetyNote: 'Tare the balance with the empty weighing boat before adding crystals; keep the pan dry.',
+      safetyNote:
+        'Tare the balance with the empty weighing boat before adding crystals; keep the pan dry.',
     }),
     resolveToolItem('spatula', {
       name: 'Laboratory Spatula',
-      purpose: 'Transfers small portions of solid sodium chloride cleanly from the reagent bottle into the weighing boat.',
+      purpose:
+        'Transfers small portions of solid sodium chloride cleanly from the reagent bottle into the weighing boat.',
       specification: 'Stainless Steel Scoop Spatula',
-      safetyNote: 'Use only clean, dry spatulas. Never return excess chemical powder to the stock jar.',
+      safetyNote:
+        'Use only clean, dry spatulas. Never return excess chemical powder to the stock jar.',
     }),
     resolveToolItem('weighing-boat', {
       name: 'Weighing Boat',
-      purpose: 'Contains the scooped salt crystals during weighing and flexes easily to pour them into the beaker.',
+      purpose:
+        'Contains the scooped salt crystals during weighing and flexes easily to pour them into the beaker.',
       specification: 'Polystyrene shallow weighing dish',
-      safetyNote: 'Ensure the dish is completely dry before adding powders to avoid sticking or chemical clumps.',
+      safetyNote:
+        'Ensure the dish is completely dry before adding powders to avoid sticking or chemical clumps.',
     }),
   ],
   materials: [
@@ -387,48 +396,74 @@ export const titrationToolsAndMaterials: ExperimentToolsAndMaterialsData = {
 export const heatDissolutionToolsAndMaterials: ExperimentToolsAndMaterialsData = {
   experimentId: 'exp-heat-dissolution-006',
   reviewStatus: 'draft',
+  measurementDisclaimer:
+    'Model sensor resolution is 0.1 °C. Heat estimates include 104 g final solution and 10 J/°C cup heat capacity. Heat exchange and reading time affect results; no temperature is guaranteed.',
   tools: [
     resolveToolItem('calorimeter', {
-      name: 'Coffee-Cup Calorimeter',
-      purpose: 'Minimizes heat exchange with the surroundings during salt dissolution.',
-      specification: 'Nested Polystyrene Cups with Foam Lid',
+      name: 'Two Separate Insulated Cups',
+      purpose: 'Compare two solutes without mixing them.',
+      specification: '250 mL capacity each; vented removable lid and stirrer',
     }),
     resolveToolItem('thermometer', {
-      name: 'Precision Digital Thermometer',
-      purpose: 'Records initial water temperature and maximum/minimum temperature after dissolution.',
-      specification: '-10°C to +110°C Digital Thermocouple Probe',
-      safetyNote: 'Do not use the thermometer as a stirring rod; handle probe gently.',
+      name: 'Model Thermometer',
+      purpose: 'Read initial and post-dissolution temperatures.',
+      specification: '0.1 °C display; not certified accuracy',
     }),
-    resolveToolItem('digital-balance', {
-      name: 'Digital Balance',
-      purpose: 'Weighs 8.00 g of solid ammonium nitrate solute.',
-      specification: '0.01 g Precision Balance',
+    resolveToolItem('beaker', {
+      name: 'Water Stock Beaker',
+      purpose: 'Supply 100 mL to each trial.',
+      specification: '220 mL starting stock',
+    }),
+    resolveToolItem('spatula', {
+      name: 'Virtual Solid-Portion Control',
+      purpose:
+        'Add pre-weighed 1 g portions; this activity does not simulate a balance measurement.',
     }),
   ],
   materials: [
     {
-      id: 'ammonium-nitrate',
-      name: 'Ammonium Nitrate',
-      formula: 'NH₄NO₃',
+      id: 'sodium-hydroxide-solid',
+      name: 'Pre-weighed Sodium Hydroxide',
+      formula: 'NaOH(s)',
       visual: 'sodium-chloride',
-      physicalAppearance: 'White crystalline solid granules',
+      physicalAppearance: 'White solid model portion',
       role: 'Solute',
-      purpose: 'Dissolves endothermically, absorbing heat from water and lowering temperature.',
-      stockQuantity: { amount: 100, unit: 'g', label: 'Solid Reagent' },
-      requiredQuantity: { amount: 8, unit: 'g', label: 'Solute Weighed' },
-      safetyNotes: ['Strong oxidizer; keep away from organic combustibles and open heat.'],
+      purpose: 'Dissolve in the first water-filled cup to study an exothermic change.',
+      stockQuantity: { amount: 4, unit: 'g', label: 'Prepared Virtual Portion' },
+      requiredQuantity: { amount: 4, unit: 'g', label: 'Total Trial Solute' },
+      hazards: ['corrosive'],
+      safetyNotes: [
+        'Corrosive; dissolution releases heat. In real work, only follow teacher-approved instructions; add solid slowly to water, never water onto solid. Avoid dust and contact. Never mix with ammonium salts.',
+      ],
+    },
+    {
+      id: 'ammonium-nitrate',
+      name: 'Pre-weighed Ammonium Nitrate',
+      formula: 'NH₄NO₃(s)',
+      visual: 'sodium-chloride',
+      physicalAppearance: 'White solid model portion',
+      role: 'Solute',
+      purpose: 'Dissolve in a separate water-filled cup to study an endothermic change.',
+      stockQuantity: { amount: 4, unit: 'g', label: 'Prepared Virtual Portion' },
+      requiredQuantity: { amount: 4, unit: 'g', label: 'Total Trial Solute' },
+      hazards: ['oxidizer', 'irritant'],
+      safetyNotes: [
+        'Oxidizer and irritant. Keep away from heat, combustible materials and contamination. Never mix with the sodium hydroxide trial. Real handling and waste require a teacher-reviewed risk assessment and supplier instructions.',
+      ],
     },
     {
       id: 'water',
-      name: 'Distilled Water',
-      formula: 'H₂O',
+      name: 'Water',
+      formula: 'H₂O(l)',
       visual: 'water',
-      physicalAppearance: 'Clear, colorless liquid at room temperature',
+      physicalAppearance: 'Clear water model',
       role: 'Solvent',
-      purpose: 'Absorbs heat energy as the crystal lattice breaks apart.',
-      stockQuantity: { amount: 500, unit: 'mL', label: 'Water Stock' },
-      requiredQuantity: { amount: 100, unit: 'mL', label: 'Calorimeter Charge' },
-      safetyNotes: ['Standard non-hazardous solvent.'],
+      purpose: 'Receive the solute separately in each cup.',
+      stockQuantity: { amount: 220, unit: 'mL', label: 'Starting Water Stock' },
+      requiredQuantity: { amount: 100, unit: 'mL', label: 'Water per Trial' },
+      safetyNotes: [
+        'Use separate clean apparatus for the two trials. Do not treat a virtual quantity as permission for independent real laboratory work.',
+      ],
     },
   ],
 }
@@ -499,7 +534,8 @@ export const flameTestsToolsAndMaterials: ExperimentToolsAndMaterialsData = {
     }),
     resolveToolItem('platinum-wire', {
       name: 'Platinum / Nichrome Wire Loop',
-      purpose: 'Holds small chemical crystal samples directly in the flame without imparting background color.',
+      purpose:
+        'Holds small chemical crystal samples directly in the flame without imparting background color.',
       specification: 'Platinum Wire (0.5 mm diameter) in Glass Holder',
       safetyNote: 'Wire becomes incandescently hot; allow to cool on heatproof mat.',
     }),
@@ -579,7 +615,9 @@ export const oxidesToolsAndMaterials: ExperimentToolsAndMaterialsData = {
       purpose: 'Burns with brilliant white light to form basic magnesium oxide (MgO).',
       stockQuantity: { amount: 20, unit: 'g', label: 'Ribbon Roll' },
       requiredQuantity: { amount: 0.5, unit: 'g', label: 'Combustion Strip' },
-      safetyNotes: ['Flammable solid; do not look directly at the intense burning magnesium flame.'],
+      safetyNotes: [
+        'Flammable solid; do not look directly at the intense burning magnesium flame.',
+      ],
     },
     {
       id: 'sulfur-powder',
@@ -617,7 +655,8 @@ export const halogenDisplacementToolsAndMaterials: ExperimentToolsAndMaterialsDa
   tools: [
     resolveToolItem('test-tube', {
       name: 'Test Tubes with Stoppers',
-      purpose: 'Allows mixing aqueous halides with chlorine and extracting free halogens into solvent.',
+      purpose:
+        'Allows mixing aqueous halides with chlorine and extracting free halogens into solvent.',
       specification: '20 × 150 mm Rimless Tubes with Neoprene Stoppers',
     }),
     resolveToolItem('dropper', {
@@ -663,7 +702,9 @@ export const halogenDisplacementToolsAndMaterials: ExperimentToolsAndMaterialsDa
       purpose: 'Extracts non-polar halogens into an upper organic layer (Br₂ orange, I₂ violet).',
       stockQuantity: { amount: 100, unit: 'mL', label: 'Solvent Bottle' },
       requiredQuantity: { amount: 4, unit: 'mL', label: 'Extraction Phase' },
-      safetyNotes: ['Highly flammable liquid and vapor. Keep away from heat, sparks, and open flame.'],
+      safetyNotes: [
+        'Highly flammable liquid and vapor. Keep away from heat, sparks, and open flame.',
+      ],
     },
   ],
 }
@@ -677,7 +718,8 @@ export const conductivityToolsAndMaterials: ExperimentToolsAndMaterialsData = {
   tools: [
     resolveToolItem('conductivity-apparatus', {
       name: 'Conductivity Apparatus',
-      purpose: 'Completes an electrical circuit through test liquid to indicate mobile ion concentration.',
+      purpose:
+        'Completes an electrical circuit through test liquid to indicate mobile ion concentration.',
       specification: '6 V DC Circuit with Graphite Electrodes & 6 V Incandescent Bulb',
       safetyNote: 'Disconnect power supply before rinsing or touching electrode surfaces.',
     }),
@@ -695,7 +737,8 @@ export const conductivityToolsAndMaterials: ExperimentToolsAndMaterialsData = {
       visual: 'water',
       physicalAppearance: 'Clear, colorless liquid solution',
       role: 'Reagent',
-      purpose: 'Demonstrates a strong electrolyte where mobile ions cause bright lamp illumination.',
+      purpose:
+        'Demonstrates a strong electrolyte where mobile ions cause bright lamp illumination.',
       stockQuantity: { amount: 200, unit: 'mL', label: 'Electrolyte Supply' },
       requiredQuantity: { amount: 50, unit: 'mL', label: 'Cell Volume' },
       safetyNotes: ['Non-hazardous common salt solution.'],
@@ -738,7 +781,8 @@ export const sodiumWaterToolsAndMaterials: ExperimentToolsAndMaterialsData = {
       name: 'Polycarbonate Safety Blast Shield',
       purpose: 'Protects students and instructor from potential corrosive splashes or sparks.',
       specification: '6 mm Heavy Polycarbonate Bench Shield',
-      safetyNote: 'Position shield securely between reaction vessel and all personnel before adding sodium.',
+      safetyNote:
+        'Position shield securely between reaction vessel and all personnel before adding sodium.',
     }),
     resolveToolItem('beaker', {
       name: 'Large Glass Trough / Beaker',
@@ -749,7 +793,8 @@ export const sodiumWaterToolsAndMaterials: ExperimentToolsAndMaterialsData = {
       name: 'Laboratory Forceps / Tweezers',
       purpose: 'Transfers metallic sodium without any direct skin contact.',
       specification: '150 mm Stainless Steel Forceps',
-      safetyNote: 'Never touch sodium metal with bare fingers; moisture on skin causes severe alkali burns.',
+      safetyNote:
+        'Never touch sodium metal with bare fingers; moisture on skin causes severe alkali burns.',
     }),
   ],
   materials: [
@@ -763,7 +808,9 @@ export const sodiumWaterToolsAndMaterials: ExperimentToolsAndMaterialsData = {
       purpose: 'Reacts violently with water to produce sodium hydroxide and hydrogen gas.',
       stockQuantity: { amount: 25, unit: 'g', label: 'Stored under Kerosene' },
       requiredQuantity: { amount: 0.1, unit: 'g', label: 'Pea-Sized Piece' },
-      safetyNotes: ['Water-reactive solid. Catches fire in water. Blot mineral oil dry with filter paper before use.'],
+      safetyNotes: [
+        'Water-reactive solid. Catches fire in water. Blot mineral oil dry with filter paper before use.',
+      ],
     },
     {
       id: 'distilled-water',
@@ -801,9 +848,11 @@ export const ammoniaPrepToolsAndMaterials: ExperimentToolsAndMaterialsData = {
   tools: [
     resolveToolItem('round-bottom-flask', {
       name: 'Round-Bottom Reaction Flask',
-      purpose: 'Contains the dry solid mixture of ammonium chloride and slaked lime during heating.',
+      purpose:
+        'Contains the dry solid mixture of ammonium chloride and slaked lime during heating.',
       specification: '250 mL Pyrex Round-Bottom Flask',
-      safetyNote: 'Clamp flask tilted slightly downward toward the neck to prevent condensed water flowing onto hot glass.',
+      safetyNote:
+        'Clamp flask tilted slightly downward toward the neck to prevent condensed water flowing onto hot glass.',
     }),
     resolveToolItem('gas-delivery-tube', {
       name: 'Drying Tower & Inverted Delivery Tube',
@@ -911,7 +960,8 @@ export const anionsToolsAndMaterials: ExperimentToolsAndMaterialsData = {
     }),
     resolveToolItem('gas-delivery-tube', {
       name: 'Bent Gas Delivery Tube',
-      purpose: 'Channels evolved CO₂ gas directly into clear limewater without atmospheric dilution.',
+      purpose:
+        'Channels evolved CO₂ gas directly into clear limewater without atmospheric dilution.',
       specification: 'Right-Angle Delivery Tube',
     }),
   ],
@@ -1264,7 +1314,8 @@ export const organicDetectionToolsAndMaterials: ExperimentToolsAndMaterialsData 
   tools: [
     resolveToolItem('hard-glass-tube', {
       name: 'Hard Glass Combustion Tube with Clamp',
-      purpose: 'Contains the mixture of organic substance and black copper(II) oxide during heating.',
+      purpose:
+        'Contains the mixture of organic substance and black copper(II) oxide during heating.',
       specification: 'Ignition Tube with Heat-Resistant Clamp',
       safetyNote: 'Ensure tube is completely dry; thermal shock can shatter cold damp glass.',
     }),
@@ -1330,7 +1381,8 @@ export const ethylenePrepToolsAndMaterials: ExperimentToolsAndMaterialsData = {
       name: 'Distillation Generating Flask with Thermometer',
       purpose: 'Contains ethanol and concentrated H₂SO₄ heated precisely at 180°C.',
       specification: '250 mL Two-Neck Flask with 0–250°C Thermometer',
-      safetyNote: 'Maintain temperature strictly between 170°C and 180°C to avoid ether formation at 140°C.',
+      safetyNote:
+        'Maintain temperature strictly between 170°C and 180°C to avoid ether formation at 140°C.',
     }),
     resolveToolItem('wash-bottle', {
       name: 'Gas Washing Bottle',
@@ -1366,7 +1418,9 @@ export const ethylenePrepToolsAndMaterials: ExperimentToolsAndMaterialsData = {
       purpose: 'Dehydrating agent that removes elements of water from ethanol at 180°C.',
       stockQuantity: { amount: 250, unit: 'mL', label: 'Concentrated Acid' },
       requiredQuantity: { amount: 60, unit: 'mL', label: 'Flask Charge' },
-      safetyNotes: ['Extremely corrosive; causes severe skin burns and eye damage. Add acid slowly to alcohol with cooling.'],
+      safetyNotes: [
+        'Extremely corrosive; causes severe skin burns and eye damage. Add acid slowly to alcohol with cooling.',
+      ],
     },
     {
       id: 'bromine-water',
@@ -1398,7 +1452,8 @@ export const esterificationToolsAndMaterials: ExperimentToolsAndMaterialsData = 
     }),
     resolveToolItem('test-tube', {
       name: 'Reaction Test Tube with Beaker',
-      purpose: 'Hosts esterification condensation, then decants into sodium carbonate for odor inspection.',
+      purpose:
+        'Hosts esterification condensation, then decants into sodium carbonate for odor inspection.',
       specification: '25 × 150 mm Hard Glass Tube and 250 mL Beaker',
     }),
     resolveToolItem('dropper', {
@@ -1439,7 +1494,8 @@ export const esterificationToolsAndMaterials: ExperimentToolsAndMaterialsData = 
       visual: 'water',
       physicalAppearance: 'Dense, oily liquid',
       role: 'Catalyst',
-      purpose: 'Catalyzes esterification and absorbs water of condensation to shift equilibrium forward.',
+      purpose:
+        'Catalyzes esterification and absorbs water of condensation to shift equilibrium forward.',
       stockQuantity: { amount: 50, unit: 'mL', label: 'Catalyst Bottle' },
       requiredQuantity: { amount: 1, unit: 'mL', label: 'Catalytic Drops' },
       safetyNotes: ['Causes severe chemical burns. Handle with extreme care.'],
@@ -1451,7 +1507,8 @@ export const esterificationToolsAndMaterials: ExperimentToolsAndMaterialsData = 
       visual: 'water',
       physicalAppearance: 'Clear aqueous quenching solution (1.0 M)',
       role: 'Reagent',
-      purpose: 'Neutralizes excess unreacted acetic and sulfuric acids so the fruity ester smell is pure.',
+      purpose:
+        'Neutralizes excess unreacted acetic and sulfuric acids so the fruity ester smell is pure.',
       stockQuantity: { amount: 250, unit: 'mL', label: 'Quench Solution' },
       requiredQuantity: { amount: 25, unit: 'mL', label: 'Quench Beaker' },
       safetyNotes: ['Releases harmless carbon dioxide effervescence upon acid addition.'],
