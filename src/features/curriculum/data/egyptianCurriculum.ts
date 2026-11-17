@@ -711,17 +711,23 @@ const rawEgyptianExperiments: readonly Experiment[] = [
     slug: 'preparation-ammonia-gas-fountain-experiment',
     title: 'Preparation of Ammonia Gas and Fountain Experiment',
     shortDescription:
-      'Prepare ammonia gas by heating ammonium chloride with slaked lime, then demonstrate its high solubility with the ammonia fountain experiment.',
+      'Follow a vented virtual ammonia collection and explain a pressure-driven water fountain with residual air.',
     categoryId: 'chemistry',
     difficulty: 'advanced',
     estimatedDurationMinutes: 25,
-    status: 'planned',
+    status: 'demo',
     illustration: 'ph-indicators',
     safety: {
       level: 'high',
+      hazards: ['toxic-gas', 'corrosive', 'hot-surface', 'flammable'],
       requiresSupervision: true,
-      note: 'Ammonia is a pungent, toxic, and respiratory-irritant gas. Ensure gas-tight glassware joints and conduct inside a chemical fume hood.',
-      recommendedPpe: ['Chemical splash goggles', 'Nitrile gloves', 'Fume hood ventilation'],
+      note: 'Virtual teacher demonstration only. Never deliberately inhale ammonia, heat a sealed system or connect water to an active generator. Real apparatus, extraction, glass and waste need specialist review.',
+      recommendedPpe: [
+        'Chemical splash goggles',
+        'Laboratory coat',
+        'Working fume hood',
+        'Teacher-selected chemical and heat protection',
+      ],
     },
   },
 

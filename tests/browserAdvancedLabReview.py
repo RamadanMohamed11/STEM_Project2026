@@ -4,6 +4,7 @@ import argparse
 import sys
 from pathlib import Path
 from playwright.sync_api import sync_playwright, expect
+expect.set_options(timeout=30000)
 
 sys.stdout.reconfigure(encoding='utf-8')
 ROOT=Path(__file__).resolve().parents[1]

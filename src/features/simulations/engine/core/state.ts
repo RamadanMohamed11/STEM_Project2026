@@ -9,6 +9,7 @@ import type {
   QuantityUnit,
   SubstanceDefinition,
 } from './types.ts'
+import { freshGasApparatus } from './gasApparatus.ts'
 
 /** Amounts below this are treated as zero and removed (avoids float dust). */
 export const AMOUNT_EPSILON = 1e-9
@@ -36,7 +37,12 @@ export function createInitialLabState(definition: ChemistryDefinition): LabState
       temperatureC: container.initialTemperatureC ?? definition.ambientTemperatureC,
     }
   }
-  return { containers, timeS: 0, ...(definition.trackReleasedGas ? { releasedGasG: {} } : {}) }
+  return {
+    containers,
+    timeS: 0,
+    ...(definition.trackReleasedGas ? { releasedGasG: {} } : {}),
+    ...(definition.gasApparatus ? { gasApparatus: freshGasApparatus() } : {}),
+  }
 }
 
 export function amountOf(state: LabState, containerId: string, substanceId: string) {

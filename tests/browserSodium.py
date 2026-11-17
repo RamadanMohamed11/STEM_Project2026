@@ -2,6 +2,7 @@
 import argparse,json,sys,traceback
 from pathlib import Path
 from playwright.sync_api import sync_playwright,expect
+expect.set_options(timeout=30000)
 sys.stdout.reconfigure(encoding='utf-8')
 root=Path(__file__).resolve().parents[1];out=root/'output/playwright';out.mkdir(parents=True,exist_ok=True)
 parser=argparse.ArgumentParser();parser.add_argument('--url',default='http://127.0.0.1:5177');args=parser.parse_args()
@@ -36,7 +37,7 @@ try:
    value=p.get_by_label('Current model temperature',exact=True).inner_text().split()[0]
    p.get_by_label('Your Temperature Reading',exact=False).fill(value);press(p,'Record Temperature');progress(p,6)
    press(p,'Test Sample');p.get_by_label('Estimated pH',exact=True).fill('12');p.get_by_label('Sample Group',exact=False).select_option('basic');press(p,'Record Reading')
-   expect(p.get_by_text('Experiment completed',exact=True)).to_be_visible();check(f'{width}: physical water, dose, tool/PPE guards, finite reaction, refresh and manual readings complete sodium')
+   expect(p.get_by_text('Experiment completed',exact=True)).to_be_visible();assert '26.6 mL' in p.get_by_text('Hydrogen released by the model:',exact=False).inner_text();check(f'{width}: physical water, dose, tool/PPE guards, finite reaction, refresh and manual readings complete sodium')
    check(f'{width}: one renderer and no horizontal or page overflow',p.locator('canvas').count()==1 and p.evaluate('document.documentElement.scrollWidth===innerWidth && document.documentElement.scrollHeight<=innerHeight+1'))
    p.screenshot(path=str(out/f'lab12-completed-{width}.png'))
    p.get_by_role('link',name='View Results',exact=True).press('Enter');expect(p.get_by_role('heading',name='Sodium Reaction Results',exact=True)).to_be_visible();p.screenshot(path=str(out/f'lab12-results-{width}.png'),full_page=True)

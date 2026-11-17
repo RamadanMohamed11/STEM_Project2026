@@ -1,6 +1,7 @@
 import type { BenchAdapterSession } from '../state/benchAdapterSession'
 import { benchControlClass as control } from '../lib/benchControlClass'
 import { useBenchLiquidsStore } from '../state/useBenchLiquidsStore'
+import { idealGasVolumeMl } from '../engine/core/gasApparatus'
 
 export function SodiumControls({ session }: { session: BenchAdapterSession }) {
   const n = session.adapter.sodium!,
@@ -33,9 +34,8 @@ export function SodiumControls({ session }: { session: BenchAdapterSession }) {
         in water: {(lab.containers[n.vesselId]?.contents['sodium-metal'] ?? 0).toFixed(3)} g.
       </p>
       <p>
-        Hydrogen released by the model:{' '}
-        {(((gas / 2.016) * 8.314462618 * 298.15) / 101.325).toFixed(1)} mL at 25 °C and 1 atm. This
-        is a gas-amount estimate, not a collected volume.
+        Hydrogen released by the model: {idealGasVolumeMl(gas, 2.016).toFixed(1)} mL at 25 °C and 1
+        atm. This is a gas-amount estimate, not a collected volume.
       </p>
       <p className="text-xs text-white/80">
         The model couples finite reactants, gas release and heat. The moving piece is illustrative;

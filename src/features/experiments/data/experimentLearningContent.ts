@@ -337,24 +337,30 @@ export const sodiumWaterLearning: ExperimentLearningContent = {
 export const ammoniaPrepLearning: ExperimentLearningContent = {
   reviewStatus: 'draft',
   about: [
-    'Prepare dry ammonia gas by heating ammonium chloride with slaked lime, drying the gas over quicklime, and collecting it by inverted displacement of air.',
-    'The classic ammonia fountain experiment demonstrates both the immense aqueous solubility of ammonia and its alkaline reaction in water.',
-    'Water injected into an inverted ammonia flask dissolves the gas instantly, causing an atmospheric pressure surge that drives a vivid blue litmus fountain.',
+    'A prepared ammonium salt and alkali release colorless ammonia through a calcium oxide drying tube into a dry flask. Displaced gas goes to a virtual hood. Never deliberately smell ammonia.',
+    'Stop heating and isolate the generator to its hood outlet before connecting the water reservoir. An initial water injection dissolves some ammonia and lowers pressure.',
+    'Outside air pressure pushes more water into the flask. More ammonia dissolves as water enters; residual air limits filling. Dissolved ammonia forms a weakly alkaline solution.',
   ],
   objectives: [
     {
-      id: 'amm-prep',
-      text: 'Assemble apparatus for heating dry solids and collecting less dense gases.',
+      id: 'ammonia-1',
+      text: 'Identify the generator, dryer, collection flask and safe vent path.',
     },
     {
-      id: 'amm-drying',
-      text: 'Explain why quicklime (CaO) is used as a drying agent instead of concentrated H₂SO₄.',
+      id: 'ammonia-2',
+      text: 'Explain why calcium oxide removes water vapour and why ammonia is not collected over water.',
     },
     {
-      id: 'amm-fountain',
-      text: 'Conduct the fountain experiment to demonstrate high solubility and alkalinity.',
+      id: 'ammonia-3',
+      text: 'Connect gas dissolution, lower pressure and water entering the flask.',
+    },
+    {
+      id: 'ammonia-4',
+      text: 'Use indicator evidence to identify a weakly alkaline ammonia solution.',
     },
   ],
+  modelNote:
+    'Draft virtual teacher demonstration using the owner-approved vented generator → CaO dryer → dry 250 mL flask → virtual hood arrangement. Supplied model charges are 1.00 g NH₄Cl, 1.00 g Ca(OH)₂ and 1.20 g CaO; they are not a student preparation recipe. Warming, mixed displacement, linear gas/water partition and pressure-driven flow are illustrative, not calibrated kinetics. Residual air remains. Real apparatus, ventilation, glass strength, heating and waste require teacher review. No official syllabus approval is claimed.',
 }
 
 /** 14. Catalytic Decomposition of Hydrogen Peroxide (Grade 3 Term 1) */

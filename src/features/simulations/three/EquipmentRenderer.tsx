@@ -49,7 +49,12 @@ export function EquipmentRenderer({
         : 0) +
       (benchSession?.adapter.flame?.loopId === entry.id && benchSession.flameInPosition()
         ? 0.55
-        : 0),
+        : 0) +
+      (benchSession?.adapter.ammonia?.generatorId === entry.id
+        ? 0.75
+        : benchSession?.adapter.ammonia?.collectorId === entry.id
+          ? 1.2
+          : 0),
   )
   const waterMl = useSaltSimulationStore((state) =>
     entry.id === 'water' || entry.id === 'beaker' || entry.id === 'graduated-cylinder'
@@ -83,7 +88,8 @@ export function EquipmentRenderer({
   )
   const benchTint = useBenchLiquidsStore((state) =>
     (benchSession?.adapter.titration?.flaskId === entry.id ||
-      benchSession?.adapter.sodium?.vesselId === entry.id) &&
+      benchSession?.adapter.sodium?.vesselId === entry.id ||
+      benchSession?.adapter.ammonia?.collectorId === entry.id) &&
     (state.lab.containers[entry.id]?.contents['phenolphthalein-indicator'] ?? 0) > 0
       ? indicatorResult('phenolphthalein', benchPh(state, entry.id) ?? 7)?.color
       : (benchColor(state, entry.id) ?? undefined),
@@ -237,35 +243,47 @@ export function EquipmentRenderer({
         >
           <group ref={pivot} position={[0, PIVOT_HEIGHT, 0]}>
             <group position={[0, -PIVOT_HEIGHT, 0]}>
-              <EquipmentModel
-                visual={entry.visual}
-                modelId={entry.modelId}
-                selected={selected || hovered}
-                waterMl={waterMl ?? benchMl}
-                liquidMl={benchMl}
-                liquidColor={benchTint}
-                lidOpen={lidOpen}
-                solidG={benchSession?.adapter.sodium ? 0 : solidG}
-                layers={
-                  phase
-                    ? {
-                        aqueousMl: phase.aqueousMl,
-                        organicMl: phase.organicMl,
-                        aqueousColor: phase.aqueousColor,
-                        organicColor: phase.color,
-                        mixing: phaseMixing,
-                      }
+              <group
+                rotation={
+                  benchSession?.adapter.ammonia?.collectorId === entry.id
+                    ? [Math.PI, 0, 0]
                     : undefined
                 }
-                stopcockOpen={
-                  entry.id === benchSession?.adapter.titration?.buretteId
-                    ? benchSession.titrationState().valveOpen
-                    : undefined
-                }
-                balanceReading={balanceReading}
-                remainingSaltG={remainingSaltG}
-                pouring={pouring}
-              />
+              >
+                <EquipmentModel
+                  visual={entry.visual}
+                  modelId={entry.modelId}
+                  selected={selected || hovered}
+                  waterMl={
+                    benchSession?.adapter.ammonia?.collectorId === entry.id
+                      ? 0
+                      : (waterMl ?? benchMl)
+                  }
+                  liquidMl={benchSession?.adapter.ammonia?.collectorId === entry.id ? 0 : benchMl}
+                  liquidColor={benchTint}
+                  lidOpen={lidOpen}
+                  solidG={benchSession?.adapter.sodium ? 0 : solidG}
+                  layers={
+                    phase
+                      ? {
+                          aqueousMl: phase.aqueousMl,
+                          organicMl: phase.organicMl,
+                          aqueousColor: phase.aqueousColor,
+                          organicColor: phase.color,
+                          mixing: phaseMixing,
+                        }
+                      : undefined
+                  }
+                  stopcockOpen={
+                    entry.id === benchSession?.adapter.titration?.buretteId
+                      ? benchSession.titrationState().valveOpen
+                      : undefined
+                  }
+                  balanceReading={balanceReading}
+                  remainingSaltG={remainingSaltG}
+                  pouring={pouring}
+                />
+              </group>
               {entry.id === 'beaker' && <BeakerSaltContent undissolvedG={remainingSolidG} />}
             </group>
           </group>

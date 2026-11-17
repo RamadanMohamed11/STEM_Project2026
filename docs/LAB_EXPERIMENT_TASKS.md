@@ -1,5 +1,7 @@
 # Laboratory experiment implementation and review tasks
 
+**LAB-11–13 implementation follow-up (17 November 2026):** all three now have locally registered, capability-checked bench adapters and versioned scientific sessions. LAB-11 uses prepared dilute samples and a real-contact AC conductivity model. LAB-12 replaces the unsafe sodium prototype scale/procedure and neutral-metal particles. LAB-13 implements the owner-approved vented collection, CaO drying and pressure-driven fountain specification. These tasks remain subject to teacher review and hosted publication; this does not start LAB-14. The task inventory below preserves the original planning baseline. Final verification is in [TEST_RESULTS.md](TEST_RESULTS.md).
+
 Planning inventory: 16 November 2026, repository baseline `6f5220a`. Requested by the owner before choosing the next implementation task. **This document does not implement, enable, publish or approve any experiment.**
 
 Current implementation update: LAB-00A reconciles actual availability; LAB-00B provides the shared adapter boundary and a real development-only water-transfer/observation proof for the LAB-02 ID. This does not release the measurement lesson or activate the six prototypes. See [LAB_READINESS.md](LAB_READINESS.md) and [LAB_ADAPTERS.md](LAB_ADAPTERS.md). The inventory below describes the planning baseline.

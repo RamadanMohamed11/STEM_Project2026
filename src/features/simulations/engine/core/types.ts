@@ -146,6 +146,8 @@ export interface ReactionConditions {
  * (in the substance's unit) and produces each product `amount`. Mass must be conserved.
  */
 export interface ReactionRule {
+  /** Optional illustrative Q10 response; absent leaves every existing rate unchanged. */
+  rateTemperature?: { referenceC: number; q10: number; maxFactor: number }
   /** Heat per stoichiometric extent, used only in a configured calorimeter (negative releases heat). */
   enthalpyKjPerExtent?: number
   id: string
@@ -165,6 +167,7 @@ export interface ReactionRule {
 }
 
 export interface ChemistryDefinition {
+  gasApparatus?: import('./gasApparatus.ts').GasApparatusDefinition
   /** Opt-in mass ledger for gas escaping through an open vessel or approved hood path. */
   trackReleasedGas?: boolean
   schemaVersion: 1
@@ -184,6 +187,7 @@ export interface ContainerState {
 }
 
 export interface LabState {
+  gasApparatus?: import('./gasApparatus.ts').GasApparatusState
   releasedGasG?: Readonly<Record<string, number>>
   containers: Readonly<Record<string, ContainerState>>
   /** Simulated seconds since start. */

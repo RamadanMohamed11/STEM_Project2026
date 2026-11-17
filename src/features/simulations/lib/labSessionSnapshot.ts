@@ -146,6 +146,18 @@ function validBench(
       (!configured || configured.containers.some((c) => c.id === id)),
   )
   const chemistry = configured ?? buildBenchDefinition(expected)
+  if (chemistry.gasApparatus) {
+    const g = bench.lab.gasApparatus
+    if (
+      !record(g) ||
+      !['disconnected', 'collecting', 'isolated', 'fountain'].includes(String(g.phase)) ||
+      typeof g.triggered !== 'boolean' ||
+      typeof g.extracting !== 'boolean' ||
+      (g.triggered && g.phase !== 'fountain') ||
+      (g.phase !== 'disconnected' && !g.extracting)
+    )
+      return false
+  }
   if (
     chemistry.trackReleasedGas &&
     (!record(bench.lab.releasedGasG) ||

@@ -156,6 +156,53 @@ export function validateChemistryDefinition(input: unknown): DefinitionIssue[] {
   if (issues.length) return issues
 
   const chemistry = input as unknown as ChemistryDefinition
+  if (input.trackReleasedGas !== undefined && typeof input.trackReleasedGas !== 'boolean')
+    add('trackReleasedGas', 'Must be boolean.')
+  if (input.gasApparatus !== undefined) {
+    const a = chemistry.gasApparatus
+    if (
+      !isRecord(a) ||
+      !chemistry.trackReleasedGas ||
+      !['generatorId', 'dryerId', 'collectorId', 'reservoirId'].every((k) =>
+        chemistry.containers.some((c) => c?.id === a[k as keyof typeof a]),
+      ) ||
+      !['ammoniaId', 'dissolvedId', 'vapourId', 'airId', 'dryingSolidId', 'hydratedSolidId'].every(
+        (k) => chemistry.substances.some((s) => s?.id === a[k as keyof typeof a]),
+      ) ||
+      !['solubilityGPerMl', 'dissolutionGPerSecond', 'liftM', 'flowMlPerSecondRootKpa'].every((k) =>
+        isPositive(a[k as keyof typeof a]),
+      )
+    )
+      add('gasApparatus', 'Invalid reviewed gas apparatus.')
+    else {
+      const roles = [
+        ['ammoniaId', 'gas', 17.031],
+        ['dissolvedId', 'aqueous', 17.031],
+        ['vapourId', 'gas', 18.015],
+        ['airId', 'gas', 28.97],
+        ['dryingSolidId', 'solid', 56.077],
+        ['hydratedSolidId', 'solid', 74.092],
+      ] as const
+      if (
+        !roles.every(([key, state, mass]) =>
+          chemistry.substances.some(
+            (s) =>
+              s?.id === a[key] &&
+              s.state === state &&
+              Math.abs((s.molarMassGPerMol ?? 0) - mass) < 1e-6,
+          ),
+        ) ||
+        new Set([a.generatorId, a.dryerId, a.collectorId, a.reservoirId]).size !== 4 ||
+        ![a.generatorId, a.dryerId, a.collectorId].every((id) =>
+          chemistry.containers.some((c) => c?.id === id && !c.open && c.capacity?.unit === 'mL'),
+        )
+      )
+        add(
+          'gasApparatus',
+          'Only the reviewed finite ammonia/drying chemistry and separate closed gas vessels are supported.',
+        )
+    }
+  }
   const substanceIds = new Set<string>()
   chemistry.substances.forEach((substance, i) => {
     const path = `substances[${i}]`
@@ -298,6 +345,13 @@ export function validateChemistryDefinition(input: unknown): DefinitionIssue[] {
         add(path, `Amount for "${entry.substanceId}" must be positive.`)
     }
     if (!isPositive(rule.ratePerSecond)) add(`${path}.ratePerSecond`, 'Must be positive.')
+    if (
+      rule.rateTemperature &&
+      (!Number.isFinite(rule.rateTemperature.referenceC) ||
+        !isPositive(rule.rateTemperature.q10) ||
+        !isPositive(rule.rateTemperature.maxFactor))
+    )
+      add(path, 'Invalid temperature rate response.')
     if (
       rule.enthalpyKjPerExtent !== undefined &&
       (!Number.isFinite(rule.enthalpyKjPerExtent) || rule.temperatureChangeCPer100Ml !== undefined)

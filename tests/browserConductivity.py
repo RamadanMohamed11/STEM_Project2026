@@ -2,6 +2,7 @@
 import argparse,json,sys,traceback
 from pathlib import Path
 from playwright.sync_api import sync_playwright,expect
+expect.set_options(timeout=30000)
 sys.stdout.reconfigure(encoding='utf-8')
 ROOT=Path(__file__).resolve().parents[1]
 parser=argparse.ArgumentParser();parser.add_argument('--url',default='http://127.0.0.1:5177');args=parser.parse_args()

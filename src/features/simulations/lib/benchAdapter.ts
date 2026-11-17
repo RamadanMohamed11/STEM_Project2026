@@ -12,6 +12,7 @@ import { instanceTypeId } from '../three/sceneConfig.ts'
 import type { BenchSnapshot } from '../state/useLabSceneStore.ts'
 import { isValidBenchLayout } from './labSessionSnapshot.ts'
 import { indicatorNames, type IndicatorId } from './indicators.ts'
+import { mapGasApparatus } from '../engine/core/gasApparatus.ts'
 
 export type BenchReadingActivity =
   | {
@@ -44,6 +45,15 @@ export interface CalorimetryTrial {
 
 /** Immutable configuration only. Live chemistry stays in useBenchLiquidsStore. */
 export interface BenchAdapterDefinition {
+  ammonia?: {
+    generatorId: string
+    dryerId: string
+    collectorId: string
+    reservoirId: string
+    chargeId: string
+    indicatorId: string
+    burnerId: string
+  }
   sodium?: {
     vesselId: string
     stockId: string
@@ -144,6 +154,9 @@ export function getBenchCore(adapter: BenchAdapterDefinition): CoreExperimentDef
     ...core,
     chemistry: {
       ...core.chemistry,
+      ...(core.chemistry.gasApparatus
+        ? { gasApparatus: mapGasApparatus(core.chemistry.gasApparatus, physical) }
+        : {}),
       containers: core.chemistry.containers.map((c) => ({ ...c, id: physical(c.id) })),
     },
     guidedSteps: core.guidedSteps?.map((s) => ({
@@ -189,6 +202,7 @@ export function validateBenchAdapter(adapter: BenchAdapterDefinition): string[] 
       adapter.oxideComparison,
       adapter.conductivity,
       adapter.sodium,
+      adapter.ammonia,
     ].filter(Boolean).length > 1
   )
     issues.push('Use one reviewed protocol per adapter.')
@@ -361,6 +375,23 @@ export function validateBenchAdapter(adapter: BenchAdapterDefinition): string[] 
     )
       issues.push('Invalid shielded sodium setup.')
   }
+  if (adapter.ammonia) {
+    const a = adapter.ammonia,
+      g = physicalCore.chemistry.gasApparatus
+    if (
+      !g ||
+      ![a.generatorId, a.dryerId, a.collectorId, a.reservoirId, a.chargeId, a.indicatorId].every(
+        hasContainer,
+      ) ||
+      g.generatorId !== a.generatorId ||
+      g.dryerId !== a.dryerId ||
+      g.collectorId !== a.collectorId ||
+      g.reservoirId !== a.reservoirId ||
+      instanceTypeId(a.collectorId) !== 'round-bottom-flask' ||
+      !initialLayout.placedIds.includes(a.burnerId)
+    )
+      issues.push('Invalid ammonia apparatus integration.')
+  }
   for (const id of initialLayout.placedIds) {
     if (!core.allowedEquipment.includes(id)) issues.push(`Equipment is not allowed: ${id}`)
   }
@@ -369,7 +400,7 @@ export function validateBenchAdapter(adapter: BenchAdapterDefinition): string[] 
     const solidCapacity = benchSolidCapacityG(container.equipmentId)
     if (
       !(
-        (adapter.calorimetry || adapter.flame || adapter.sodium) &&
+        (adapter.calorimetry || adapter.flame || adapter.sodium || adapter.ammonia) &&
         container.capacity.unit === 'g' &&
         container.capacity.value === solidCapacity
       ) &&
@@ -387,10 +418,11 @@ export function validateBenchAdapter(adapter: BenchAdapterDefinition): string[] 
                 adapter.calorimetry ||
                 adapter.flame ||
                 adapter.oxideComparison ||
-                adapter.sodium)
+                adapter.sodium ||
+                adapter.ammonia)
             ) &&
             !(state === 'dissolved' && adapter.displacement) &&
-            !(state === 'gas' && adapter.sodium),
+            !(state === 'gas' && (adapter.sodium || adapter.ammonia)),
         ))
     )
       issues.push(`No compatible liquid-vessel adapter: ${container.id}`)
@@ -414,9 +446,10 @@ export function validateBenchAdapter(adapter: BenchAdapterDefinition): string[] 
           (((adapter.optics || adapter.oxideComparison) && s.suspended) ||
             adapter.calorimetry ||
             adapter.flame ||
-            adapter.sodium)
+            adapter.sodium ||
+            adapter.ammonia)
         ) &&
-        !(s.state === 'gas' && adapter.sodium),
+        !(s.state === 'gas' && (adapter.sodium || adapter.ammonia)),
     )
   )
     issues.push('This adapter supports liquids and dissolved species only.')
@@ -443,6 +476,10 @@ export function validateBenchAdapter(adapter: BenchAdapterDefinition): string[] 
           adapter.flame &&
           benchSolidCapacityG(action.from) !== null &&
           benchSolidCapacityG(action.to) !== null
+        ) &&
+        !(
+          adapter.ammonia &&
+          [adapter.ammonia.chargeId, adapter.ammonia.indicatorId].includes(action.from)
         ) &&
         !adapter.calorimetry?.trials.some(
           (t) =>

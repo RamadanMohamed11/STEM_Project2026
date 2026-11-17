@@ -8,6 +8,7 @@ import {
   withTemperature,
 } from './state.ts'
 import { partitionTarget } from './phases.ts'
+import { stepGasApparatus } from './gasApparatus.ts'
 import type {
   ChemistryDefinition,
   DissolutionProcess,
@@ -233,7 +234,17 @@ function applyReaction(
         available,
         amountOf(next, containerId, reactant.substanceId) / reactant.amount,
       )
-    const potential = rule.ratePerSecond * dt
+    const temperatureRate = rule.rateTemperature
+    const factor = temperatureRate
+      ? Math.min(
+          temperatureRate.maxFactor,
+          Math.pow(
+            temperatureRate.q10,
+            (next.containers[containerId].temperatureC - temperatureRate.referenceC) / 10,
+          ),
+        )
+      : 1
+    const potential = rule.ratePerSecond * dt * factor
     const extent = Math.min(available, potential)
     if (!(extent > AMOUNT_EPSILON)) continue
 
@@ -352,6 +363,7 @@ export function simulateTick(
   for (const rule of definition.reactions)
     next = applyReaction(definition, next, rule, dtSeconds, conditions, containerIds, events)
 
+  next = stepGasApparatus(definition, next, dtSeconds, events)
   next = releaseGases(definition, next, events)
   return { ok: true, state: { ...next, timeS: next.timeS + dtSeconds }, events }
 }

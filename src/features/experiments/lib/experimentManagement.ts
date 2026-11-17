@@ -170,32 +170,35 @@ const REGISTERED_SIMULATIONS: readonly RegisteredSimulationDescriptor[] = [
     'exp-halogen-displacement-010',
     'exp-conductivity-011',
     'exp-sodium-water-012',
+    'exp-ammonia-prep-013',
   ].map((id) => ({
     simulationId: id,
     experimentId: id,
     chemistryEngine: 'bench',
     label:
-      id === 'exp-sodium-water-012'
-        ? 'Shielded Sodium Demonstration Workbench'
-        : id === 'exp-volume-002'
-          ? 'Liquid Volume 3D Workbench'
-          : id === 'exp-ph-003'
-            ? 'pH Indicators 3D Workbench'
-            : id === 'exp-colloids-004'
-              ? 'Solutions and Colloids Workbench'
-              : id === 'exp-titration-005'
-                ? 'Acid–Base Titration Workbench'
-                : id === 'exp-heat-dissolution-006'
-                  ? 'Heat of Solution Workbench'
-                  : id === 'exp-heat-neutralization-007'
-                    ? 'Heat of Neutralization Workbench'
-                    : id === 'exp-flame-tests-008'
-                      ? 'Flame Emission Workbench'
-                      : id === 'exp-oxides-009'
-                        ? 'Oxide Comparison Workbench'
-                        : id === 'exp-halogen-displacement-010'
-                          ? 'Halogen Displacement Workbench'
-                          : 'Conductivity Workbench',
+      id === 'exp-ammonia-prep-013'
+        ? 'Ammonia Fountain Workbench'
+        : id === 'exp-sodium-water-012'
+          ? 'Shielded Sodium Demonstration Workbench'
+          : id === 'exp-volume-002'
+            ? 'Liquid Volume 3D Workbench'
+            : id === 'exp-ph-003'
+              ? 'pH Indicators 3D Workbench'
+              : id === 'exp-colloids-004'
+                ? 'Solutions and Colloids Workbench'
+                : id === 'exp-titration-005'
+                  ? 'Acid–Base Titration Workbench'
+                  : id === 'exp-heat-dissolution-006'
+                    ? 'Heat of Solution Workbench'
+                    : id === 'exp-heat-neutralization-007'
+                      ? 'Heat of Neutralization Workbench'
+                      : id === 'exp-flame-tests-008'
+                        ? 'Flame Emission Workbench'
+                        : id === 'exp-oxides-009'
+                          ? 'Oxide Comparison Workbench'
+                          : id === 'exp-halogen-displacement-010'
+                            ? 'Halogen Displacement Workbench'
+                            : 'Conductivity Workbench',
   })),
 ]
 

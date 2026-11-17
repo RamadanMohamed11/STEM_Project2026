@@ -1,3 +1,4 @@
+import { idealGasVolumeMl } from '../src/features/simulations/engine/core/gasApparatus.ts'
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { sodiumBenchAdapter as adapter } from '../src/features/simulations/data/sodiumBenchAdapter.ts'
@@ -37,6 +38,10 @@ test('sodium finite stoichiometry conserves mass including released gas and uses
   for (let i = 0; i < 150; i++) lab = simulateTick(d, lab, 0.1).state
   assert.ok(Math.abs(mass(lab) - before) < 1e-7)
   assert.ok(lab.releasedGasG['hydrogen-gas'] > 0.0021)
+  assert.ok(
+    idealGasVolumeMl(lab.releasedGasG['hydrogen-gas'], 2.016) > 26 &&
+      idealGasVolumeMl(lab.releasedGasG['hydrogen-gas'], 2.016) < 27,
+  )
   assert.equal(lab.containers['beaker-1000'].contents['sodium-metal'], undefined)
   assert.ok(readPh(d, lab, 'beaker-1000') > 11)
   assert.ok(
@@ -55,6 +60,11 @@ test('tool and PPE guards, true completion, restore/reset and Free mode remain a
     }))
   try {
     s.activate()
+    s.save()
+    assert.ok(
+      decodeBenchAdapterSession([...entries.values()][0], adapter),
+      'fresh gas ledger can restore before reaction',
+    )
     readiness.setState({ goggles: false })
     assert.equal(s.operateSodium('place'), false)
     assert.equal(

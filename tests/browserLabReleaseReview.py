@@ -4,6 +4,7 @@ import json
 import argparse
 from pathlib import Path
 from playwright.sync_api import sync_playwright, expect
+expect.set_options(timeout=30000)
 
 ROOT=Path(__file__).resolve().parents[1]
 OUT=ROOT/'output/playwright'

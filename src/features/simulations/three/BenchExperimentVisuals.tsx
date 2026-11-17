@@ -5,17 +5,176 @@ import type { BenchAdapterSession } from '../state/benchAdapterSession'
 import { useLabSceneStore } from '../state/useLabSceneStore'
 import { useBenchLiquidsStore } from '../state/useBenchLiquidsStore'
 import { getVesselFill } from './models/library/modelSpecs'
+import { indicatorResult } from '../lib/indicators'
+import { readPh, readVolumeMl } from '../engine/core/index'
 import { usePrefersReducedMotion } from './effects/reaction/usePrefersReducedMotion'
 import { BENCH_TOP } from './sceneConfig'
+import { SceneLabel } from './SceneLabels'
 
 export function BenchExperimentVisuals({ session }: { session: BenchAdapterSession }) {
-  return session.adapter.sodium ? (
+  return session.adapter.ammonia ? (
+    <AmmoniaVisual session={session} />
+  ) : session.adapter.sodium ? (
     <SodiumVisual session={session} />
   ) : session.adapter.optics ? (
     <OpticalBeam session={session} />
   ) : session.adapter.conductivity ? (
     <CircuitVisual session={session} />
   ) : null
+}
+
+function AmmoniaVisual({ session }: { session: BenchAdapterSession }) {
+  const collector = useLabSceneStore((s) => s.positions[session.adapter.ammonia!.collectorId])
+  const pipes = useRef<Mesh[]>([]),
+    jet = useRef<Mesh>(null),
+    pool = useRef<Mesh[]>([])
+  const vectors = useMemo(
+    () => ({
+      a: new Vector3(),
+      b: new Vector3(),
+      direction: new Vector3(),
+      up: new Vector3(0, 1, 0),
+    }),
+    [],
+  )
+  const reduced = usePrefersReducedMotion()
+  const last = useRef({ volume: 0, time: 0 })
+  useFrame(() => {
+    const a = session.adapter.ammonia!,
+      s = useLabSceneStore.getState(),
+      b = useBenchLiquidsStore.getState(),
+      g = session.ammoniaState()
+    const gen = s.positions[a.generatorId],
+      dry = s.positions[a.dryerId],
+      flask = s.positions[a.collectorId],
+      water = s.positions[a.reservoirId]
+    if (!gen || !dry || !flask || !water) return
+    const endpoints = [
+      [
+        [gen.x, 1.65, gen.z],
+        [dry.x, 0.95, dry.z],
+      ],
+      [
+        [dry.x, 0.95, dry.z],
+        [flask.x, 0.2, flask.z],
+      ],
+      [
+        [flask.x, 0.2, flask.z],
+        [flask.x + 1.1, 0.55, flask.z - 0.5],
+      ],
+      [
+        [water.x, 0.1, water.z],
+        [flask.x, 0.2, flask.z],
+      ],
+      [
+        [gen.x, 1.65, gen.z],
+        [flask.x + 1.1, 0.55, flask.z - 0.5],
+      ],
+    ]
+    endpoints.forEach(([from, to], i) => {
+      const m = pipes.current[i]
+      if (!m) return
+      m.visible =
+        i < 2
+          ? g.phase === 'collecting'
+          : i === 2
+            ? g.extracting && g.phase === 'collecting'
+            : i === 3
+              ? g.phase === 'fountain'
+              : g.extracting && (g.phase === 'isolated' || g.phase === 'fountain')
+      vectors.a.set(from[0], BENCH_TOP + from[1], from[2])
+      vectors.b.set(to[0], BENCH_TOP + to[1], to[2])
+      vectors.direction.subVectors(vectors.b, vectors.a)
+      m.position.copy(vectors.a).add(vectors.b).multiplyScalar(0.5)
+      m.scale.set(1, vectors.direction.length(), 1)
+      m.quaternion.setFromUnitVectors(vectors.up, vectors.direction.normalize())
+    })
+    const volume = readVolumeMl(session.core.chemistry, b.lab, a.collectorId),
+      r = 0.285
+    const fraction = Math.max(0, Math.min(1, volume / 250)),
+      tint =
+        indicatorResult(
+          'phenolphthalein',
+          readPh(session.core.chemistry, b.lab, a.collectorId) ?? 7,
+        )?.color ?? '#cde1f2'
+    let low = 0,
+      high = 2 * r
+    for (let i = 0; i < 16; i++) {
+      const h = (low + high) / 2
+      if ((h * h * (3 * r - h)) / (4 * r * r * r) < fraction) low = h
+      else high = h
+    }
+    const level = (low + high) / 2
+    pool.current.forEach((m, i) => {
+      const bottom = (i * 2 * r) / 32,
+        top = Math.min(level, ((i + 1) * 2 * r) / 32),
+        height = Math.max(0, top - bottom),
+        y = -r + (bottom + top) / 2
+      m.visible = height > 0.00001
+      m.position.set(flask.x, BENCH_TOP + 0.865 + y, flask.z)
+      const radius = Math.sqrt(Math.max(0, r * r - y * y))
+      m.scale.set(radius, height, radius)
+      ;(m.material as MeshBasicMaterial).color.set(tint)
+    })
+    if (jet.current) {
+      const moving = volume > last.current.volume + 0.0001 && b.lab.timeS > last.current.time
+      jet.current.visible = g.phase === 'fountain' && g.triggered && moving && !reduced
+      jet.current.position.set(flask.x, BENCH_TOP + 0.43, flask.z)
+      jet.current.scale.set(1, Math.min(0.55, r + volume / 500), 1)
+    }
+    last.current = { volume, time: b.lab.timeS }
+  })
+  return (
+    <group raycast={() => undefined}>
+      {collector && (
+        <group position={[collector.x + 1.1, BENCH_TOP + 0.55, collector.z - 0.5]}>
+          <mesh>
+            <boxGeometry args={[0.28, 0.2, 0.1]} />
+            <meshStandardMaterial color="#38556b" />
+          </mesh>
+          <SceneLabel
+            center
+            position={[0, 0.24, 0]}
+            zIndexRange={[19, 0]}
+            style={{ pointerEvents: 'none' }}
+          >
+            <span className="hidden whitespace-nowrap rounded bg-[#0d1b2a]/90 px-2 py-1 text-xs text-white sm:block">
+              Virtual Hood Outlet
+            </span>
+          </SceneLabel>
+        </group>
+      )}
+      {[0, 1, 2, 3, 4].map((i) => (
+        <mesh
+          key={i}
+          ref={(m) => {
+            if (m) pipes.current[i] = m
+          }}
+          name={'ammonia-connected-path-' + i}
+        >
+          <cylinderGeometry args={[0.014, 0.014, 1, 10]} />
+          <meshBasicMaterial color={i === 2 ? '#7694a8' : '#bee6ee'} transparent opacity={0.65} />
+        </mesh>
+      ))}
+      {Array.from({ length: 32 }, (_, i) => (
+        <mesh
+          key={'water-' + i}
+          ref={(m) => {
+            if (m) pool.current[i] = m
+          }}
+          name={'fountain-water-slice-' + i}
+          visible={false}
+        >
+          <cylinderGeometry args={[1, 1, 1, 24]} />
+          <meshBasicMaterial color="#cde1f2" transparent opacity={0.65} />
+        </mesh>
+      ))}
+      <mesh ref={jet} name="pressure-driven-water-jet" visible={false}>
+        <cylinderGeometry args={[0.008, 0.015, 1, 10]} />
+        <meshBasicMaterial color="#b9e2ff" transparent opacity={0.8} />
+      </mesh>
+    </group>
+  )
 }
 
 function SodiumVisual({ session }: { session: BenchAdapterSession }) {

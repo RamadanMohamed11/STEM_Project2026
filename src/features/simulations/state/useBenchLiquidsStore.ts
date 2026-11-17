@@ -418,7 +418,20 @@ export const useBenchLiquidsStore = create<BenchLiquidsState>()((set, get) => ({
     set({
       ids,
       definition,
-      lab: { ...state.lab, containers },
+      lab: {
+        ...state.lab,
+        containers,
+        ...(definition.trackReleasedGas ? { releasedGasG: state.lab.releasedGasG ?? {} } : {}),
+        ...(definition.gasApparatus
+          ? {
+              gasApparatus: state.lab.gasApparatus ?? {
+                phase: 'disconnected' as const,
+                triggered: false,
+                extracting: false,
+              },
+            }
+          : {}),
+      },
       pour:
         state.pour && keep(state.pour.sourceId) && keep(state.pour.targetId) ? state.pour : null,
       readout: state.readout && keep(state.readout.targetId) ? state.readout : null,
@@ -649,6 +662,12 @@ export const useBenchLiquidsStore = create<BenchLiquidsState>()((set, get) => ({
     for (const id of Object.keys(heating)) {
       const container = definition.containers.find((entry) => entry.id === id)
       if (container?.capacity.unit === 'g') continue // Heated solid tools are not dry liquid vessels.
+      if (
+        definition.gasApparatus?.generatorId === id &&
+        next.gasApparatus?.extracting &&
+        next.gasApparatus.phase === 'collecting'
+      )
+        continue // Reviewed vented solid-charge heating, not dry liquid glassware.
       useLabSafetyStore.getState().report({
         type: 'heating',
         vesselId: id,
@@ -663,6 +682,16 @@ export const useBenchLiquidsStore = create<BenchLiquidsState>()((set, get) => ({
   setLit: (burnerId, lit, relationships = {}) => {
     if (!isHeatSource(burnerId)) return false
     const state = get()
+    if (
+      lit &&
+      state.definition.gasApparatus &&
+      (state.lab.gasApparatus?.phase !== 'collecting' || !state.lab.gasApparatus.extracting)
+    ) {
+      set({
+        message: 'Connect the reviewed vented collection path and start extraction before heating.',
+      })
+      return false
+    }
     if (lit && !state.lit.includes(burnerId)) {
       const vesselId = vesselOver(burnerId, relationships, state.ids)
       useLabSafetyStore.getState().report({

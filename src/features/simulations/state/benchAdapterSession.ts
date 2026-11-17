@@ -7,6 +7,8 @@ import {
   type LabState,
 } from '../engine/core/index.ts'
 import { useLabReadinessStore } from '../../safety/state/useLabReadinessStore.ts'
+import { gasPressureKpa, freshGasApparatus } from '../engine/core/gasApparatus.ts'
+import { withContents } from '../engine/core/state.ts'
 import {
   getBenchCore,
   validateBenchAdapter,
@@ -55,7 +57,7 @@ import {
 
 type Evidence = { stepId: string; kind: 'transfer' | 'observe'; readingId?: string }
 interface BenchAdapterSnapshot {
-  schemaVersion: 2 | 3 | 4 | 5
+  schemaVersion: 2 | 3 | 4 | 5 | 6
   kind: 'bench-adapter'
   experimentId: string
   definitionId: string
@@ -96,9 +98,10 @@ export function decodeBenchAdapterSession(
     if (
       !s ||
       s.kind !== 'bench-adapter' ||
-      ![2, 3, 4, 5].includes(s.schemaVersion) ||
+      (adapter.ammonia && s.schemaVersion !== 6) ||
+      ![2, 3, 4, 5, 6].includes(s.schemaVersion) ||
       (adapter.conductivity &&
-        (s.schemaVersion !== 5 ||
+        (s.schemaVersion < 5 ||
           !s.auxiliary?.circuit ||
           !['connected', 'powered', 'immersed', 'clean'].every(
             (k) => typeof s.auxiliary!.circuit![k as keyof ConductivityCircuit] === 'boolean',
@@ -253,6 +256,7 @@ export function createBenchAdapterSession(
     matches() &&
     evidence.length === core.guidedSteps?.length &&
     !resumeIssue &&
+    (!adapter.ammonia || bench.getState().lit.length === 0) &&
     (!adapter.flame ||
       (!bench.getState().lit.includes(adapter.flame.burnerId) &&
         (bench.getState().lab.containers[adapter.flame.loopId]?.temperatureC ?? 0) < 50)) &&
@@ -268,7 +272,7 @@ export function createBenchAdapterSession(
       a = safety.getState()
     const layout = s.dragStart ?? s
     return {
-      schemaVersion: 5,
+      schemaVersion: 6,
       auxiliary: {
         circuit: { ...circuit },
         light: { ...light },
@@ -369,6 +373,7 @@ export function createBenchAdapterSession(
     rinsing = false
     circuit = { ...circuit, powered: false }
     if (adapter.flame) bench.getState().setLit(adapter.flame.burnerId, false)
+    if (adapter.ammonia) bench.getState().setLit(adapter.ammonia.burnerId, false)
     valveOpen = false
     bench.setState({ stirring: [] })
     if (tapReceipt?.guided) resumeIssue = true
@@ -435,6 +440,7 @@ export function createBenchAdapterSession(
     tapReceipt = null
     bench.setState({ lidOpenIds: saved?.auxiliary?.lidOpenIds ?? [] })
     if (adapter.flame) bench.getState().setLit(adapter.flame.burnerId, false)
+    if (adapter.ammonia) bench.getState().setLit(adapter.ammonia.burnerId, false)
     evidence = saved?.evidence ?? []
     resumeIssue = saved?.resumeIssue ?? false
     freeLab = null
@@ -455,6 +461,127 @@ export function createBenchAdapterSession(
         .rows.find((row) => row.id === evidence.find((e) => e.stepId === stepId)?.readingId),
     lightState: () => light,
     circuitState: () => circuit,
+    ammoniaState: () => bench.getState().lab.gasApparatus ?? freshGasApparatus(),
+    ammoniaPressure: () =>
+      adapter.ammonia
+        ? gasPressureKpa(core.chemistry, bench.getState().lab, adapter.ammonia.collectorId)
+        : null,
+    operateAmmonia(
+      action: 'extract' | 'connect' | 'indicator' | 'load' | 'heat' | 'isolate' | 'jet' | 'inject',
+    ) {
+      const a = adapter.ammonia
+      if (!matches() || !a) return false
+      const fail = (s: string) => {
+          message = s
+          publish()
+          return false
+        },
+        b = bench.getState(),
+        g = b.lab.gasApparatus!
+      const update = (patch: Partial<typeof g>) => {
+        bench.setState((s) => ({ lab: { ...s.lab, gasApparatus: { ...g, ...patch } } }))
+        changed()
+        return true
+      }
+      if (b.pour) return fail('Wait for the water transfer to finish.')
+      if (action === 'extract') {
+        if (
+          g.extracting &&
+          (g.phase !== 'disconnected' ||
+            session.substanceAmount(a.generatorId, 'ammonium-chloride') > 0)
+        )
+          return fail('Keep extraction on while gas or reactive charges remain.')
+        return update({ extracting: !g.extracting })
+      }
+      if (!g.extracting) return fail('Start virtual extraction before using the apparatus.')
+      if (action === 'connect') {
+        if (!useLabReadinessStore.getState().goggles)
+          return fail('Put on virtual goggles before connecting the apparatus.')
+        if (readVolumeMl(core.chemistry, b.lab, a.collectorId) > 0)
+          return fail('The collection flask must be dry. Reset Experiment for a fresh setup.')
+        if (!core.allowedEquipment.every((id) => scene.getState().placedIds.includes(id)))
+          return fail('Restore all apparatus before connecting.')
+        scene.setState((s) => ({
+          positions: {
+            ...s.positions,
+            ...adapter.initialLayout.positions,
+            [a.burnerId]: { ...adapter.initialLayout.positions[a.generatorId] },
+          },
+        }))
+        return update({ phase: 'collecting', triggered: false })
+      }
+      if (action === 'heat') {
+        const on = b.lit.includes(a.burnerId)
+        if (!on && g.phase !== 'collecting')
+          return fail('Connect the vented collection path before warming the generator.')
+        if (!on && session.substanceAmount(a.generatorId, 'ammonium-chloride') <= 0)
+          return fail('Load the supplied charge before warming.')
+        const ok = b.setLit(a.burnerId, !on)
+        changed()
+        return ok
+      }
+      if (action === 'isolate') {
+        if (b.lit.includes(a.burnerId))
+          return fail('Stop heating before isolating the collection flask.')
+        if (g.phase !== 'collecting')
+          return fail('Connect and collect gas before isolating the flask.')
+        if (safety.getState().mode === 'guided' && evidence.length < 4)
+          return fail('Record the gas collection observation first.')
+        return update({ phase: 'isolated' })
+      }
+      if (action === 'jet') {
+        if (g.phase !== 'isolated')
+          return fail('Isolate the generator to its hood outlet before connecting water.')
+        return update({ phase: 'fountain' })
+      }
+      if (action === 'inject') {
+        if (
+          g.phase !== 'fountain' ||
+          g.triggered ||
+          readVolumeMl(core.chemistry, b.lab, a.reservoirId) < 1
+        )
+          return fail('Connect the jet and use the trigger once, with water in the reservoir.')
+        const v = readVolumeMl(core.chemistry, b.lab, a.reservoirId)
+        let lab = b.lab
+        for (const [id, n] of Object.entries(lab.containers[a.reservoirId].contents)) {
+          const moved = n / v
+          lab = withContents(lab, a.reservoirId, { [id]: -moved })
+          lab = withContents(lab, a.collectorId, { [id]: moved })
+        }
+        bench.setState({ lab: { ...lab, gasApparatus: { ...g, triggered: true } } })
+        changed()
+        return true
+      }
+      const from = action === 'indicator' ? a.indicatorId : a.chargeId,
+        to = action === 'indicator' ? a.reservoirId : a.generatorId,
+        expected = core.guidedSteps?.[evidence.length]?.expectedAction
+      if (
+        safety.getState().mode === 'guided' &&
+        (resumeIssue ||
+          expected?.kind !== 'transfer' ||
+          expected.from !== from ||
+          expected.to !== to)
+      )
+        return fail('Finish the current guided action first.')
+      if (action === 'indicator' && readVolumeMl(core.chemistry, b.lab, to) < 249.9)
+        return fail('Fill the water reservoir before adding indicator.')
+      if (
+        action === 'load' &&
+        (g.phase !== 'collecting' || !useLabReadinessStore.getState().goggles)
+      )
+        return fail('Connect the vented apparatus with goggles on before loading the charge.')
+      const ok =
+        action === 'indicator'
+          ? b.dispenseLiquid(from, to, 0.04)
+          : b.transferSolid(from, to, 'ammonium-chloride', 1)
+      if (!ok)
+        return fail(
+          'The prepared transfer is unavailable. Check the apparatus and remaining charge.',
+        )
+      validateAction({ kind: 'transfer', from, to })
+      changed()
+      return true
+    },
     sodiumShieldReady() {
       const n = adapter.sodium,
         p = scene.getState().positions
@@ -637,6 +764,21 @@ export function createBenchAdapterSession(
       }
     },
     instrumentHeating() {
+      if (adapter.ammonia) {
+        const a = adapter.ammonia,
+          b = bench.getState(),
+          t = b.lab.containers[a.generatorId]?.temperatureC ?? 25
+        const positions = scene.getState().positions,
+          from = positions[a.burnerId],
+          to = positions[a.generatorId],
+          aligned = !!(from && to && Math.hypot(from.x - to.x, from.z - to.z) < 0.05)
+        return {
+          [a.generatorId]:
+            b.lit.includes(a.burnerId) && b.lab.gasApparatus?.phase === 'collecting' && aligned
+              ? Math.max(0, Math.min(3, (60 - t) * 4))
+              : 0,
+        }
+      }
       return adapter.flame &&
         session.flameInPosition() &&
         bench.getState().lit.includes(adapter.flame.burnerId)
@@ -1164,6 +1306,33 @@ export function createBenchAdapterSession(
         }),
         scene.subscribe((s, p) => {
           if (
+            adapter.ammonia &&
+            s.positions !== p.positions &&
+            bench.getState().lab.gasApparatus?.phase === 'collecting'
+          ) {
+            const a = adapter.ammonia,
+              ids = [
+                a.generatorId,
+                a.dryerId,
+                a.collectorId,
+                a.burnerId,
+                'gas-delivery-tube',
+                'gas-delivery-tube~2',
+                'clamp-stand',
+              ]
+            if (
+              ids.some((id) => !s.placedIds.includes(id) || s.positions[id] !== p.positions[id])
+            ) {
+              bench.getState().setLit(a.burnerId, false)
+              bench.setState((b) => ({
+                lab: { ...b.lab, gasApparatus: { ...b.lab.gasApparatus!, phase: 'isolated' } },
+              }))
+              resumeIssue = true
+              message =
+                'The connected apparatus moved. Heating stopped and the collector was isolated. Reset Experiment to restore the reviewed setup.'
+            }
+          }
+          if (
             s.positions !== p.positions ||
             s.rotations !== p.rotations ||
             s.placedIds !== p.placedIds ||
@@ -1192,6 +1361,18 @@ export function createBenchAdapterSession(
         { kind: 'transfer'; from: string; to: string; volumeMl: number } | { kind: 'observe' },
     ) {
       if (!matches()) return false
+      if (
+        adapter.ammonia &&
+        command.kind === 'transfer' &&
+        (command.from !== 'beaker-1000~2' ||
+          command.to !== adapter.ammonia.reservoirId ||
+          session.ammoniaState().triggered)
+      ) {
+        message =
+          'Use the connected apparatus controls. Never pour into the gas generator or gas flask.'
+        publish()
+        return false
+      }
       if (command.kind === 'observe') {
         const ok = validateAction(command)
         if (!ok) {

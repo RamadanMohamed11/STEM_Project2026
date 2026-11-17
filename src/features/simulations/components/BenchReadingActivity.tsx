@@ -186,11 +186,13 @@ function IndicatorActivity({
     >
       <h2 className="font-semibold">Test the Indicator</h2>
       <p>
-        {session.adapter.sodium
-          ? 'Test only the finished sodium reaction solution after all metal is consumed. The paper gives an approximate pH.'
-          : session.adapter.oxideComparison
-            ? 'Prepared virtual samples: water, an MgO-derived suspension, and dissolved CO₂. Do not mix samples. Colors are a simplified guide.'
-            : 'Prepared virtual samples: 0.001 M HCl, water, and 0.001 M NaOH. Do not mix samples. Colors are a simplified guide.'}
+        {session.adapter.ammonia
+          ? 'Test the fountain solution after water has entered. Dissolved ammonia is a weak base. The paper gives an approximate pH.'
+          : session.adapter.sodium
+            ? 'Test only the finished sodium reaction solution after all metal is consumed. The paper gives an approximate pH.'
+            : session.adapter.oxideComparison
+              ? 'Prepared virtual samples: water, an MgO-derived suspension, and dissolved CO₂. Do not mix samples. Colors are a simplified guide.'
+              : 'Prepared virtual samples: 0.001 M HCl, water, and 0.001 M NaOH. Do not mix samples. Colors are a simplified guide.'}
       </p>
       <div className="flex flex-wrap items-end gap-2">
         <label className="flex flex-col gap-1">

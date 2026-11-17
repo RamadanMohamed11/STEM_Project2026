@@ -19,6 +19,7 @@ import { BenchLearningResults } from './BenchLearningResults'
 import { CalorimetryControls } from './CalorimetryActivity'
 import { ConductivityControls } from './ConductivityActivity'
 import { SodiumControls } from './SodiumActivity'
+import { AmmoniaControls } from './AmmoniaActivity'
 import { NeutralizationControls, FlameControls, PhaseControls } from './BenchProtocolActivities'
 import { TitrationControls } from './TitrationActivity'
 import { BenchReadingActivity } from './BenchReadingActivity'
@@ -99,11 +100,13 @@ function ActiveBenchLaboratory({
       (session.adapter.neutralization ||
       session.adapter.displacement ||
       session.adapter.conductivity ||
-      session.adapter.sodium
+      session.adapter.sodium ||
+      session.adapter.ammonia
         ? expected?.kind === 'transfer' &&
           readings.some((r) => r.id === expected.from && r.unit === 'mL') &&
           !session.adapter.displacement?.trials.some((t) => t.halogenStockId === expected.from) &&
-          !(session.adapter.sodium && expected.from === session.adapter.sodium.indicatorId)
+          !(session.adapter.sodium && expected.from === session.adapter.sodium.indicatorId) &&
+          !(session.adapter.ammonia && expected.from === session.adapter.ammonia.indicatorId)
         : session.adapter.calorimetry
           ? expected?.kind === 'transfer' && expected.substanceId === 'water'
           : !session.adapter.titration || status.stepIndex === 0))
@@ -234,6 +237,7 @@ function ActiveBenchLaboratory({
         {session.adapter.calorimetry && <CalorimetryControls session={session} />}
         {session.adapter.conductivity && <ConductivityControls session={session} />}
         {session.adapter.sodium && <SodiumControls session={session} />}
+        {session.adapter.ammonia && <AmmoniaControls session={session} />}
         {session.adapter.neutralization && <NeutralizationControls session={session} />}
         {session.adapter.flame && <FlameControls session={session} />}
         {session.adapter.displacement && <PhaseControls session={session} />}
@@ -313,6 +317,16 @@ function ActiveBenchLaboratory({
               </button>
             )}
           </form>
+        )}
+        {session.adapter.ammonia && !showPour && !activity && expected?.kind === 'observe' && (
+          <button
+            type="button"
+            className={controlClass}
+            disabled={mode === 'free' || status.resumeIssue || status.completed}
+            onClick={() => session.dispatch({ kind: 'observe' })}
+          >
+            Record Observation
+          </button>
         )}
         <p id="bench-action-message" role="alert" className="mt-2">
           {status.message}

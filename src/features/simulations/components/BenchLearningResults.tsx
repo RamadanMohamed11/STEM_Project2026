@@ -1,4 +1,6 @@
+import { idealGasVolumeMl } from '../engine/core/gasApparatus'
 import type { BenchAdapterSession } from '../state/benchAdapterSession'
+import { useBenchLiquidsStore } from '../state/useBenchLiquidsStore'
 import {
   calorimetryLearningResults,
   titrationLearningResult,
@@ -9,16 +11,37 @@ export function BenchLearningResults({ session }: { session: BenchAdapterSession
   const titration = titrationLearningResult(session),
     trials = calorimetryLearningResults(session)
   const neutral = neutralizationLearningResult(session)
+  const ammonia = session.adapter.ammonia,
+    lab = useBenchLiquidsStore((s) => s.lab)
   const gas = session.adapter.sodium
-    ? ((session.substanceAmount(session.adapter.sodium.vesselId, 'sodium-hydroxide-aq') /
-        39.997 /
-        2) *
-        8.314462618 *
-        298.15) /
-      101.325
+    ? idealGasVolumeMl(
+        (session.substanceAmount(session.adapter.sodium.vesselId, 'sodium-hydroxide-aq') /
+          39.997 /
+          2) *
+          2.016,
+        2.016,
+      )
     : null
   return (
     <>
+      {ammonia && (
+        <section className="space-y-2" aria-label="Ammonia fountain results">
+          <h2 className="text-xl font-semibold">Ammonia Fountain Results</h2>
+          <p>
+            Current flask pressure: {session.ammoniaPressure()?.toFixed(1)} kPa. Dissolved ammonia:{' '}
+            {(lab.containers[ammonia.collectorId]?.contents['ammonia-aq'] ?? 0).toFixed(3)} g.
+          </p>
+          <p>
+            2NH₄Cl(s) + Ca(OH)₂(s) → CaCl₂(s) + 2NH₃(g) + 2H₂O(g). CaO(s) + H₂O(g) → Ca(OH)₂(s).
+          </p>
+          <p>
+            NH₃(aq) + H₂O(l) ⇌ NH₄⁺(aq) + OH⁻(aq). Dissolution lowers pressure and makes the
+            solution alkaline. Outside pressure pushes water up; residual air prevents complete
+            filling. Gas and water quantities come from the shared model; timing and pressure-flow
+            response are illustrative.
+          </p>
+        </section>
+      )}
       {gas !== null && (
         <section className="space-y-2" aria-label="Sodium reaction results">
           <h2 className="text-xl font-semibold">Sodium Reaction Results</h2>

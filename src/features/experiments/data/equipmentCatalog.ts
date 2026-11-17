@@ -782,7 +782,7 @@ export const equipmentCatalog: readonly EquipmentCatalogItem[] = [
     handling:
       'Generate only inside an operating fume hood. Collect by upward delivery into an inverted dry gas jar.',
     safetyNote:
-      'Pungent, suffocating gas that severely irritates eyes and lungs. Do not inhale directly; waft vapors gently if testing odor.',
+      'Pungent, suffocating gas that severely irritates eyes and lungs. Never deliberately inhale or waft ammonia. Use an operating fume hood and approved teacher controls.',
     imageKey: 'gas-jar',
     specification: 'Gaseous NH₃ (Dry)',
     aliases: ['nh3', 'ammonia'],
