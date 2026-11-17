@@ -165,6 +165,8 @@ export interface ReactionRule {
 }
 
 export interface ChemistryDefinition {
+  /** Opt-in mass ledger for gas escaping through an open vessel or approved hood path. */
+  trackReleasedGas?: boolean
   schemaVersion: 1
   ambientTemperatureC: number
   /** Fraction of the gap to ambient closed per second when not heated (Newton cooling). */
@@ -182,6 +184,7 @@ export interface ContainerState {
 }
 
 export interface LabState {
+  releasedGasG?: Readonly<Record<string, number>>
   containers: Readonly<Record<string, ContainerState>>
   /** Simulated seconds since start. */
   timeS: number

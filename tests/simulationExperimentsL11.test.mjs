@@ -41,92 +41,14 @@ test('all L11 experiment definitions pass strict validation without any issues',
   }
 })
 
-test('sodium + water (exp-sodium-water-012) guided workflow produces NaOH, H2 gas, and alkaline pH', () => {
-  const def = sodiumWaterCoreExperiment
-  let state = createInitialLabState(def.chemistry)
-
-  // Initial checks
-  assert.equal(amountOf(state, 'water-supply', 'water'), 800)
-  assert.equal(amountOf(state, 'sodium-jar', 'sodium-metal'), 10)
-  assert.equal(readVolumeMl(def.chemistry, state, 'trough'), 0)
-
-  // Step 1: Pour 500 mL water into trough
-  const transfer1 = transferMaterial(def.chemistry, state, {
-    from: 'water-supply',
-    to: 'trough',
-    substanceId: 'water',
-    amount: 500,
-  })
-  assert.equal(transfer1.ok, true)
-  state = transfer1.state
-  assert.equal(readVolumeMl(def.chemistry, state, 'trough'), 500)
-  assert.equal(evaluateCriteria(def.chemistry, state, def.guidedSteps[0].completeWhen), true)
-
-  // Step 2: Add 1 mL phenolphthalein indicator
-  const transfer2 = transferMaterial(def.chemistry, state, {
-    from: 'indicator-bottle',
-    to: 'trough',
-    substanceId: 'phenolphthalein-solution',
-    amount: 1,
-  })
-  assert.equal(transfer2.ok, true)
-  state = transfer2.state
-  assert.equal(evaluateCriteria(def.chemistry, state, def.guidedSteps[1].completeWhen), true)
-
-  // Step 3: Pick a small piece of sodium (0.4598 g) with forceps
-  const transfer3 = transferMaterial(def.chemistry, state, {
-    from: 'sodium-jar',
-    to: 'forceps',
-    substanceId: 'sodium-metal',
-    amount: 0.4598,
-  })
-  assert.equal(transfer3.ok, true)
-  state = transfer3.state
-  assert.equal(evaluateCriteria(def.chemistry, state, def.guidedSteps[2].completeWhen), true)
-
-  // Step 4: Drop sodium into trough
-  const transfer4 = transferMaterial(def.chemistry, state, {
-    from: 'forceps',
-    to: 'trough',
-    substanceId: 'sodium-metal',
-    amount: 0.4598,
-  })
-  assert.equal(transfer4.ok, true)
-  state = transfer4.state
-
-  // Before reaction tick: solid sodium is present in trough
-  assert.equal(amountOf(state, 'trough', 'sodium-metal'), 0.4598)
-
-  // Step 5: Simulate reaction ticks (rate = 2.0 extent/s; extent needed = 1.0; dt = 1.0 s)
-  const tickResult = simulateTick(def.chemistry, state, 1.0)
-  state = tickResult.state
-
-  // Assert events: reacted, gas-released, effects (flame, gas, heat, colorChange)
-  const eventTypes = tickResult.events.map((e) => e.type)
-  assert.ok(eventTypes.includes('reacted'), 'Must emit reacted event')
-  assert.ok(eventTypes.includes('effect'), 'Must emit effect events')
-
-  const effectKinds = tickResult.events.filter((e) => e.type === 'effect').map((e) => e.effect)
-  assert.ok(effectKinds.includes('gas'), 'Must produce gas effect')
-  assert.ok(effectKinds.includes('flame'), 'Must produce flame effect')
-  assert.ok(effectKinds.includes('heat'), 'Must produce heat effect')
-
-  // Chemical outcomes: sodium metal consumed, NaOH(aq) formed
-  assert.equal(amountOf(state, 'trough', 'sodium-metal'), 0)
-  assert.ok(amountOf(state, 'trough', 'sodium-hydroxide-aq') >= 0.79)
-
-  // pH is alkaline (> 11) because NaOH is a strong base
-  const ph = readPh(def.chemistry, state, 'trough')
-  assert.ok(ph !== null && ph >= 11, `Expected alkaline pH, got ${ph}`)
-
-  // Temperature increased due to exothermic heat
-  const temp = readTemperatureC(state, 'trough')
-  assert.ok(temp > 20, `Expected temperature rise from exothermic reaction, got ${temp}`)
-
-  // Guided steps and success criteria are satisfied
-  assert.equal(evaluateCriteria(def.chemistry, state, def.guidedSteps[3].completeWhen), true)
-  assert.equal(evaluateCriteria(def.chemistry, state, def.guidedSteps[4].completeWhen), true)
-  assert.equal(evaluateCriteria(def.chemistry, state, def.successCriteria), true)
+test('sodium + water prototype export resolves the reviewed finite demonstration', () => {
+  assert.equal(sodiumWaterCoreExperiment.version, '2.0.0')
+  assert.equal(
+    sodiumWaterCoreExperiment.chemistry.containers.find((c) => c.equipmentId === 'watch-glass')
+      .initialContents[0].amount,
+    0.05,
+  )
+  assert.equal(sodiumWaterCoreExperiment.chemistry.reactions[0].effects.includes('flame'), false)
 })
 
 test('silver nitrate precipitation (exp-anions-015) guided workflow produces insoluble AgCl precipitate', () => {

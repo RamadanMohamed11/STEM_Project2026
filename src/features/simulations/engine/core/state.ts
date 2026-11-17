@@ -36,7 +36,7 @@ export function createInitialLabState(definition: ChemistryDefinition): LabState
       temperatureC: container.initialTemperatureC ?? definition.ambientTemperatureC,
     }
   }
-  return { containers, timeS: 0 }
+  return { containers, timeS: 0, ...(definition.trackReleasedGas ? { releasedGasG: {} } : {}) }
 }
 
 export function amountOf(state: LabState, containerId: string, substanceId: string) {

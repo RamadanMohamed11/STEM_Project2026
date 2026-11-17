@@ -9,8 +9,31 @@ export function BenchLearningResults({ session }: { session: BenchAdapterSession
   const titration = titrationLearningResult(session),
     trials = calorimetryLearningResults(session)
   const neutral = neutralizationLearningResult(session)
+  const gas = session.adapter.sodium
+    ? ((session.substanceAmount(session.adapter.sodium.vesselId, 'sodium-hydroxide-aq') /
+        39.997 /
+        2) *
+        8.314462618 *
+        298.15) /
+      101.325
+    : null
   return (
     <>
+      {gas !== null && (
+        <section className="space-y-2" aria-label="Sodium reaction results">
+          <h2 className="text-xl font-semibold">Sodium Reaction Results</h2>
+          <p>
+            The consumed metal formed dissolved sodium hydroxide and released hydrogen. Ideal gas
+            amount: {gas.toFixed(1)} mL at 25 °C and 1 atm, inferred from the actual product amount,
+            not a collected reading.
+          </p>
+          <p>
+            2Na(s) + 2H₂O(l) → 2NaOH(aq) + H₂(g). The small bulk temperature rise and pink indicator
+            support an exothermic reaction and an alkaline solution. Real metal handling and waste
+            remain teacher-only.
+          </p>
+        </section>
+      )}
       {neutral && (
         <section className="space-y-2" aria-label="Neutralization heat calculation">
           <h2 className="text-xl font-semibold">Your Heat of Neutralization Estimate</h2>

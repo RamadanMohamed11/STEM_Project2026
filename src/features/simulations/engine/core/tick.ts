@@ -297,6 +297,14 @@ function releaseGases(definition: ChemistryDefinition, state: LabState, events: 
     for (const [substanceId, amount] of Object.entries(next.containers[container.id].contents)) {
       if (getSubstance(definition, substanceId)?.state !== 'gas') continue
       next = withContents(next, container.id, { [substanceId]: -amount })
+      if (definition.trackReleasedGas)
+        next = {
+          ...next,
+          releasedGasG: {
+            ...next.releasedGasG,
+            [substanceId]: (next.releasedGasG?.[substanceId] ?? 0) + amount,
+          },
+        }
       events.push({ type: 'gas-released', containerId: container.id, substanceId, amount })
     }
   }

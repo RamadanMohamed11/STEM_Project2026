@@ -1,4 +1,5 @@
 import { titrationBenchAdapter } from '../data/titrationBenchAdapter.ts'
+import { sodiumBenchAdapter } from '../data/sodiumBenchAdapter.ts'
 import { conductivityBenchAdapter } from '../data/conductivityBenchAdapter.ts'
 import { neutralizationBenchAdapter } from '../data/neutralizationBenchAdapter.ts'
 import { flameBenchAdapter } from '../data/flameBenchAdapter.ts'
@@ -77,6 +78,7 @@ const benchAdapters: readonly BenchAdapterDefinition[] = [
   oxideBenchAdapter,
   displacementBenchAdapter,
   conductivityBenchAdapter,
+  sodiumBenchAdapter,
 ]
 
 export function isBenchAdapterForExperiment(

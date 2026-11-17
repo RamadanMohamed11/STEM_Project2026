@@ -642,10 +642,11 @@ export const equipmentCatalog: readonly EquipmentCatalogItem[] = [
     id: 'filter-paper',
     name: 'Quantitative Filter Paper',
     category: 'assistive-device',
-    use: 'Blots excess mineral oil from sodium metal and separates insoluble precipitates from liquid filtrates.',
+    use: 'Separates insoluble precipitates from liquid filtrates. Any reactive-metal preparation is teacher-only.',
     handling:
       'Fold into quarters, open into a cone, and seat snugly into the glass funnel with a drop of water.',
-    safetyNote: 'Dispose of paper contaminated with sodium or reactive metals safely under water.',
+    safetyNote:
+      'Never put sodium-contaminated paper in water. Keep reactive-metal waste separate for a trained teacher to handle under approved specialist instructions.',
     imageKey: 'watch-glass',
     specification: 'Ashless Qualitative Filter Paper Circles (110 mm)',
   },
@@ -653,7 +654,7 @@ export const equipmentCatalog: readonly EquipmentCatalogItem[] = [
     id: 'knife',
     name: 'Laboratory Scalpel / Dissecting Knife',
     category: 'assistive-device',
-    use: 'Cuts soft alkali metals (such as sodium) under paraffin oil into precise rice-grain sized demonstration pieces.',
+    use: 'Cuts suitable laboratory materials under teacher supervision. Reactive-metal preparation is excluded from student activities.',
     handling:
       'Cut with light downward pressure against a ceramic tile; keep fingers clear of the cutting edge.',
     safetyNote:

@@ -133,7 +133,7 @@ test('creating and editing experiment metadata, objectives, tools, safety, and c
 test('simulation registry prevents unregistered simulations from being marked playable and blocks unsafe code payloads', () => {
   const initial = createInitialAdminExperimentState()
   const registry = getRegisteredSimulationCatalog()
-  assert.equal(registry.length, 11)
+  assert.equal(registry.length, 12)
   assert.equal(registry[0].simulationId, 'exp-salt-water-001')
 
   assert.equal(

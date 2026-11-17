@@ -685,7 +685,7 @@ const rawEgyptianExperiments: readonly Experiment[] = [
     slug: 'reaction-of-sodium-with-water',
     title: 'Reaction of Sodium with Water',
     shortDescription:
-      'Place a rice-grain sized piece of metallic sodium in water to observe vigorous hydrogen gas evolution and alkaline solution formation.',
+      'Observe a shielded virtual teacher demonstration of sodium reacting with water, with finite metal, gas and heat.',
     categoryId: 'chemistry',
     difficulty: 'advanced',
     estimatedDurationMinutes: 15,
@@ -693,9 +693,15 @@ const rawEgyptianExperiments: readonly Experiment[] = [
     illustration: 'salt-dissolution',
     safety: {
       level: 'high',
+      hazards: ['flammable', 'explosive', 'corrosive', 'hot-surface'],
       requiresSupervision: true,
-      note: 'Metallic sodium reacts violently with water and can ignite spontaneously. Use only a tiny piece with a safety shield in place.',
-      recommendedPpe: ['Full face shield', 'Heavy duty gloves', 'Transparent blast shield'],
+      note: 'Virtual teacher demonstration only. Real sodium, hydrogen and alkaline waste need approved specialist handling. Never taste, collect or ignite gas, or quench reactive metal with water.',
+      recommendedPpe: [
+        'Chemical splash goggles',
+        'Laboratory coat',
+        'Safety shield',
+        'Teacher-selected gloves for the specific handling task',
+      ],
     },
   },
 

@@ -146,6 +146,17 @@ function validBench(
       (!configured || configured.containers.some((c) => c.id === id)),
   )
   const chemistry = configured ?? buildBenchDefinition(expected)
+  if (
+    chemistry.trackReleasedGas &&
+    (!record(bench.lab.releasedGasG) ||
+      !values(
+        bench.lab.releasedGasG,
+        (n, id) =>
+          number(n, 0, 100) && chemistry.substances.some((s) => s.id === id && s.state === 'gas'),
+        20,
+      ))
+  )
+    return false
   return (
     values(
       bench.lab.containers,

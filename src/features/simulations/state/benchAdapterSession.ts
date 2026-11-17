@@ -6,6 +6,7 @@ import {
   readMassG,
   type LabState,
 } from '../engine/core/index.ts'
+import { useLabReadinessStore } from '../../safety/state/useLabReadinessStore.ts'
 import {
   getBenchCore,
   validateBenchAdapter,
@@ -454,6 +455,69 @@ export function createBenchAdapterSession(
         .rows.find((row) => row.id === evidence.find((e) => e.stepId === stepId)?.readingId),
     lightState: () => light,
     circuitState: () => circuit,
+    sodiumShieldReady() {
+      const n = adapter.sodium,
+        p = scene.getState().positions
+      return !!(
+        n &&
+        scene.getState().placedIds.includes(n.shieldId) &&
+        p[n.shieldId] &&
+        p[n.vesselId] &&
+        Math.abs(p[n.shieldId].x - p[n.vesselId].x) < 0.1 &&
+        Math.abs(p[n.shieldId].z - p[n.vesselId].z - 0.75) < 0.1
+      )
+    },
+    operateSodium(action: 'shield' | 'indicator' | 'take' | 'place') {
+      const n = adapter.sodium
+      if (!matches() || !n) return false
+      const fail = (text: string) => {
+        message = text
+        publish()
+        return false
+      }
+      if (bench.getState().pour) return fail('Wait for the water transfer to finish.')
+      if (action === 'shield') {
+        if (session.substanceAmount(n.vesselId, 'sodium-metal') > 0)
+          return fail('Keep the shield in place while metal is reacting.')
+        const p = scene.getState().positions[n.vesselId]
+        if (!p || !scene.getState().placedIds.includes(n.shieldId))
+          return fail('Restore the shield and reaction beaker first.')
+        scene.setState((s) => ({
+          positions: { ...s.positions, [n.shieldId]: { x: p.x, z: p.z + 0.75 } },
+        }))
+        changed()
+        return true
+      }
+      const from =
+          action === 'indicator' ? n.indicatorId : action === 'take' ? n.stockId : n.toolId,
+        to = action === 'take' ? n.toolId : n.vesselId,
+        expected = core.guidedSteps?.[evidence.length]?.expectedAction
+      if (
+        safety.getState().mode === 'guided' &&
+        (resumeIssue ||
+          expected?.kind !== 'transfer' ||
+          expected.from !== from ||
+          expected.to !== to)
+      )
+        return fail('Finish the current guided action first.')
+      if (readVolumeMl(core.chemistry, bench.getState().lab, n.vesselId) < 499.9)
+        return fail('Prepare the full water sample before adding anything.')
+      if (
+        action !== 'indicator' &&
+        (!session.sodiumShieldReady() || !useLabReadinessStore.getState().goggles)
+      )
+        return fail('Position the shield and put on virtual goggles first.')
+      if (bench.getState().lit.length)
+        return fail('Keep all ignition sources off during this demonstration.')
+      const ok =
+        action === 'indicator'
+          ? bench.getState().dispenseLiquid(from, to, 0.04)
+          : bench.getState().transferSolid(from, to, 'sodium-metal', n.grams)
+      if (!ok) return fail('This transfer is unavailable. Check the prepared portion and dry tool.')
+      validateAction({ kind: 'transfer', from, to })
+      changed()
+      return true
+    },
     conductivityResult() {
       const c = adapter.conductivity,
         p = scene.getState().positions,
@@ -1135,6 +1199,17 @@ export function createBenchAdapterSession(
           publish()
         }
         return ok
+      }
+      if (
+        adapter.sodium &&
+        (command.from !== 'beaker-1000~2' ||
+          command.to !== adapter.sodium.vesselId ||
+          session.substanceAmount(adapter.sodium.vesselId, 'sodium-metal') > 0)
+      ) {
+        message =
+          'Use dry tongs and the prepared indicator controls. Never pour onto reacting sodium.'
+        publish()
+        return false
       }
       if (adapter.conductivity && (circuit.powered || circuit.immersed)) {
         message = 'Switch off and lift the electrodes before pouring.'

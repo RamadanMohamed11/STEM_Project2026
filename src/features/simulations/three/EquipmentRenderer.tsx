@@ -82,7 +82,8 @@ export function EquipmentRenderer({
       : undefined,
   )
   const benchTint = useBenchLiquidsStore((state) =>
-    benchSession?.adapter.titration?.flaskId === entry.id &&
+    (benchSession?.adapter.titration?.flaskId === entry.id ||
+      benchSession?.adapter.sodium?.vesselId === entry.id) &&
     (state.lab.containers[entry.id]?.contents['phenolphthalein-indicator'] ?? 0) > 0
       ? indicatorResult('phenolphthalein', benchPh(state, entry.id) ?? 7)?.color
       : (benchColor(state, entry.id) ?? undefined),
@@ -244,7 +245,7 @@ export function EquipmentRenderer({
                 liquidMl={benchMl}
                 liquidColor={benchTint}
                 lidOpen={lidOpen}
-                solidG={solidG}
+                solidG={benchSession?.adapter.sodium ? 0 : solidG}
                 layers={
                   phase
                     ? {

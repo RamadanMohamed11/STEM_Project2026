@@ -3,14 +3,57 @@ import { useFrame } from '@react-three/fiber'
 import { Quaternion, Vector3, type Mesh, type MeshBasicMaterial } from 'three'
 import type { BenchAdapterSession } from '../state/benchAdapterSession'
 import { useLabSceneStore } from '../state/useLabSceneStore'
+import { useBenchLiquidsStore } from '../state/useBenchLiquidsStore'
+import { getVesselFill } from './models/library/modelSpecs'
+import { usePrefersReducedMotion } from './effects/reaction/usePrefersReducedMotion'
 import { BENCH_TOP } from './sceneConfig'
 
 export function BenchExperimentVisuals({ session }: { session: BenchAdapterSession }) {
-  return session.adapter.optics ? (
+  return session.adapter.sodium ? (
+    <SodiumVisual session={session} />
+  ) : session.adapter.optics ? (
     <OpticalBeam session={session} />
   ) : session.adapter.conductivity ? (
     <CircuitVisual session={session} />
   ) : null
+}
+
+function SodiumVisual({ session }: { session: BenchAdapterSession }) {
+  const metal = useRef<Mesh>(null)
+  const reduced = usePrefersReducedMotion()
+  useFrame(() => {
+    if (!metal.current) return
+    const n = session.adapter.sodium!,
+      b = useBenchLiquidsStore.getState(),
+      s = useLabSceneStore.getState()
+    const id = [n.vesselId, n.toolId, n.stockId].find(
+        (id) => (b.lab.containers[id]?.contents['sodium-metal'] ?? 0) > 1e-9,
+      ),
+      p = id ? s.positions[id] : null
+    metal.current.visible = !!p
+    if (!id || !p) return
+    const mass = b.lab.containers[id]?.contents['sodium-metal'] ?? 0,
+      inWater = id === n.vesselId
+    const moving = inWater && !reduced ? Math.min(0.12, Math.max(0, mass / n.grams) * 0.12) : 0
+    metal.current.position.set(
+      p.x + Math.sin(b.lab.timeS * 3) * moving,
+      BENCH_TOP +
+        (inWater
+          ? (getVesselFill(id.split('~')[0])?.heightForVolume(
+              b.lab.containers[id]?.contents.water ?? 0,
+            ) ?? 0.5)
+          : 0.05) +
+        0.025,
+      p.z + Math.cos(b.lab.timeS * 4) * moving,
+    )
+    metal.current.scale.setScalar(Math.cbrt(mass / n.grams))
+  })
+  return (
+    <mesh ref={metal} name="finite-sodium-piece" raycast={() => undefined}>
+      <sphereGeometry args={[0.04, 16, 12]} />
+      <meshStandardMaterial color="#c2cbd6" metalness={0.7} roughness={0.25} />
+    </mesh>
+  )
 }
 
 function CircuitVisual({ session }: { session: BenchAdapterSession }) {

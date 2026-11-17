@@ -307,28 +307,30 @@ export const conductivityLearning: ExperimentLearningContent = {
 export const sodiumWaterLearning: ExperimentLearningContent = {
   reviewStatus: 'draft',
   about: [
-    'Observe the vigorous, exothermic chemical reaction between metallic sodium and water behind a safety shield.',
-    'Sodium metal melts into a silvery ball that darts across the water surface, liberating flammable hydrogen gas and forming alkaline sodium hydroxide.',
-    'Addition of phenolphthalein confirms the presence of hydroxide ions as the solution turns intense pink.',
+    'A supplied virtual portion of sodium reacts on water behind a safety shield. Dry tongs place the metal; students do not cut or prepare real sodium.',
+    'The metal is consumed while hydrogen escapes and dissolved sodium hydroxide forms. Phenolphthalein turns pink in the alkaline solution.',
+    'Compare the starting and final model temperatures and test the finished solution with virtual pH paper. A flame is not guaranteed and is not included.',
   ],
   objectives: [
     {
-      id: 'sod-safety',
-      text: 'Apply strict safety protocols when handling water-reactive alkali metals.',
+      id: 'sodium-1',
+      text: 'Identify neutral sodium metal and distinguish it from sodium ions in solution.',
     },
     {
-      id: 'sod-observations',
-      text: 'Document physical phenomena: melting, rapid movement, hydrogen gas evolution, and flame.',
+      id: 'sodium-2',
+      text: 'Use a virtual shield, goggles and dry tongs before placing the supplied portion.',
     },
     {
-      id: 'sod-alkaline',
-      text: 'Confirm the formation of sodium hydroxide using phenolphthalein indicator.',
+      id: 'sodium-3',
+      text: 'Observe finite metal consumption, gas release and a small bulk temperature rise.',
     },
     {
-      id: 'sod-equation',
-      text: 'Write and balance the chemical equation for sodium reacting with water.',
+      id: 'sodium-4',
+      text: 'Use indicator evidence to identify an alkaline product and explain the balanced reaction.',
     },
   ],
+  modelNote:
+    'Draft virtual teacher demonstration. Supplied 0.050 g metal and 500 mL water are model quantities, not a safe practical recipe. Real sodium preparation, oil removal, storage and waste are excluded. Reaction rate and surface motion are illustrative; melting and ignition are not predicted. Heat uses an approximate dilute-aqueous reference of −183.3 kJ/mol Na with water-like heat capacity. No official syllabus approval is claimed.',
 }
 
 /** 13. Laboratory Preparation and Fountain Test of Ammonia (Grade 2 Term 2) */

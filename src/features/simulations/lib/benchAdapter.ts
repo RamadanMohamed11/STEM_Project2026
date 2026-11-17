@@ -44,6 +44,14 @@ export interface CalorimetryTrial {
 
 /** Immutable configuration only. Live chemistry stays in useBenchLiquidsStore. */
 export interface BenchAdapterDefinition {
+  sodium?: {
+    vesselId: string
+    stockId: string
+    toolId: string
+    shieldId: string
+    indicatorId: string
+    grams: number
+  }
   conductivity?: {
     apparatusId: string
     waterId: string
@@ -180,6 +188,7 @@ export function validateBenchAdapter(adapter: BenchAdapterDefinition): string[] 
       adapter.displacement,
       adapter.oxideComparison,
       adapter.conductivity,
+      adapter.sodium,
     ].filter(Boolean).length > 1
   )
     issues.push('Use one reviewed protocol per adapter.')
@@ -340,6 +349,18 @@ export function validateBenchAdapter(adapter: BenchAdapterDefinition): string[] 
     )
       issues.push('Invalid low-voltage conductivity setup.')
   }
+  if (adapter.sodium) {
+    const n = adapter.sodium
+    if (
+      ![n.vesselId, n.stockId, n.toolId, n.indicatorId].every(hasContainer) ||
+      instanceTypeId(n.toolId) !== 'tongs' ||
+      instanceTypeId(n.shieldId) !== 'safety-shield' ||
+      !initialLayout.placedIds.includes(n.shieldId) ||
+      n.grams !== 0.05 ||
+      !core.chemistry.trackReleasedGas
+    )
+      issues.push('Invalid shielded sodium setup.')
+  }
   for (const id of initialLayout.placedIds) {
     if (!core.allowedEquipment.includes(id)) issues.push(`Equipment is not allowed: ${id}`)
   }
@@ -348,7 +369,7 @@ export function validateBenchAdapter(adapter: BenchAdapterDefinition): string[] 
     const solidCapacity = benchSolidCapacityG(container.equipmentId)
     if (
       !(
-        (adapter.calorimetry || adapter.flame) &&
+        (adapter.calorimetry || adapter.flame || adapter.sodium) &&
         container.capacity.unit === 'g' &&
         container.capacity.value === solidCapacity
       ) &&
@@ -362,9 +383,14 @@ export function validateBenchAdapter(adapter: BenchAdapterDefinition): string[] 
             state !== 'aqueous' &&
             !(
               state === 'solid' &&
-              (adapter.optics || adapter.calorimetry || adapter.flame || adapter.oxideComparison)
+              (adapter.optics ||
+                adapter.calorimetry ||
+                adapter.flame ||
+                adapter.oxideComparison ||
+                adapter.sodium)
             ) &&
-            !(state === 'dissolved' && adapter.displacement),
+            !(state === 'dissolved' && adapter.displacement) &&
+            !(state === 'gas' && adapter.sodium),
         ))
     )
       issues.push(`No compatible liquid-vessel adapter: ${container.id}`)
@@ -387,8 +413,10 @@ export function validateBenchAdapter(adapter: BenchAdapterDefinition): string[] 
           s.state === 'solid' &&
           (((adapter.optics || adapter.oxideComparison) && s.suspended) ||
             adapter.calorimetry ||
-            adapter.flame)
-        ),
+            adapter.flame ||
+            adapter.sodium)
+        ) &&
+        !(s.state === 'gas' && adapter.sodium),
     )
   )
     issues.push('This adapter supports liquids and dissolved species only.')
@@ -419,9 +447,15 @@ export function validateBenchAdapter(adapter: BenchAdapterDefinition): string[] 
         !adapter.calorimetry?.trials.some(
           (t) =>
             t.stockId === action.from && t.cupId === action.to && t.soluteId === action.substanceId,
+        ) &&
+        !(
+          adapter.sodium &&
+          [adapter.sodium.stockId, adapter.sodium.toolId, adapter.sodium.indicatorId].includes(
+            action.from,
+          )
         )) ||
         (!isBenchLiquidContainer(action.to) &&
-          !(adapter.flame && benchSolidCapacityG(action.to) !== null)))
+          !((adapter.flame || adapter.sodium) && benchSolidCapacityG(action.to) !== null)))
     )
       issues.push(`Unsupported transfer in ${step.id}`)
     if (!step.completeWhen.length) issues.push(`No state criteria in ${step.id}`)
@@ -445,7 +479,10 @@ export function validateBenchAdapter(adapter: BenchAdapterDefinition): string[] 
       (activity.kind === 'optical' && !adapter.optics) ||
       (activity.kind === 'burette' &&
         (!adapter.titration || activity.containerId !== adapter.titration.buretteId)) ||
-      (activity.kind === 'temperature' && !adapter.calorimetry && !adapter.neutralization) ||
+      (activity.kind === 'temperature' &&
+        !adapter.calorimetry &&
+        !adapter.neutralization &&
+        !adapter.sodium) ||
       (activity.kind === 'flame' && !adapter.flame) ||
       (activity.kind === 'phase' && !adapter.displacement) ||
       (activity.kind === 'conductivity' &&
