@@ -12,15 +12,20 @@ export function TitrationControls({ session }: { session: BenchAdapterSession })
   const ph = useBenchLiquidsStore((s) => readPh(s.definition, s.lab, config.flaskId))
   const state = session.titrationState()
   const present = useBenchLiquidsStore(
-    (s) => (s.lab.containers[config.flaskId]?.contents['phenolphthalein-indicator'] ?? 0) > 0,
+    (s) =>
+      (s.lab.containers[config.flaskId]?.contents[
+        config.indicatorSubstanceId ?? 'phenolphthalein-indicator'
+      ] ?? 0) > 0,
   )
-  const color = ph === null || !present ? null : indicatorResult('phenolphthalein', ph)
+  const color =
+    ph === null || !present ? null : indicatorResult(config.indicatorKind ?? 'phenolphthalein', ph)
   return (
     <section aria-label="Titration tools" className="my-3 space-y-2">
       <h2 className="font-semibold">Burette and Stopcock</h2>
       <p>
-        0.100 M NaOH titrates the prepared 20 mL acid aliquot. The tip is already primed. Use small
-        drops near the color change.
+        {config.carbonateStandardM
+          ? 'HCl titrates a prepared 25.00 mL, 0.0500 M carbonate aliquot. Methyl orange detects the second endpoint, near model pH 4.0. The first endpoint is not completion. Use small drops near the orange color change.'
+          : '0.100 M NaOH titrates the prepared 20 mL acid aliquot. The tip is already primed. Use small drops near the color change.'}
       </p>
       <div className="flex flex-wrap gap-2">
         <button
@@ -54,6 +59,13 @@ export function TitrationControls({ session }: { session: BenchAdapterSession })
           </button>
         ))}
       </div>
+      {config.carbonateStandardM && ph !== null && (
+        <p>
+          Model pH: <output aria-label="Calculated model pH">{ph.toFixed(2)}</output>. This is a
+          calculated teaching aid, not a meter reading. Dissolved CO₂ affects the endpoint; no
+          boiling or precision standardization is simulated.
+        </p>
+      )}
       <p role="status">
         {color ? `Bulk sample: ${color.colorName}. ` : ''}
         {state.valveOpen
@@ -179,8 +191,9 @@ export function BuretteActivity({
         </div>
         <p className="text-xs text-white/80">
           The ±0.05 mL answer window is a teaching tolerance, not certified glassware accuracy. The
-          indicator endpoint uses a small excess of base; equivalence means equal acid and base
-          moles.
+          {session.adapter.titration?.carbonateStandardM
+            ? 'carbonate endpoint lies near the second equivalence point: two moles of HCl react per mole of Na₂CO₃. Retained CO₂ and reading uncertainty affect the estimate.'
+            : 'indicator endpoint uses a small excess of base; equivalence means equal acid and base moles.'}
         </p>
       </form>
     </div>

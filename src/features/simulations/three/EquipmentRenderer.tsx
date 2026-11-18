@@ -86,12 +86,21 @@ export function EquipmentRenderer({
       ? s.lab.containers[entry.id]?.temperatureC.toFixed(1)
       : undefined,
   )
+  const titrationIndicator =
+    benchSession?.adapter.titration?.flaskId === entry.id
+      ? benchSession.adapter.titration
+      : undefined
   const benchTint = useBenchLiquidsStore((state) =>
     (benchSession?.adapter.titration?.flaskId === entry.id ||
       benchSession?.adapter.sodium?.vesselId === entry.id ||
       benchSession?.adapter.ammonia?.collectorId === entry.id) &&
-    (state.lab.containers[entry.id]?.contents['phenolphthalein-indicator'] ?? 0) > 0
-      ? indicatorResult('phenolphthalein', benchPh(state, entry.id) ?? 7)?.color
+    (state.lab.containers[entry.id]?.contents[
+      titrationIndicator?.indicatorSubstanceId ?? 'phenolphthalein-indicator'
+    ] ?? 0) > 0
+      ? indicatorResult(
+          titrationIndicator?.indicatorKind ?? 'phenolphthalein',
+          benchPh(state, entry.id) ?? 7,
+        )?.color
       : (benchColor(state, entry.id) ?? undefined),
   )
   // L8: a practice balance shows the tared mass of the vessel on its pan.

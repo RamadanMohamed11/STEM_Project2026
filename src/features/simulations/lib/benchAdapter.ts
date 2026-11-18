@@ -96,6 +96,10 @@ export interface BenchAdapterDefinition {
   initialPourMl?: number
   optics?: { sourceId: string; scatteringPerGPerMl: Readonly<Record<string, number>> }
   titration?: {
+    indicatorKind?: 'phenolphthalein' | 'methyl-orange'
+    indicatorSubstanceId?: string
+    carbonateStandardM?: number
+
     buretteId: string
     flaskId: string
     indicatorId: string
@@ -251,6 +255,14 @@ export function validateBenchAdapter(adapter: BenchAdapterDefinition): string[] 
       ))
   )
     issues.push('Invalid optical source or scattering model.')
+  if (
+    adapter.titration?.carbonateStandardM !== undefined &&
+    (!positive(adapter.titration.carbonateStandardM) ||
+      adapter.titration.indicatorKind !== 'methyl-orange' ||
+      !core.chemistry.carbonateSystem ||
+      !core.chemistry.substances.some((s) => s.id === adapter.titration?.indicatorSubstanceId))
+  )
+    issues.push('Invalid carbonate titration configuration.')
   if (adapter.titration) {
     const t = adapter.titration
     if (
@@ -508,7 +520,13 @@ export function validateBenchAdapter(adapter: BenchAdapterDefinition): string[] 
                 adapter.precipitation)
             ) &&
             !(state === 'dissolved' && adapter.displacement) &&
-            !(state === 'gas' && (adapter.sodium || adapter.ammonia || adapter.kinetics)),
+            !(
+              state === 'gas' &&
+              (adapter.sodium ||
+                adapter.ammonia ||
+                adapter.kinetics ||
+                adapter.titration?.carbonateStandardM)
+            ),
         ))
     )
       issues.push(`No compatible liquid-vessel adapter: ${container.id}`)
@@ -537,7 +555,13 @@ export function validateBenchAdapter(adapter: BenchAdapterDefinition): string[] 
             adapter.kinetics ||
             adapter.precipitation)
         ) &&
-        !(s.state === 'gas' && (adapter.sodium || adapter.ammonia || adapter.kinetics)),
+        !(
+          s.state === 'gas' &&
+          (adapter.sodium ||
+            adapter.ammonia ||
+            adapter.kinetics ||
+            adapter.titration?.carbonateStandardM)
+        ),
     )
   )
     issues.push('This adapter supports liquids and dissolved species only.')

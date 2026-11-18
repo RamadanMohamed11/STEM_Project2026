@@ -175,6 +175,16 @@ export interface ReactionRule {
 }
 
 export interface ChemistryDefinition {
+  /** Opt-in, ideal dilute carbonate system at the activity reference temperature. */
+  carbonateSystem?: {
+    carbonateId: string
+    bicarbonateId: string
+    dissolvedCo2Id: string
+    acidId: string
+    ka1: number
+    ka2: number
+  }
+
   gasOutlets?: readonly { id: string; from: string; to: string }[]
   gasApparatus?: import('./gasApparatus.ts').GasApparatusDefinition
   /** Opt-in mass ledger for gas escaping through an open vessel or approved hood path. */

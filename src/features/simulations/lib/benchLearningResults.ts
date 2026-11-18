@@ -45,7 +45,9 @@ export function titrationLearningResult(session: BenchAdapterSession) {
     initialMl: initial.value,
     finalMl: final.value,
     deliveredMl,
-    estimatedAcidM: (config.titrantM * deliveredMl) / config.aliquotMl,
+    estimatedAcidM: config.carbonateStandardM
+      ? (2 * config.carbonateStandardM * config.aliquotMl) / deliveredMl
+      : (config.titrantM * deliveredMl) / config.aliquotMl,
   }
 }
 

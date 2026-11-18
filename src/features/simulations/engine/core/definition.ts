@@ -362,6 +362,26 @@ export function validateChemistryDefinition(input: unknown): DefinitionIssue[] {
     } else add(path, 'Unknown process kind.')
   })
 
+  if (chemistry.carbonateSystem !== undefined) {
+    const c = chemistry.carbonateSystem
+    if (
+      !isRecord(c) ||
+      !isPositive(c.ka1) ||
+      !isPositive(c.ka2) ||
+      ![c.carbonateId, c.bicarbonateId, c.dissolvedCo2Id, c.acidId].every(
+        (id) =>
+          typeof id === 'string' &&
+          chemistry.substances.some(
+            (s) => s.id === id && s.state === 'aqueous' && isPositive(s.molarMassGPerMol),
+          ),
+      ) ||
+      new Set([c.carbonateId, c.bicarbonateId, c.dissolvedCo2Id, c.acidId]).size !== 4
+    )
+      add(
+        'carbonateSystem',
+        'Use distinct dissolved carbonate species, acid and positive dissociation constants.',
+      )
+  }
   const ruleIds = new Set<string>()
   chemistry.reactions.forEach((rule, i) => {
     const path = `reactions[${i}]`

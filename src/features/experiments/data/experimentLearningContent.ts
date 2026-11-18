@@ -465,24 +465,34 @@ export const cationsLearning: ExperimentLearningContent = {
 export const volumetricTitrationLearning: ExperimentLearningContent = {
   reviewStatus: 'draft',
   about: [
-    'Carry out a quantitative volumetric analysis to determine the exact concentration of an unknown hydrochloric acid solution using standard sodium carbonate.',
-    'Students practice analytical techniques: primary standard preparation, volumetric flask filling, meniscus reading, and burette drop calibration.',
-    'Titration data is collected to concordancy and evaluated using the volumetric equation (Ma · Va / na = Mb · Vb / nb).',
+    'Estimate hydrochloric acid concentration by titrating a prepared sodium carbonate aliquot with methyl orange.',
+    'Carbonate reacts with acid in two stages. The first forms hydrogencarbonate. More acid forms dissolved carbon dioxide, some of which leaves the swirled flask.',
+    'Read the actual initial and final burette levels. Use two moles of HCl per mole of carbonate to calculate a single-trial estimate.',
   ],
   objectives: [
     {
-      id: 'vol-standard',
-      text: 'Prepare an accurate primary standard solution using analytical balance and volumetric flask.',
+      id: 'carbonate-titration-0',
+      text: 'Read a downward burette scale at eye level.',
     },
     {
-      id: 'vol-concordant',
-      text: 'Perform multiple titration trials to achieve concordant titres within 0.1 mL.',
+      id: 'carbonate-titration-1',
+      text: 'Add titrant with a stopcock and use small drops near the endpoint.',
     },
     {
-      id: 'vol-calculation',
-      text: 'Calculate the molarity, concentration in g/L, and percentage purity of the analyte.',
+      id: 'carbonate-titration-2',
+      text: 'Distinguish the first carbonate neutralization from the methyl-orange endpoint.',
+    },
+    {
+      id: 'carbonate-titration-3',
+      text: 'Use the 2:1 acid/carbonate mole ratio with actual recorded volumes.',
+    },
+    {
+      id: 'carbonate-titration-4',
+      text: 'Explain why dissolved CO₂ and reading uncertainty limit a single-trial estimate.',
     },
   ],
+  modelNote:
+    'Draft single-trial teaching activity: prepared 25.00 mL, 0.0500 M Na₂CO₃, an initially 45 mL primed HCl burette, and 0.04 mL aqueous methyl-orange model trace. The hidden acid input is 0.100 M; the student estimate uses actual recorded delivered volume and the 2:1 ratio. Ideal dilute carbonate speciation at 25 °C uses Ka₁ = 4.5×10⁻⁷, Ka₂ = 4.7×10⁻¹¹ and Kw = 10⁻¹⁴, with actual total inorganic carbon and alkalinity. Dissolved CO₂ leaves the swirled open flask at an illustrative first-order 0.001 s⁻¹; it is counted in the released-gas ledger. Ionic activities, atmospheric CO₂ uptake, temperature effects, standard preparation, drying, pipetting, boiling to remove CO₂ and concordant repeat trials are not simulated. The pH display is a calculated teaching aid, not a meter measurement. The orange endpoint near model pH 4.0 is not exact equivalence or certified standardization. Teacher review is required.',
 }
 
 /** 18. Effect of Concentration on Reversible Chemical Equilibrium (Grade 3 Term 1) */

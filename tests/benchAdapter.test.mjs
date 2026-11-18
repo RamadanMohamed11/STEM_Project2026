@@ -189,8 +189,9 @@ test('adapter validation checks model mapping, supported actions and matching id
     'exp-catalysis-014',
     'exp-anions-015',
     'exp-cations-016',
+    'exp-volumetric-titration-017',
   ])
-  assert.equal(allCoreExperiments.length, 16)
+  assert.equal(allCoreExperiments.length, 17)
   const volume = egyptianExperiments.find((e) => e.id === fixture.core.experimentId)
   assert.equal(
     isBenchAdapterForExperiment(volume, fixture),

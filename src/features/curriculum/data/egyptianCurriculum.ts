@@ -812,17 +812,22 @@ const rawEgyptianExperiments: readonly Experiment[] = [
     slug: 'neutralization-titration-methyl-orange',
     title: 'Neutralization Titration using Methyl Orange',
     shortDescription:
-      'Standardize a hydrochloric acid solution of unknown concentration against standard sodium carbonate solution using methyl orange indicator.',
+      'Use actual burette readings and methyl orange to estimate HCl concentration from a prepared sodium carbonate aliquot.',
     categoryId: 'measurement',
     difficulty: 'intermediate',
     estimatedDurationMinutes: 30,
-    status: 'planned',
+    status: 'demo',
     illustration: 'liquid-volume',
     safety: {
-      level: 'low',
+      level: 'medium',
+      hazards: ['irritant'],
       requiresSupervision: true,
-      note: 'Secure the burette clamp firmly and fill using a small funnel below eye level to prevent facial acid splashes.',
-      recommendedPpe: ['Safety goggles', 'Laboratory apron'],
+      note: 'Prepared dilute virtual reagents. Avoid eye and skin exposure, keep the flask open and follow teacher-approved waste instructions. No boiling or standard preparation is simulated.',
+      recommendedPpe: [
+        'Chemical splash goggles',
+        'Laboratory coat',
+        'Suitable gloves when required by the activity risk assessment',
+      ],
     },
   },
 

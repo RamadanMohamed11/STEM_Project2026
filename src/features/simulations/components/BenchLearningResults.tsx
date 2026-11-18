@@ -107,12 +107,16 @@ export function BenchLearningResults({ session }: { session: BenchAdapterSession
             {titration.initialMl.toFixed(2)} = {titration.deliveredMl.toFixed(2)} mL.
           </p>
           <p>
-            Estimated acid concentration = 0.100 × delivered volume / 20.0 ={' '}
-            {titration.estimatedAcidM.toFixed(3)} mol/L.
+            Estimated acid concentration ={' '}
+            {session.adapter.titration?.carbonateStandardM
+              ? '2 × 0.0500 × 25.00 / delivered volume'
+              : '0.100 × delivered volume / 20.0'}{' '}
+            = {titration.estimatedAcidM.toFixed(3)} mol/L.
           </p>
           <p>
-            These estimates use your burette readings. Equivalence means equal moles. The
-            phenolphthalein endpoint uses a small excess of base and has reading uncertainty.
+            {session.adapter.titration?.carbonateStandardM
+              ? 'This single-trial estimate uses your actual burette readings and the 2:1 HCl/carbonate ratio. The orange endpoint is near the second equivalence point, not pH 7. Dissolved CO₂, illustrative gas loss and reading uncertainty affect the estimate. No concordant repeat trials, drying, standard preparation or boiling were performed.'
+              : 'These estimates use your burette readings. Equivalence means equal moles. The phenolphthalein endpoint uses a small excess of base and has reading uncertainty.'}
           </p>
         </section>
       )}

@@ -109,12 +109,36 @@ export function readTemperatureC(state: LabState, containerId: string) {
 }
 
 /**
- * Teaching pH model: strong acids/bases only, fully dissociated, in the container's liquid
- * volume. Returns null when there is no liquid. Clamped to 0–14.
+ * Teaching pH model in the actual liquid volume: strong acids/bases, optional weak species,
+ * or an explicitly configured ideal carbonate system. Returns null without liquid; bounded 0–14.
  */
 export function readPh(definition: ChemistryDefinition, state: LabState, containerId: string) {
   const volumeL = readVolumeMl(definition, state, containerId) / 1000
   if (volumeL <= 0) return null
+  const c = definition.carbonateSystem
+  if (c) {
+    const moles = (id: string) =>
+      amountOf(state, containerId, id) /
+      (getSubstance(definition, id)?.molarMassGPerMol ?? Infinity)
+    const carbonate = moles(c.carbonateId),
+      bicarbonate = moles(c.bicarbonateId)
+    const dic = (carbonate + bicarbonate + moles(c.dissolvedCo2Id)) / volumeL
+    const alkalinity = (2 * carbonate + bicarbonate - moles(c.acidId)) / volumeL
+    let low = -14,
+      high = 0
+    for (let i = 0; i < 65; i++) {
+      const logH = (low + high) / 2,
+        h = 10 ** logH
+      const charge =
+        h -
+        1e-14 / h +
+        alkalinity -
+        (dic * (c.ka1 * h + 2 * c.ka1 * c.ka2)) / (h * h + c.ka1 * h + c.ka1 * c.ka2)
+      if (charge > 0) high = logH
+      else low = logH
+    }
+    return -(low + high) / 2
+  }
   const weak = definition.substances.filter(
     (s) =>
       s.acidBase?.dissociationConstant !== undefined &&

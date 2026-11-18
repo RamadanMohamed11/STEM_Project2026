@@ -1,5 +1,16 @@
 # LAB-00A — Experiment readiness audit
 
+**LAB-14–17 follow-up, 18–19 November 2026:** the validated local registry now contains **17 available / 6 unavailable** experiments. All seventeen raw Demo entries have matching canonical simulations; none is definition-only or identity-conflicted. The remaining IDs 018–023 are planned. This capability gate is independent of hosted publication, which is unchanged. Earlier inventories below remain historical.
+
+| Added ID | Implemented scope | Scientific evidence |
+| --- | --- | --- |
+| `exp-catalysis-014` | Matched peroxide/control samples, finite MnO₂ portion, two connected gas syringes | Actual paired readings and active model time; illustrative kinetics, not measured constants |
+| `exp-anions-015` | Owner-approved chloride test and negative comparison only | Finite AgNO₃ additions, actual AgCl solid and student observations |
+| `exp-cations-016` | Owner-approved Cu²⁺, Fe²⁺, Fe³⁺, Al³⁺ with limited/excess NaOH | Actual hydroxide masses; aluminium solid converts into dissolved aluminate in excess |
+| `exp-volumetric-titration-017` | Prepared Na₂CO₃/HCl trial with methyl orange | Two neutralization stages, carbonate pH, stable second endpoint and actual burette readings |
+
+These are draft virtual activities requiring teacher review, not practical qualification or confirmed Ministry syllabus alignment. Details, approximations and references are in [LAB_14_CATALYST.md](LAB_14_CATALYST.md), [LAB_15_CHLORIDE.md](LAB_15_CHLORIDE.md), [LAB_16_CATIONS.md](LAB_16_CATIONS.md) and [LAB_17_CARBONATE.md](LAB_17_CARBONATE.md). Actual final checks are in [TEST_RESULTS.md](TEST_RESULTS.md).
+
 **LAB-11–13 follow-up, 17 November 2026:** the local validated registry now contains **13 available / 10 unavailable** experiments. Dilute AC conductivity, the corrected finite sodium/water teacher demonstration and the owner-approved ammonia apparatus have real controls, model-driven completion and versioned sessions. Silver-chloride precipitation alone remains definition-only; nine have no integrated simulation. Fourteen raw Demo flags do not override these capability checks. Hosted publication/constraints and curriculum associations were not changed. See [LAB_11_CONDUCTIVITY.md](LAB_11_CONDUCTIVITY.md), [LAB_12_SODIUM.md](LAB_12_SODIUM.md), [LAB_13_AMMONIA.md](LAB_13_AMMONIA.md) and current [TEST_RESULTS.md](TEST_RESULTS.md). Earlier counts below are historical.
 
 **LAB-07–10 follow-up, 17 November 2026:** the local registered inventory is now **10 available / 13 unavailable**. Heat of neutralization, corrected flame emission, approved prepared MgO/CO₂ comparison and finite halogen displacement/extraction have actual bench actions, required observations, identity-scoped sessions and results. The original carbonate/acid prototype is unregistered; only sodium/water and silver-chloride precipitation remain definition-only. There are no remaining identity-conflict rows in the canonical local registry. This supersedes the historical table/counts below. Hosted publication rows and constraints are unchanged. See [LAB07_10_IMPLEMENTATION.md](LAB07_10_IMPLEMENTATION.md) and [TEST_RESULTS.md](TEST_RESULTS.md).
