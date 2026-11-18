@@ -24,6 +24,7 @@ export {
 }
 
 export interface EquipmentModelProps {
+  instrumentDisplay?: readonly string[]
   layers?: VesselLayers
   visual: EquipmentVisual | 'spatula' | 'weighing-boat' | 'library'
   /** L4: library model id when visual is 'library'. */
@@ -61,6 +62,7 @@ export function EquipmentModel({
   saltOnSpatulaG,
   saltOnBoatG,
   balanceReading,
+  instrumentDisplay,
 }: EquipmentModelProps) {
   // Optional props support the renderer bridge; live store values keep these tools in sync.
   const spatulaMass = useSaltSimulationStore((state) => state.experiment.saltOnSpatulaG)
@@ -93,6 +95,7 @@ export function EquipmentModel({
             stopcockOpen,
             lidOpen,
             solidG,
+            instrumentDisplay,
             layers,
           })
         : null

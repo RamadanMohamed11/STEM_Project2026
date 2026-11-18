@@ -177,6 +177,7 @@ export interface ReactionRule {
 }
 
 export interface ChemistryDefinition {
+  electrochemicalCell?: import('./electrochemistry.ts').DaniellCellDefinition
   /** Opt-in, ideal dilute carbonate system at the activity reference temperature. */
   carbonateSystem?: {
     carbonateId: string
@@ -217,6 +218,7 @@ export interface LabState {
 
 /** External conditions for one tick (provided by the UI/interaction layer). */
 export interface TickConditions {
+  electricalDrive?: 'load'
   connectedGasOutlets?: readonly string[]
   openLids?: readonly string[]
   stirring?: readonly string[]

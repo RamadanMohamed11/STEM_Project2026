@@ -6,6 +6,7 @@ import { FlameReading, PhaseReading } from './BenchProtocolActivities'
 import { BuretteActivity } from './TitrationActivity'
 import { OpticalActivity } from './OpticalActivity'
 import { ModelReading } from './ModelReading'
+import { CellReading } from './ElectrochemicalActivity'
 import { useState } from 'react'
 import type { BenchAdapterSession } from '../state/benchAdapterSession'
 import type { BenchReadingActivity as Activity } from '../lib/benchAdapter'
@@ -23,6 +24,8 @@ export function BenchReadingActivity({
   activity: Activity
   disabled: boolean
 }) {
+  if (activity.kind === 'cell-reading')
+    return <CellReading session={session} activity={activity} disabled={disabled} />
   if (activity.kind === 'complex-reading') {
     const result = session.equilibriumResult()
     const stable = !!result && Math.abs(result.extent) <= 0.000001

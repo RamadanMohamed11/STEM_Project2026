@@ -9,6 +9,7 @@ import { phGroup, type PhGroup } from './indicators.ts'
 import { phPaperReading } from './measurementLog.ts'
 
 export type ReadingCommand =
+  | { kind: 'cell-reading'; value: number }
   | { kind: 'complex-reading'; value: number }
   | { kind: 'precipitate-reading'; value: number }
   | { kind: 'gas-pair-reading'; value: number; secondValue: number }
@@ -22,49 +23,61 @@ export type ReadingCommand =
   | { kind: 'conductivity-reading'; value: number }
 
 export const readingInstrument = (activity: BenchReadingActivity) =>
-  activity.kind === 'complex-reading'
-    ? ('complex-display' as const)
-    : activity.kind === 'precipitate'
-      ? ('precipitate-view' as const)
-      : activity.kind === 'gas-pair'
-        ? ('gas-syringe' as const)
-        : activity.kind === 'conductivity'
-          ? ('conductivity-meter' as const)
-          : activity.kind === 'flame'
-            ? ('flame-view' as const)
-            : activity.kind === 'phase'
-              ? ('layer-view' as const)
-              : activity.kind === 'temperature'
-                ? ('thermometer' as const)
-                : activity.kind === 'burette'
-                  ? ('burette' as const)
-                  : activity.kind === 'volume'
-                    ? ('graduated-cylinder' as const)
-                    : activity.kind === 'optical'
-                      ? ('light-source' as const)
-                      : ('ph-paper' as const)
+  activity.kind === 'cell-reading'
+    ? activity.phase === 'isolated'
+      ? ('circuit-view' as const)
+      : activity.phase === 'deposit'
+        ? ('deposit-display' as const)
+        : ('voltmeter' as const)
+    : activity.kind === 'complex-reading'
+      ? ('complex-display' as const)
+      : activity.kind === 'precipitate'
+        ? ('precipitate-view' as const)
+        : activity.kind === 'gas-pair'
+          ? ('gas-syringe' as const)
+          : activity.kind === 'conductivity'
+            ? ('conductivity-meter' as const)
+            : activity.kind === 'flame'
+              ? ('flame-view' as const)
+              : activity.kind === 'phase'
+                ? ('layer-view' as const)
+                : activity.kind === 'temperature'
+                  ? ('thermometer' as const)
+                  : activity.kind === 'burette'
+                    ? ('burette' as const)
+                    : activity.kind === 'volume'
+                      ? ('graduated-cylinder' as const)
+                      : activity.kind === 'optical'
+                        ? ('light-source' as const)
+                        : ('ph-paper' as const)
 export const readingQuantity = (activity: BenchReadingActivity) =>
-  activity.kind === 'complex-reading'
-    ? ('complex-concentration' as const)
-    : activity.kind === 'precipitate'
-      ? ('precipitate-color' as const)
-      : activity.kind === 'gas-pair'
-        ? ('gas-volume' as const)
-        : activity.kind === 'conductivity'
-          ? ('conductivity' as const)
-          : activity.kind === 'flame'
-            ? ('flame-color' as const)
-            : activity.kind === 'phase'
-              ? ('layer-color' as const)
-              : activity.kind === 'temperature'
-                ? ('temperature' as const)
-                : activity.kind === 'burette'
-                  ? ('titrant-volume' as const)
-                  : activity.kind === 'volume'
-                    ? ('volume' as const)
-                    : activity.kind === 'optical'
-                      ? ('visibility' as const)
-                      : ('pH' as const)
+  activity.kind === 'cell-reading'
+    ? activity.phase === 'isolated'
+      ? ('circuit-state' as const)
+      : activity.phase === 'deposit'
+        ? ('deposit-mass' as const)
+        : ('voltage' as const)
+    : activity.kind === 'complex-reading'
+      ? ('complex-concentration' as const)
+      : activity.kind === 'precipitate'
+        ? ('precipitate-color' as const)
+        : activity.kind === 'gas-pair'
+          ? ('gas-volume' as const)
+          : activity.kind === 'conductivity'
+            ? ('conductivity' as const)
+            : activity.kind === 'flame'
+              ? ('flame-color' as const)
+              : activity.kind === 'phase'
+                ? ('layer-color' as const)
+                : activity.kind === 'temperature'
+                  ? ('temperature' as const)
+                  : activity.kind === 'burette'
+                    ? ('titrant-volume' as const)
+                    : activity.kind === 'volume'
+                      ? ('volume' as const)
+                      : activity.kind === 'optical'
+                        ? ('visibility' as const)
+                        : ('pH' as const)
 
 /** Validate a student's reading against the current engine, never a pre-filled answer. */
 export function checkBenchReading(
@@ -98,6 +111,14 @@ export function checkBenchReading(
       : 'Choose the layer color and reaction outcome.'
   if (volume <= 0) return 'Add a sample before recording a reading.'
   if (!Number.isFinite(command.value)) return 'Enter a valid reading.'
+  if (activity.kind === 'cell-reading') {
+    if (command.kind !== 'cell-reading') return 'Record the circuit reading for this step.'
+    if (activity.phase === 'isolated') return command.value === 0 ? null : 'Check the circuit.'
+    const scale = activity.phase === 'deposit' ? 100 : 1000
+    return Math.abs(command.value * scale - Math.round(command.value * scale)) < 1e-6
+      ? null
+      : 'Copy the reading as shown.'
+  }
   if (activity.kind === 'complex-reading')
     return command.kind === 'complex-reading' &&
       command.value >= 0 &&

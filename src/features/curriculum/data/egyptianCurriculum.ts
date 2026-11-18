@@ -862,17 +862,22 @@ const rawEgyptianExperiments: readonly Experiment[] = [
     slug: 'constructing-daniell-galvanic-cell',
     title: 'Constructing a Daniell Galvanic Cell',
     shortDescription:
-      'Assemble a zinc-copper Daniell cell with a potassium nitrate salt bridge and measure its open-circuit potential with a digital voltmeter.',
+      'Connect zinc and copper half-cells. Compare the meter readings, then connect a load to see how the cell changes.',
     categoryId: 'chemistry',
     difficulty: 'intermediate',
     estimatedDurationMinutes: 25,
-    status: 'planned',
+    status: 'demo',
     illustration: 'liquid-volume',
     safety: {
       level: 'low',
+      hazards: ['irritant'],
       requiresSupervision: true,
-      note: 'Copper(II) sulfate and zinc sulfate solutions are hazardous to aquatic organisms; collect heavy metal wastes in dedicated containers.',
-      recommendedPpe: ['Safety glasses', 'Nitrile gloves'],
+      note: 'Use the prepared virtual supplies. In real work avoid splash exposure and collect copper and zinc solutions for approved waste disposal.',
+      recommendedPpe: [
+        'Chemical splash goggles',
+        'Laboratory coat',
+        'Suitable gloves when required by the risk assessment',
+      ],
     },
   },
 

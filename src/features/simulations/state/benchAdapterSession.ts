@@ -11,6 +11,7 @@ import { useLabReadinessStore } from '../../safety/state/useLabReadinessStore.ts
 import { gasPressureKpa, freshGasApparatus } from '../engine/core/gasApparatus.ts'
 import { withContents } from '../engine/core/state.ts'
 import { binaryEquilibrium } from '../engine/core/equilibrium.ts'
+import { daniellPotential, loadedDaniellCurrent } from '../engine/core/electrochemistry.ts'
 import {
   getBenchCore,
   validateBenchAdapter,
@@ -63,6 +64,14 @@ type Evidence = {
   readingId?: string
   pairedReadingId?: string
 }
+type CellControl = 'electrodes' | 'bridge' | 'leads' | 'swap' | 'power'
+const freshCellControls = () => ({
+  immersed: false,
+  bridgeSeated: false,
+  leadsConnected: false,
+  swapped: false,
+  running: false,
+})
 interface BenchAdapterSnapshot {
   schemaVersion: 2 | 3 | 4 | 5 | 6 | 7
   kind: 'bench-adapter'
@@ -208,6 +217,13 @@ export function decodeBenchAdapterSession(
             row?.value !==
             adapter.flame?.samples.find((sample) => sample.id === activity.sampleId)?.colorCode
           )
+        if (activity?.kind === 'cell-reading') {
+          if (!row) return true
+          if (activity.phase === 'positive') return row.value <= 0
+          if (activity.phase === 'negative') return row.value >= 0
+          if (activity.phase === 'deposit')
+            return row.value < (adapter.electrochemical?.minimumDepositMg ?? Infinity) - 0.0051
+        }
         if (activity?.kind === 'gas-pair') {
           const paired = s.measurements.rows.find((r) => r.id === e.pairedReadingId)
           return (
@@ -256,6 +272,7 @@ export function createBenchAdapterSession(
   let restored = false
   let light = freshLight()
   let circuit = freshCircuit()
+  let cellControls = freshCellControls()
   let gasConnected = true,
     catalystAddedS: number | null = null
   let gasCapture: {
@@ -422,6 +439,7 @@ export function createBenchAdapterSession(
     rinsing = false
     gasCapture = null
     circuit = { ...circuit, powered: false }
+    cellControls = freshCellControls()
     if (adapter.flame) bench.getState().setLit(adapter.flame.burnerId, false)
     if (adapter.ammonia) bench.getState().setLit(adapter.ammonia.burnerId, false)
     valveOpen = false
@@ -485,6 +503,7 @@ export function createBenchAdapterSession(
     gasCapture = null
     light = saved?.auxiliary?.light ?? freshLight()
     circuit = { ...(saved?.auxiliary?.circuit ?? freshCircuit()), powered: false }
+    cellControls = freshCellControls()
     rinsing = false
     flameExposureS = saved?.auxiliary?.flameExposureS ?? 0
     flameExposureStep = saved?.auxiliary?.flameExposureStep ?? ''
@@ -514,6 +533,67 @@ export function createBenchAdapterSession(
         .rows.find((row) => row.id === evidence.find((e) => e.stepId === stepId)?.readingId),
     lightState: () => light,
     circuitState: () => circuit,
+    cellState() {
+      const cell = core.chemistry.electrochemicalCell
+      if (!cell || !adapter.electrochemical || !matches()) return null
+      const b = bench.getState()
+      const s = scene.getState()
+      const assembled = [
+        cell.zincId,
+        cell.copperId,
+        cell.bridgeId,
+        adapter.electrochemical.instrumentId,
+      ].every((id) => s.placedIds.includes(id) && s.draggingId !== id && s.pressedId !== id)
+      const potential = daniellPotential(core.chemistry, b.lab, cell)
+      const ready =
+        assembled &&
+        !b.pour &&
+        cellControls.immersed &&
+        cellControls.leadsConnected &&
+        cellControls.bridgeSeated &&
+        potential !== null
+      return {
+        ...cellControls,
+        assembled,
+        ready,
+        voltage: ready ? potential * (cellControls.swapped ? -1 : 1) : null,
+        currentMa: ready && cellControls.running ? loadedDaniellCurrent(potential) * 1000 : 0,
+        depositMg: session.substanceAmount(cell.copperId, 'copper-deposit') * 1000,
+      }
+    },
+    electricalDrive(): 'load' | undefined {
+      const cell = session.cellState()
+      return cell?.running &&
+        cell.ready &&
+        cell.currentMa > 0 &&
+        useLabReadinessStore.getState().goggles
+        ? 'load'
+        : undefined
+    },
+    operateCell(control: CellControl) {
+      const state = session.cellState()
+      if (!state || !state.assembled || bench.getState().pour) return false
+      if (control === 'power') {
+        if (
+          !state.running &&
+          (!state.ready || completed() || !useLabReadinessStore.getState().goggles)
+        ) {
+          message = 'Connect the cell and put on safety goggles before using the load.'
+          publish()
+          return false
+        }
+        cellControls = { ...cellControls, running: !state.running }
+      } else {
+        if (state.running || (control === 'swap' && !state.leadsConnected)) return false
+        if (control === 'electrodes') cellControls.immersed = !state.immersed
+        if (control === 'bridge') cellControls.bridgeSeated = !state.bridgeSeated
+        if (control === 'leads') cellControls.leadsConnected = !state.leadsConnected
+        if (control === 'swap') cellControls.swapped = !state.swapped
+      }
+      message = ''
+      publish()
+      return true
+    },
     instrumentGasOutlets() {
       if (!adapter.kinetics || !gasConnected) return []
       const p = scene.getState(),
@@ -1308,6 +1388,27 @@ export function createBenchAdapterSession(
           return false
         }
       }
+      if (activity.kind === 'cell-reading') {
+        const state = session.cellState()
+        const phase = activity.phase
+        const expected =
+          phase === 'isolated' ? 0 : phase === 'deposit' ? state?.depositMg : state?.voltage
+        if (
+          !state?.assembled ||
+          state.running ||
+          command.kind !== 'cell-reading' ||
+          expected === null ||
+          expected === undefined ||
+          Math.abs(expected - command.value) > (phase === 'deposit' ? 0.0051 : 0.00051) ||
+          (phase === 'positive' && expected <= 0) ||
+          (phase === 'negative' && expected >= 0) ||
+          (phase === 'isolated' && (!state.immersed || !state.leadsConnected || state.bridgeSeated))
+        ) {
+          message = 'Check the circuit setup and copy the reading for this step.'
+          publish()
+          return false
+        }
+      }
       if (activity.kind === 'gas-pair') {
         const error = checkBenchReading(activity, command, core.chemistry, bench.getState().lab)
         if (
@@ -1491,10 +1592,12 @@ export function createBenchAdapterSession(
           quantity: readingQuantity(activity),
           targetId: activity.containerId,
           targetLabel:
-            activity.kind === 'flame'
-              ? (adapter.flame!.samples.find((s) => s.id === activity.sampleId)?.label ??
-                'Flame sample')
-              : core.chemistry.containers.find((c) => c.id === activity.containerId)!.label,
+            activity.kind === 'cell-reading'
+              ? core.guidedSteps![evidence.length].title
+              : activity.kind === 'flame'
+                ? (adapter.flame!.samples.find((s) => s.id === activity.sampleId)?.label ??
+                  'Flame sample')
+                : core.chemistry.containers.find((c) => c.id === activity.containerId)!.label,
           value:
             command.value + (command.kind === 'phase-reading' && command.reactionOccurred ? 10 : 0),
         },
@@ -1636,6 +1739,12 @@ export function createBenchAdapterSession(
         }),
         scene.subscribe((s, p) => {
           if (
+            adapter.electrochemical &&
+            (s.positions !== p.positions || s.placedIds !== p.placedIds)
+          ) {
+            cellControls = freshCellControls()
+          }
+          if (
             adapter.kinetics &&
             (s.positions !== p.positions || s.placedIds !== p.placedIds) &&
             session.instrumentGasOutlets().length !== 2
@@ -1735,6 +1844,11 @@ export function createBenchAdapterSession(
       }
       if (adapter.conductivity && (circuit.powered || circuit.immersed)) {
         message = 'Switch off and lift the electrodes before pouring.'
+        publish()
+        return false
+      }
+      if (adapter.electrochemical && cellControls.immersed) {
+        message = 'Switch off the load and lift the electrodes before pouring.'
         publish()
         return false
       }

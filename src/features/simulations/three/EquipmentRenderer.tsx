@@ -1,7 +1,7 @@
 import { benchSolidCapacityG } from '../lib/benchLiquids'
 import { indicatorResult } from '../lib/indicators'
 import type { BenchAdapterSession } from '../state/benchAdapterSession'
-import { useEffect } from 'react'
+import { useEffect, useSyncExternalStore } from 'react'
 import { SceneLabel as Html } from './SceneLabels'
 import { useFrame } from '@react-three/fiber'
 
@@ -29,6 +29,9 @@ import { balanceDisplayG, isPracticeBalance } from '../state/benchInstruments'
 import { useMeasurementLogStore } from '../state/useMeasurementLogStore'
 import type { EquipmentRegistryEntry } from './sceneConfig'
 
+const noInstrument = () => undefined
+const noSubscription = () => () => {}
+
 /** Rendering follows quantities and operation poses; native pointer ownership is isolated in a hook. */
 export function EquipmentRenderer({
   entry,
@@ -37,6 +40,18 @@ export function EquipmentRenderer({
   entry: EquipmentRegistryEntry
   benchSession?: BenchAdapterSession
 }) {
+  const cellSession =
+    benchSession?.adapter.electrochemical?.instrumentId === entry.id ? benchSession : undefined
+  const instrumentDisplay = useSyncExternalStore(
+    cellSession?.subscribe ?? noSubscription,
+    () => {
+      const cell = cellSession?.cellState()
+      if (!cell) return undefined
+      if (cell.running) return `${cell.currentMa.toFixed(1)} mA`
+      return cell.voltage === null ? '— V' : `${cell.voltage.toFixed(3)} V`
+    },
+    noInstrument,
+  )
   const position = useLabSceneStore((state) => state.positions[entry.id] ?? entry.defaultPosition)
   const rotation = useLabSceneStore((state) => state.rotations[entry.id] ?? 0)
   const selected = useLabSceneStore((state) => state.selectedIds.includes(entry.id))
@@ -292,6 +307,9 @@ export function EquipmentRenderer({
                       : undefined
                   }
                   balanceReading={balanceReading}
+                  instrumentDisplay={
+                    instrumentDisplay === undefined ? undefined : [instrumentDisplay]
+                  }
                   remainingSaltG={remainingSaltG}
                   pouring={pouring}
                 />

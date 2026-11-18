@@ -12,6 +12,9 @@ export function BenchLearningResults({ session }: { session: BenchAdapterSession
     trials = calorimetryLearningResults(session)
   const neutral = neutralizationLearningResult(session)
   const kinetics = session.kineticsResult()
+  const normal = session.stepReading('positive')
+  const reversed = session.stepReading('negative')
+  const deposit = session.stepReading('deposit')
   const equilibriumReadings = session.adapter.equilibrium
     ? ['initial', 'added-iron', 'diluted'].map((id) => session.stepReading('read-' + id))
     : []
@@ -28,6 +31,23 @@ export function BenchLearningResults({ session }: { session: BenchAdapterSession
     : null
   return (
     <>
+      {session.adapter.electrochemical && normal && reversed && deposit && (
+        <section className="space-y-2">
+          <h2 className="text-xl font-semibold">Your Daniell Cell Readings</h2>
+          <p>
+            Red lead on copper: {normal.value.toFixed(3)} V. Red lead on zinc:{' '}
+            {reversed.value.toFixed(3)} V.
+          </p>
+          <p>
+            The model meter showed no stable reading with the bridge lifted. With the load
+            connected, the model deposited {deposit.value.toFixed(2)} mg of copper.
+          </p>
+          <p>
+            Zinc lost electrons and copper ions gained them. Nitrate ions moved toward zinc and
+            potassium ions toward copper. Swapping meter leads changed the sign of the reading.
+          </p>
+        </section>
+      )}
       {equilibriumReadings.length === 3 && equilibriumReadings.every((r) => r) && (
         <section className="space-y-2">
           <h2 className="text-xl font-semibold">Your Equilibrium Comparison</h2>

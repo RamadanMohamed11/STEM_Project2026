@@ -525,28 +525,26 @@ export const equilibriumLearning: ExperimentLearningContent = {
 export const daniellCellLearning: ExperimentLearningContent = {
   reviewStatus: 'draft',
   about: [
-    'Construct a classical Daniell galvanic cell consisting of zinc and copper half-cells connected by an external circuit and a potassium nitrate salt bridge.',
-    'A spontaneous oxidation-reduction reaction occurs: zinc atoms oxidize at the anode, while copper ions reduce onto the cathode.',
-    'Students measure the cell electromotive force (EMF) with a high-resistance digital voltmeter to verify the theoretical standard potential of +1.10 V.',
+    'A Daniell cell converts chemical energy into electrical energy. Its zinc and copper half-cells share an external circuit and a salt bridge.',
+    'Connect the model voltmeter, reverse the leads and lift the bridge to compare the readings.',
+    'Connect a load to see zinc dissolve and copper deposit as current flows.',
   ],
   objectives: [
     {
-      id: 'dan-assembly',
-      text: 'Assemble half-cells and prime a potassium nitrate salt bridge to maintain electrical neutrality.',
+      id: 'daniell-cell-1',
+      text: 'Connect the two half-cells, leads and salt bridge.',
     },
     {
-      id: 'dan-emf',
-      text: 'Measure standard cell electromotive force (EMF) using a digital voltmeter.',
+      id: 'daniell-cell-2',
+      text: 'Explain the voltage sign and the result of lifting the bridge.',
     },
     {
-      id: 'dan-half-reactions',
-      text: 'Write oxidation, reduction, and overall cell reactions with IUPAC cell notation.',
-    },
-    {
-      id: 'dan-salt-bridge',
-      text: 'Explain the essential role of the salt bridge in completing the circuit and preventing polarization.',
+      id: 'daniell-cell-3',
+      text: 'Distinguish open-circuit voltage from the chemistry under a load.',
     },
   ],
+  modelNote:
+    "The model uses the Nernst equation at 25 °C with concentrations as approximate activities. The resistance and visible deposit size are illustrative. The ideal meter draws no current. Loaded transfer uses Faraday's relation and finite zinc, copper ions and bridge ions. Junction potential and detailed electrode kinetics are omitted.",
 }
 
 /** 20. Electrolytic Decomposition of Aqueous Copper Sulfate (Grade 3 Term 2) */

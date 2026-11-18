@@ -24,6 +24,7 @@ export function BenchLiquidsController({ session }: { session?: BenchAdapterSess
           useLabSceneStore.getState().relationships,
           session?.instrumentHeating(),
           session?.instrumentGasOutlets(),
+          session?.electricalDrive(),
         )
         session?.tickInstruments(dt)
       }

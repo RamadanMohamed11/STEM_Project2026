@@ -67,7 +67,37 @@ def equilibrium(page):
     return 6, "Your Equilibrium Comparison"
 
 
-FLOWS = {18: equilibrium}
+def daniell(page):
+    button(page, "Pour")
+    progress(page, 1, 5)
+    button(page, "Lower Electrodes")
+    button(page, "Seat Salt Bridge")
+    button(page, "Connect Leads")
+    meter = re.compile(r"Open-circuit meter: (-?[\d.]+) V")
+    positive = number_reading(page, "Signed Voltage (V)", meter)
+    progress(page, 2, 5)
+    button(page, "Swap Meter Leads")
+    negative = number_reading(page, "Signed Voltage (V)", meter)
+    assert positive == -negative and positive > 0
+    progress(page, 3, 5)
+    button(page, "Lift Salt Bridge")
+    button(page, "Record No Reading")
+    progress(page, 4, 5)
+    button(page, "Seat Salt Bridge")
+    button(page, "Switch Load On")
+    page.wait_for_function(
+        r"""() => Array.from(document.querySelectorAll('p')).some(p => {
+          const m = p.textContent.match(/Loaded model current:.*Copper deposit: ([\d.]+) mg/)
+          return m && Number(m[1]) >= 0.16
+        })"""
+    )
+    button(page, "Switch Load Off")
+    restored(page)
+    number_reading(page, "Copper Deposit (mg)", re.compile(r"Calculated copper deposit: ([\d.]+) mg"))
+    return 5, "Your Daniell Cell Readings"
+
+
+FLOWS = {18: equilibrium, 19: daniell}
 
 
 def main():

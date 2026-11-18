@@ -295,6 +295,27 @@ export function validateChemistryDefinition(input: unknown): DefinitionIssue[] {
   })
 
   const outletIds = new Set<string>()
+  if (chemistry.electrochemicalCell !== undefined) {
+    const cell = chemistry.electrochemicalCell
+    if (
+      !isRecord(cell) ||
+      cell.kind !== 'daniell' ||
+      new Set([cell.zincId, cell.copperId, cell.bridgeId]).size !== 3 ||
+      ![cell.zincId, cell.copperId, cell.bridgeId].every((id) => containerIds.has(id)) ||
+      ![
+        'zinc-ion',
+        'copper-ion',
+        'zinc-metal',
+        'copper-deposit',
+        'potassium-ion',
+        'nitrate-ion',
+      ].every((id) => substanceIds.has(id))
+    )
+      add(
+        'electrochemicalCell',
+        'A Daniell cell requires distinct half-cells, a bridge and finite electrode and ion inventories.',
+      )
+  }
   if (chemistry.gasOutlets !== undefined && !Array.isArray(chemistry.gasOutlets))
     add('gasOutlets', 'Must be an array.')
   for (const [i, o] of (Array.isArray(chemistry.gasOutlets)

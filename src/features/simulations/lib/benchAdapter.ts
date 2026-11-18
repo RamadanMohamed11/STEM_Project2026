@@ -14,8 +14,14 @@ import { isValidBenchLayout } from './labSessionSnapshot.ts'
 import { indicatorNames, type IndicatorId } from './indicators.ts'
 import { mapGasApparatus } from '../engine/core/gasApparatus.ts'
 import { mapGasOutlets } from '../engine/core/gasCollection.ts'
+import { mapElectrochemicalCell } from '../engine/core/electrochemistry.ts'
 
 export type BenchReadingActivity =
+  | {
+      kind: 'cell-reading'
+      containerId: string
+      phase: 'positive' | 'negative' | 'isolated' | 'deposit'
+    }
   | { kind: 'complex-reading'; containerId: string }
   | {
       kind: 'volume'
@@ -49,6 +55,7 @@ export interface CalorimetryTrial {
 
 /** Immutable configuration only. Live chemistry stays in useBenchLiquidsStore. */
 export interface BenchAdapterDefinition {
+  electrochemical?: { instrumentId: string; minimumDepositMg: number }
   equilibrium?: { vesselId: string; ruleId: string }
   precipitation?: {
     reagentId: string
@@ -179,6 +186,14 @@ export function getBenchCore(adapter: BenchAdapterDefinition): CoreExperimentDef
     ...core,
     chemistry: {
       ...core.chemistry,
+      ...(core.chemistry.electrochemicalCell
+        ? {
+            electrochemicalCell: mapElectrochemicalCell(
+              core.chemistry.electrochemicalCell,
+              physical,
+            ),
+          }
+        : {}),
       ...(core.chemistry.gasOutlets
         ? { gasOutlets: mapGasOutlets(core.chemistry.gasOutlets, physical) }
         : {}),
@@ -233,6 +248,7 @@ export function validateBenchAdapter(adapter: BenchAdapterDefinition): string[] 
   if (
     [
       adapter.equilibrium,
+      adapter.electrochemical,
       adapter.optics,
       adapter.titration,
       adapter.calorimetry,
@@ -248,6 +264,16 @@ export function validateBenchAdapter(adapter: BenchAdapterDefinition): string[] 
     ].filter(Boolean).length > 1
   )
     issues.push('Use one reviewed protocol per adapter.')
+  if (adapter.electrochemical) {
+    const cell = physicalCore.chemistry.electrochemicalCell
+    if (
+      !cell ||
+      ![cell.zincId, cell.copperId, cell.bridgeId].every(hasContainer) ||
+      !positive(adapter.electrochemical.minimumDepositMg) ||
+      !initialLayout.placedIds.includes(adapter.electrochemical.instrumentId)
+    )
+      issues.push('Invalid electrochemical setup.')
+  }
   if (adapter.equilibrium) {
     const { vesselId, ruleId } = adapter.equilibrium
     const rule = physicalCore.chemistry.reactions.find((r) => r.id === ruleId)
@@ -530,6 +556,7 @@ export function validateBenchAdapter(adapter: BenchAdapterDefinition): string[] 
                 adapter.sodium ||
                 adapter.ammonia ||
                 adapter.kinetics ||
+                adapter.electrochemical ||
                 adapter.precipitation)
             ) &&
             !(state === 'dissolved' && adapter.displacement) &&
@@ -566,6 +593,7 @@ export function validateBenchAdapter(adapter: BenchAdapterDefinition): string[] 
             adapter.sodium ||
             adapter.ammonia ||
             adapter.kinetics ||
+            adapter.electrochemical ||
             adapter.precipitation)
         ) &&
         !(
@@ -650,6 +678,7 @@ export function validateBenchAdapter(adapter: BenchAdapterDefinition): string[] 
       issues.push(`Invalid indicator: ${stepId}`)
     if (
       (activity.kind === 'optical' && !adapter.optics) ||
+      (activity.kind === 'cell-reading' && !adapter.electrochemical) ||
       (activity.kind === 'complex-reading' &&
         activity.containerId !== adapter.equilibrium?.vesselId) ||
       (activity.kind === 'burette' &&

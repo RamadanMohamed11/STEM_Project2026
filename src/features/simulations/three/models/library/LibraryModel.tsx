@@ -125,6 +125,7 @@ function GlassPart({
 }
 
 interface LibraryModelProps {
+  instrumentDisplay?: readonly string[]
   layers?: VesselLayers
   id: string
   selected: boolean
@@ -146,6 +147,7 @@ export function LibraryModel({
   lidOpen = false,
   solidG = 0,
   layers,
+  instrumentDisplay,
 }: LibraryModelProps) {
   const spec = getLibraryModel(id)
   if (!spec) return null
@@ -218,7 +220,11 @@ export function LibraryModel({
             return (
               <group key={index} position={part.at} rotation={part.rot}>
                 <SurfaceLabel
-                  lines={part.lines}
+                  lines={
+                    instrumentDisplay && (id === 'voltmeter' || id === 'dc-power-supply')
+                      ? [instrumentDisplay[index - (id === 'voltmeter' ? 2 : 1)] ?? '']
+                      : part.lines
+                  }
                   width={part.width}
                   height={part.height}
                   radius={part.radius}

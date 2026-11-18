@@ -11,6 +11,7 @@ import { partitionTarget } from './phases.ts'
 import { stepGasApparatus } from './gasApparatus.ts'
 import { collectOutletGas } from './gasCollection.ts'
 import { binaryEquilibrium } from './equilibrium.ts'
+import { stepElectrochemicalCell } from './electrochemistry.ts'
 import type {
   ChemistryDefinition,
   DissolutionProcess,
@@ -386,6 +387,7 @@ export function simulateTick(
   for (const rule of definition.reactions)
     next = applyReaction(definition, next, rule, dtSeconds, conditions, containerIds, events)
 
+  if (conditions.electricalDrive) next = stepElectrochemicalCell(definition, next, dtSeconds)
   next = collectOutletGas(definition, next, conditions.connectedGasOutlets ?? [], events)
   next = stepGasApparatus(definition, next, dtSeconds, events)
   next = releaseGases(definition, next, events)

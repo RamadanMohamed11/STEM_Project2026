@@ -6,6 +6,9 @@
 
 import { FLAME_COLORS, LAYER_COLORS } from './protocolObservations.ts'
 export type Instrument =
+  | 'voltmeter'
+  | 'circuit-view'
+  | 'deposit-display'
   | 'complex-display'
   | 'balance'
   | 'thermometer'
@@ -20,6 +23,9 @@ export type Instrument =
   | 'gas-syringe'
   | 'precipitate-view'
 export type Quantity =
+  | 'voltage'
+  | 'circuit-state'
+  | 'deposit-mass'
   | 'complex-concentration'
   | 'mass'
   | 'temperature'
@@ -50,6 +56,9 @@ export interface MeasurementRow {
 }
 
 export const INSTRUMENT_LABELS: Readonly<Record<Instrument, string>> = {
+  voltmeter: 'Voltmeter',
+  'circuit-view': 'Circuit observation',
+  'deposit-display': 'Calculated deposit mass',
   'complex-display': 'Calculated complex concentration',
   'gas-syringe': 'Gas syringe',
   'precipitate-view': 'Precipitate observation',
@@ -66,6 +75,9 @@ export const INSTRUMENT_LABELS: Readonly<Record<Instrument, string>> = {
 }
 
 export const QUANTITY_UNITS: Readonly<Record<Quantity, string>> = {
+  voltage: 'V',
+  'circuit-state': '',
+  'deposit-mass': 'mg',
   'complex-concentration': 'mmol/L',
   'gas-volume': 'mL',
   'precipitate-color': '',
@@ -83,6 +95,9 @@ export const QUANTITY_UNITS: Readonly<Record<Quantity, string>> = {
 
 /** Display precision per quantity (balance 0.01 g, thermometer 0.1 °C, pH paper whole numbers). */
 export const QUANTITY_DECIMALS: Readonly<Record<Quantity, number>> = {
+  voltage: 3,
+  'circuit-state': 0,
+  'deposit-mass': 2,
   'complex-concentration': 3,
   'gas-volume': 1,
   'precipitate-color': 0,
@@ -105,6 +120,7 @@ export function roundTo(value: number, decimals: number) {
 }
 
 export function formatReading(quantity: Quantity, value: number) {
+  if (quantity === 'circuit-state') return 'No stable reading'
   if (quantity === 'precipitate-color')
     return (
       [

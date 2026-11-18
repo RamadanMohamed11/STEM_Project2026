@@ -11,9 +11,12 @@ import { usePrefersReducedMotion } from './effects/reaction/usePrefersReducedMot
 import { BENCH_TOP } from './sceneConfig'
 import { SceneLabel } from './SceneLabels'
 import { readGasVolumeMl } from '../engine/core/gasCollection'
+import { ElectrochemicalVisuals } from './ElectrochemicalVisuals'
 
 export function BenchExperimentVisuals({ session }: { session: BenchAdapterSession }) {
-  return session.adapter.precipitation ? (
+  return session.adapter.electrochemical ? (
+    <ElectrochemicalVisuals session={session} />
+  ) : session.adapter.precipitation ? (
     <PrecipitateVisuals session={session} />
   ) : session.adapter.kinetics ? (
     <GasSyringeVisuals session={session} />
