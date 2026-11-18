@@ -36,6 +36,9 @@ try:
      if i==0:
       p.wait_for_timeout(1200);p.reload(wait_until='networkidle');gate(p);progress(done);expect(p.get_by_text('Your lab session was restored.',exact=True)).to_be_visible()
      p.get_by_label('Your Observation',exact=True).select_option(str(color))
+     try:expect(p.get_by_role('button',name='Record Observation',exact=True)).to_be_enabled()
+     except Exception:
+      r['lab_snapshot']=json.loads(p.evaluate("id=>sessionStorage.getItem('stem-lab-session:'+id)",id) or 'null');r['page']=p.locator('body').inner_text();raise
      press(p,'Record Observation');done+=1
      if done<total:progress(done)
    expect(p.get_by_text('Experiment completed',exact=True)).to_be_visible();check(f'{width}: actual finite additions, precipitation/comparison observations and refresh finish LAB-{args.lab}')

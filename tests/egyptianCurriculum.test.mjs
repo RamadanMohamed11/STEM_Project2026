@@ -102,6 +102,7 @@ test('playable experiments match registered simulations while unbuilt experiment
     'exp-ammonia-prep-013',
     'exp-catalysis-014',
     'exp-anions-015',
+    'exp-cations-016',
   ])
 
   for (const exp of egyptianExperiments) {

@@ -1126,6 +1126,14 @@ export function createBenchAdapterSession(
         }))
         .filter((s) => s.grams > 1e-7)
       return {
+        ready:
+          session.activity()?.kind === 'precipitate' &&
+          session.activity()?.containerId === id &&
+          evaluateCriteria(
+            core.chemistry,
+            bench.getState().lab,
+            core.guidedSteps![evidence.length].completeWhen,
+          ),
         colorCode: solids[0]?.colorCode ?? 0,
         grams: solids.reduce((n, s) => n + s.grams, 0),
         mixed: new Set(solids.map((s) => s.colorCode)).size > 1,

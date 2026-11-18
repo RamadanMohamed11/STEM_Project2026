@@ -787,17 +787,22 @@ const rawEgyptianExperiments: readonly Experiment[] = [
     slug: 'identification-of-basic-radicals-cations',
     title: 'Identification of Basic Radicals (Cations)',
     shortDescription:
-      'Distinguish iron(II), iron(III), and aluminum cations through characteristic hydroxide precipitates and their solubility in excess sodium hydroxide.',
+      'Compare four prepared metal-ion samples using limited and excess NaOH, then record the actual hydroxide observations.',
     categoryId: 'chemistry',
     difficulty: 'intermediate',
     estimatedDurationMinutes: 20,
-    status: 'planned',
+    status: 'demo',
     illustration: 'ph-indicators',
     safety: {
       level: 'medium',
+      hazards: ['corrosive', 'irritant'],
       requiresSupervision: true,
-      note: 'Sodium hydroxide reagent is caustic and damaging to cornea tissue. Wear splash-proof eye protection during addition and dropwise mixing.',
-      recommendedPpe: ['Chemical splash goggles', 'Nitrile gloves', 'Laboratory coat'],
+      note: 'Use prepared virtual samples. Avoid NaOH and metal-salt exposure; collect all mixtures for teacher-approved chemical waste. No ammonia or smell tests are included.',
+      recommendedPpe: [
+        'Chemical splash goggles',
+        'Laboratory coat',
+        'Suitable gloves selected by the activity risk assessment',
+      ],
     },
   },
 

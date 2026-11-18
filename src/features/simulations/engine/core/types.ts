@@ -135,6 +135,8 @@ export type EffectKind =
   'colorChange' | 'precipitate' | 'gas' | 'flame' | 'smoke' | 'heat' | 'explosion' | 'dissolve'
 
 export interface ReactionConditions {
+  /** A subsequent process is unavailable while any of these reactants remain. */
+  absentSubstanceIds?: readonly string[]
   /** Model only these test vessels; stock aging is outside the activity. */
   containerIds?: readonly string[]
   minTemperatureC?: number

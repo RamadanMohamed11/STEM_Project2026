@@ -90,7 +90,7 @@ export function PrecipitateReading({
             ))}
           </select>
         </label>
-        <button className={control} disabled={disabled}>
+        <button className={control} disabled={disabled || !actual?.ready}>
           Record Observation
         </button>
       </div>

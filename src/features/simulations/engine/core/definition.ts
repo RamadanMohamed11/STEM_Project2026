@@ -376,6 +376,10 @@ export function validateChemistryDefinition(input: unknown): DefinitionIssue[] {
       ...(rule.reactants ?? []),
       ...(rule.products ?? []),
       ...(rule.conditions?.catalystIds ?? []).map((substanceId) => ({ substanceId, amount: 1 })),
+      ...(rule.conditions?.absentSubstanceIds ?? []).map((substanceId) => ({
+        substanceId,
+        amount: 1,
+      })),
     ]) {
       if (!substanceIds.has(entry.substanceId))
         add(path, `Unknown substance "${entry.substanceId}".`)

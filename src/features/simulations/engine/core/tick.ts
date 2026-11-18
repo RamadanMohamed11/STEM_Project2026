@@ -215,7 +215,10 @@ export function reactionConditionsMet(
   if (c.maxTemperatureC !== undefined && temperature > c.maxTemperatureC) return false
   if (c.requiresStirring && !(conditions.stirring?.includes(containerId) ?? false)) return false
   if (c.requiresHeating && !((conditions.heatingCPerSecond?.[containerId] ?? 0) > 0)) return false
-  return (c.catalystIds ?? []).every((id) => amountOf(state, containerId, id) > AMOUNT_EPSILON)
+  return (
+    (c.catalystIds ?? []).every((id) => amountOf(state, containerId, id) > AMOUNT_EPSILON) &&
+    (c.absentSubstanceIds ?? []).every((id) => amountOf(state, containerId, id) <= AMOUNT_EPSILON)
+  )
 }
 
 function applyReaction(

@@ -431,24 +431,34 @@ export const anionsLearning: ExperimentLearningContent = {
 export const cationsLearning: ExperimentLearningContent = {
   reviewStatus: 'draft',
   about: [
-    'Identify and confirm transition and main group cations (Cu²⁺, Fe²⁺, Fe³⁺, and Al³⁺) in aqueous solutions using group precipitation reagents.',
-    'Addition of sodium hydroxide produces distinct hydroxide precipitates: pale blue Cu(OH)₂, dirty green Fe(OH)₂, reddish-brown Fe(OH)₃, and white gelatinous Al(OH)₃.',
-    'Excess reagent differentiates amphoteric aluminum hydroxide (which dissolves to form sodium meta-aluminate) from non-amphoteric transition hydroxides.',
+    'Compare hydroxide formation in four prepared metal-ion samples. Keep each sample separate.',
+    'Record the blue copper(II), green iron(II), brown iron(III) and white aluminium precipitates after limited NaOH additions.',
+    'Then add excess NaOH. The aluminium solid dissolves to form dissolved [Al(OH)₄]⁻; the other three solids remain in this activity.',
   ],
   objectives: [
     {
-      id: 'cat-precipitates',
-      text: 'Synthesize and identify gelatinous hydroxide precipitates for Cu²⁺, Fe²⁺, Fe³⁺, and Al³⁺.',
+      id: 'cations-0',
+      text: 'Record observations before and after adding excess reagent.',
     },
     {
-      id: 'cat-amphoteric',
-      text: 'Demonstrate amphoteric dissolution of aluminum hydroxide in excess strong base.',
+      id: 'cations-1',
+      text: 'Connect precipitate colors with the four prepared samples.',
     },
     {
-      id: 'cat-equations',
-      text: 'Formulate ionic precipitation equations for analytical group detection.',
+      id: 'cations-2',
+      text: 'Explain that precipitation converts dissolved ions into solid hydroxides.',
+    },
+    {
+      id: 'cations-3',
+      text: 'Explain aluminium hydroxide dissolving in excess hydroxide to form [Al(OH)₄]⁻.',
+    },
+    {
+      id: 'cations-4',
+      text: 'Use the full pattern of observations rather than one color to discuss evidence.',
     },
   ],
+  modelNote:
+    'Draft owner-approved matrix: Cu²⁺, Fe²⁺, Fe³⁺ and Al³⁺ with NaOH only. Each prepared 5 mL sample has 0.010 M metal ions (0.005 M Al₂(SO₄)₃ for aluminium). The supplied 1.0 M NaOH dropper contains 1 mL. Limited doses are 0.10 mL for Cu²⁺/Fe²⁺ and 0.15 mL for Fe³⁺/Al³⁺, followed by 0.10 mL excess for each. Finite stoichiometric conversions approximate precipitation and aluminium complex formation. Solubility equilibria, metal-ion hydrolysis, iron(II) air oxidation, ageing, competing ligands and ammonia tests are not included. Colors alone do not uniquely identify unknown ions. All practical content requires teacher review.',
 }
 
 /** 17. Quantitative Neutralization Titration (Grade 3 Term 1) */
