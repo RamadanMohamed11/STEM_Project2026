@@ -172,6 +172,7 @@ const REGISTERED_SIMULATIONS: readonly RegisteredSimulationDescriptor[] = [
     'exp-sodium-water-012',
     'exp-ammonia-prep-013',
     'exp-catalysis-014',
+    'exp-anions-015',
   ].map((id) => ({
     simulationId: id,
     experimentId: id,

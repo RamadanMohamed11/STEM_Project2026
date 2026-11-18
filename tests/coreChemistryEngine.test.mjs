@@ -316,6 +316,7 @@ test('fixture and salt definitions validate; the registry exposes salt with no i
     'exp-sodium-water-012',
     'exp-ammonia-prep-013',
     'exp-catalysis-014',
+    'exp-anions-015',
   ])
   assert.deepEqual(registryIssues.get('exp-salt-water-001'), [])
   assert.equal(allCoreExperiments.length, 15)

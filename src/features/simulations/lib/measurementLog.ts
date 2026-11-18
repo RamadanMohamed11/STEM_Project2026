@@ -17,6 +17,7 @@ export type Instrument =
   | 'layer-view'
   | 'conductivity-meter'
   | 'gas-syringe'
+  | 'precipitate-view'
 export type Quantity =
   | 'mass'
   | 'temperature'
@@ -29,6 +30,7 @@ export type Quantity =
   | 'layer-color'
   | 'conductivity'
   | 'gas-volume'
+  | 'precipitate-color'
 
 export interface MeasurementRow {
   /** Captured active simulation time; wall-clock log time remains separate. */
@@ -47,6 +49,7 @@ export interface MeasurementRow {
 
 export const INSTRUMENT_LABELS: Readonly<Record<Instrument, string>> = {
   'gas-syringe': 'Gas syringe',
+  'precipitate-view': 'Precipitate observation',
   'conductivity-meter': 'Conductivity meter',
   'flame-view': 'Flame observation',
   'layer-view': 'Layer observation',
@@ -61,6 +64,7 @@ export const INSTRUMENT_LABELS: Readonly<Record<Instrument, string>> = {
 
 export const QUANTITY_UNITS: Readonly<Record<Quantity, string>> = {
   'gas-volume': 'mL',
+  'precipitate-color': '',
   conductivity: 'mS/cm',
   'flame-color': '',
   'layer-color': '',
@@ -76,6 +80,7 @@ export const QUANTITY_UNITS: Readonly<Record<Quantity, string>> = {
 /** Display precision per quantity (balance 0.01 g, thermometer 0.1 °C, pH paper whole numbers). */
 export const QUANTITY_DECIMALS: Readonly<Record<Quantity, number>> = {
   'gas-volume': 1,
+  'precipitate-color': 0,
   conductivity: 3,
   'flame-color': 0,
   'layer-color': 0,
@@ -95,6 +100,16 @@ export function roundTo(value: number, decimals: number) {
 }
 
 export function formatReading(quantity: Quantity, value: number) {
+  if (quantity === 'precipitate-color')
+    return (
+      [
+        'No precipitate',
+        'White precipitate',
+        'Blue precipitate',
+        'Green precipitate',
+        'Brown precipitate',
+      ][value] ?? 'Unknown observation'
+    )
   if (quantity === 'flame-color') return FLAME_COLORS[value] ?? 'Unknown observation'
   if (quantity === 'layer-color')
     return `${LAYER_COLORS[value % 10] ?? 'Unknown'} upper layer · ${value >= 10 ? 'Displacement' : 'No displacement'}`

@@ -13,7 +13,9 @@ import { SceneLabel } from './SceneLabels'
 import { readGasVolumeMl } from '../engine/core/gasCollection'
 
 export function BenchExperimentVisuals({ session }: { session: BenchAdapterSession }) {
-  return session.adapter.kinetics ? (
+  return session.adapter.precipitation ? (
+    <PrecipitateVisuals session={session} />
+  ) : session.adapter.kinetics ? (
     <GasSyringeVisuals session={session} />
   ) : session.adapter.ammonia ? (
     <AmmoniaVisual session={session} />
@@ -24,6 +26,44 @@ export function BenchExperimentVisuals({ session }: { session: BenchAdapterSessi
   ) : session.adapter.conductivity ? (
     <CircuitVisual session={session} />
   ) : null
+}
+
+function PrecipitateVisuals({ session }: { session: BenchAdapterSession }) {
+  const refs = useRef<Mesh[]>([])
+  const ids = session.core.chemistry.containers
+    .filter((c) => c.accepts.includes('solid'))
+    .map((c) => c.id)
+  useFrame(() => {
+    const scene = useLabSceneStore.getState()
+    ids.forEach((id, i) => {
+      const m = refs.current[i],
+        p = scene.positions[id],
+        result = session.precipitateResult(id)
+      if (!m) return
+      m.visible = !!p && !!result && result.grams > 1e-7 && scene.placedIds.includes(id)
+      if (!p || !result) return
+      m.position.set(p.x, BENCH_TOP + 0.035, p.z)
+      m.scale.set(1, Math.min(3, Math.cbrt(result.grams / 0.001)), 1)
+      const material = m.material as import('three').MeshStandardMaterial
+      material.color.set(['#ffffff', '#ffffff', '#50a5ec', '#84ac82', '#9c5433'][result.colorCode])
+    })
+  })
+  return (
+    <group raycast={() => undefined}>
+      {ids.map((id, i) => (
+        <mesh
+          key={id}
+          name={id + '-precipitate'}
+          ref={(m) => {
+            if (m) refs.current[i] = m
+          }}
+        >
+          <sphereGeometry args={[0.075, 14, 8]} />
+          <meshStandardMaterial roughness={0.9} />
+        </mesh>
+      ))}
+    </group>
+  )
 }
 
 function GasSyringeVisuals({ session }: { session: BenchAdapterSession }) {

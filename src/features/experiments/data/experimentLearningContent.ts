@@ -397,24 +397,34 @@ export const catalysisLearning: ExperimentLearningContent = {
 export const anionsLearning: ExperimentLearningContent = {
   reviewStatus: 'draft',
   about: [
-    'Systematically detect and distinguish acidic radicals (carbonate, bicarbonate, sulfite, sulfide, and thiosulfate) using dilute hydrochloric acid.',
-    'Evolved gases produce distinct confirmatory reactions: carbon dioxide turns clear limewater turbid, while sulfur dioxide turns acidified potassium dichromate paper green.',
-    'Students record diagnostic precipitate colors and gas odors according to classical qualitative inorganic analysis.',
+    'Compare a prepared sodium chloride sample with a prepared sodium nitrate sample. Both are already acidified with dilute nitric acid.',
+    'Add the same amount of silver nitrate to each. Silver ions react with chloride ions to make solid silver chloride. The nitrate comparison stays clear.',
+    'Record what you see in both tubes. This limited test shows how a negative comparison supports an observation; it does not identify every anion.',
   ],
   objectives: [
     {
-      id: 'anions-main-test',
-      text: 'Perform primary test reactions by adding dilute HCl to unknown solid anion salts.',
+      id: 'chloride-0',
+      text: 'Compare a chloride test with a negative comparison.',
     },
     {
-      id: 'anions-gas-identification',
-      text: 'Identify characteristic evolved gases using limewater and acidified potassium dichromate.',
+      id: 'chloride-1',
+      text: 'Recognize a white precipitate as a solid formed from dissolved ions.',
     },
     {
-      id: 'anions-confirmatory',
-      text: 'Execute confirmatory silver nitrate and barium chloride precipitation tests.',
+      id: 'chloride-2',
+      text: 'Explain Ag⁺(aq) + Cl⁻(aq) → AgCl(s).',
+    },
+    {
+      id: 'chloride-3',
+      text: 'Explain why hydrochloric acid would introduce chloride and spoil this test.',
+    },
+    {
+      id: 'chloride-4',
+      text: 'Keep silver-containing mixtures for approved chemical waste collection.',
     },
   ],
+  modelNote:
+    'Draft, owner-approved limited scope: chloride and a nitrate comparison only. Two prepared 5 mL, 0.010 M samples are already acidified with 0.010 M nitric acid. Add 0.50 mL of prepared 0.100 M silver nitrate to each. Finite stoichiometric precipitation approximates complete conversion; residual solubility, light darkening, other halides, ammonia confirmation and gas tests are not modeled. A white solid alone is not a unique identification of an unknown ion. Teacher review is required before real laboratory use.',
 }
 
 /** 16. Systematic Separation and Confirmation of Basic Radicals (Grade 3 Term 1) */

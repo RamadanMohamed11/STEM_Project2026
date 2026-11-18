@@ -187,6 +187,7 @@ test('adapter validation checks model mapping, supported actions and matching id
     'exp-sodium-water-012',
     'exp-ammonia-prep-013',
     'exp-catalysis-014',
+    'exp-anions-015',
   ])
   assert.equal(allCoreExperiments.length, 15)
   const volume = egyptianExperiments.find((e) => e.id === fixture.core.experimentId)

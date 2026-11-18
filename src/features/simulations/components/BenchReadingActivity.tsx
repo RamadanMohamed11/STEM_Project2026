@@ -1,3 +1,4 @@
+import { PrecipitateReading } from './PrecipitationActivity'
 import { TemperatureActivity } from './CalorimetryActivity'
 import { ConductivityReading } from './ConductivityActivity'
 import { GasPairReading } from './CatalysisActivity'
@@ -21,6 +22,8 @@ export function BenchReadingActivity({
   activity: Activity
   disabled: boolean
 }) {
+  if (activity.kind === 'precipitate')
+    return <PrecipitateReading session={session} activity={activity} disabled={disabled} />
   if (activity.kind === 'gas-pair') return <GasPairReading session={session} disabled={disabled} />
   if (activity.kind === 'conductivity')
     return <ConductivityReading session={session} disabled={disabled} />

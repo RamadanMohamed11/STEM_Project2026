@@ -9,6 +9,7 @@ import { phGroup, type PhGroup } from './indicators.ts'
 import { phPaperReading } from './measurementLog.ts'
 
 export type ReadingCommand =
+  | { kind: 'precipitate-reading'; value: number }
   | { kind: 'gas-pair-reading'; value: number; secondValue: number }
   | { kind: 'volume-reading'; value: number; eyeLevel: boolean; bottom: boolean }
   | { kind: 'indicator-reading'; value: number; group: PhGroup }
@@ -20,41 +21,45 @@ export type ReadingCommand =
   | { kind: 'conductivity-reading'; value: number }
 
 export const readingInstrument = (activity: BenchReadingActivity) =>
-  activity.kind === 'gas-pair'
-    ? ('gas-syringe' as const)
-    : activity.kind === 'conductivity'
-      ? ('conductivity-meter' as const)
-      : activity.kind === 'flame'
-        ? ('flame-view' as const)
-        : activity.kind === 'phase'
-          ? ('layer-view' as const)
-          : activity.kind === 'temperature'
-            ? ('thermometer' as const)
-            : activity.kind === 'burette'
-              ? ('burette' as const)
-              : activity.kind === 'volume'
-                ? ('graduated-cylinder' as const)
-                : activity.kind === 'optical'
-                  ? ('light-source' as const)
-                  : ('ph-paper' as const)
+  activity.kind === 'precipitate'
+    ? ('precipitate-view' as const)
+    : activity.kind === 'gas-pair'
+      ? ('gas-syringe' as const)
+      : activity.kind === 'conductivity'
+        ? ('conductivity-meter' as const)
+        : activity.kind === 'flame'
+          ? ('flame-view' as const)
+          : activity.kind === 'phase'
+            ? ('layer-view' as const)
+            : activity.kind === 'temperature'
+              ? ('thermometer' as const)
+              : activity.kind === 'burette'
+                ? ('burette' as const)
+                : activity.kind === 'volume'
+                  ? ('graduated-cylinder' as const)
+                  : activity.kind === 'optical'
+                    ? ('light-source' as const)
+                    : ('ph-paper' as const)
 export const readingQuantity = (activity: BenchReadingActivity) =>
-  activity.kind === 'gas-pair'
-    ? ('gas-volume' as const)
-    : activity.kind === 'conductivity'
-      ? ('conductivity' as const)
-      : activity.kind === 'flame'
-        ? ('flame-color' as const)
-        : activity.kind === 'phase'
-          ? ('layer-color' as const)
-          : activity.kind === 'temperature'
-            ? ('temperature' as const)
-            : activity.kind === 'burette'
-              ? ('titrant-volume' as const)
-              : activity.kind === 'volume'
-                ? ('volume' as const)
-                : activity.kind === 'optical'
-                  ? ('visibility' as const)
-                  : ('pH' as const)
+  activity.kind === 'precipitate'
+    ? ('precipitate-color' as const)
+    : activity.kind === 'gas-pair'
+      ? ('gas-volume' as const)
+      : activity.kind === 'conductivity'
+        ? ('conductivity' as const)
+        : activity.kind === 'flame'
+          ? ('flame-color' as const)
+          : activity.kind === 'phase'
+            ? ('layer-color' as const)
+            : activity.kind === 'temperature'
+              ? ('temperature' as const)
+              : activity.kind === 'burette'
+                ? ('titrant-volume' as const)
+                : activity.kind === 'volume'
+                  ? ('volume' as const)
+                  : activity.kind === 'optical'
+                    ? ('visibility' as const)
+                    : ('pH' as const)
 
 /** Validate a student's reading against the current engine, never a pre-filled answer. */
 export function checkBenchReading(
@@ -64,6 +69,10 @@ export function checkBenchReading(
   lab: LabState,
 ): string | null {
   const volume = readVolumeMl(chemistry, lab, activity.containerId)
+  if (activity.kind === 'precipitate')
+    return command.kind === 'precipitate-reading' && [0, 1, 2, 3, 4].includes(command.value)
+      ? null
+      : 'Choose the observed precipitate color.'
   if (activity.kind === 'gas-pair')
     return command.kind === 'gas-pair-reading' &&
       [command.value, command.secondValue].every(

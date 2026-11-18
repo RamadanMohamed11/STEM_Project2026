@@ -762,7 +762,7 @@ const rawEgyptianExperiments: readonly Experiment[] = [
     slug: 'identification-of-acid-radicals-anions',
     title: 'Identification of Acid Radicals (Anions)',
     shortDescription:
-      'Identify carbonate, thiosulfate, and chloride salts by observing gas evolution and precipitation with dilute hydrochloric acid and silver nitrate.',
+      'Test a prepared chloride sample with silver nitrate and compare it with a nitrate sample. Limited chloride activity only.',
     categoryId: 'chemistry',
     difficulty: 'intermediate',
     estimatedDurationMinutes: 25,
@@ -770,9 +770,14 @@ const rawEgyptianExperiments: readonly Experiment[] = [
     illustration: 'ph-indicators',
     safety: {
       level: 'medium',
+      hazards: ['irritant'],
       requiresSupervision: true,
-      note: 'Reactions produce choking sulfur dioxide gas and silver nitrate stains skin indelibly. Perform in a well-ventilated laboratory.',
-      recommendedPpe: ['Safety glasses', 'Nitrile gloves', 'Fume hood / ventilation'],
+      note: 'Prepared dilute acidified virtual samples. Avoid skin and eye contact; silver nitrate stains. Keep all silver-containing mixtures for teacher-approved chemical waste collection. No gas or smell tests.',
+      recommendedPpe: [
+        'Chemical splash goggles',
+        'Laboratory coat',
+        'Suitable gloves when required by the activity risk assessment',
+      ],
     },
   },
 

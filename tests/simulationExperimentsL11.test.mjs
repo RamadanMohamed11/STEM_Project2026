@@ -51,50 +51,21 @@ test('sodium + water prototype export resolves the reviewed finite demonstration
   assert.equal(sodiumWaterCoreExperiment.chemistry.reactions[0].effects.includes('flame'), false)
 })
 
-test('silver nitrate precipitation (exp-anions-015) guided workflow produces insoluble AgCl precipitate', () => {
-  const def = silverNitratePrecipitationCoreExperiment
-  let state = createInitialLabState(def.chemistry)
-
-  // Step 1: Transfer 10 mL NaCl solution to test tube
-  const transfer1 = transferMaterial(def.chemistry, state, {
-    from: 'nacl-bottle',
-    to: 'test-tube',
-    substanceId: 'sodium-chloride-aq',
-    amount: 0.58443,
-  })
-  assert.equal(transfer1.ok, true)
-  state = transfer1.state
-  assert.equal(evaluateCriteria(def.chemistry, state, def.guidedSteps[0].completeWhen), true)
-
-  // Step 2: Add 10 mL AgNO3 solution to test tube
-  const transfer2 = transferMaterial(def.chemistry, state, {
-    from: 'agno3-dropper',
-    to: 'test-tube',
-    substanceId: 'silver-nitrate-aq',
-    amount: 1.69873,
-  })
-  assert.equal(transfer2.ok, true)
-  state = transfer2.state
-
-  // Simulate tick for instantaneous precipitation
-  const tickResult = simulateTick(def.chemistry, state, 1.0)
-  state = tickResult.state
-
-  // Check precipitate effect
-  const effectEvent = tickResult.events.find(
-    (e) => e.type === 'effect' && e.effect === 'precipitate',
-  )
-  assert.ok(effectEvent, 'Precipitation effect must be emitted')
-
-  // Chemical products: AgCl precipitate formed and NaNO3 produced
-  assert.ok(amountOf(state, 'test-tube', 'silver-chloride') >= 1.43)
-  assert.ok(amountOf(state, 'test-tube', 'sodium-nitrate-aq') >= 0.84)
-  assert.equal(amountOf(state, 'test-tube', 'sodium-chloride-aq'), 0)
-
-  // Verify completeWhen and successCriteria
-  assert.equal(evaluateCriteria(def.chemistry, state, def.guidedSteps[1].completeWhen), true)
-  assert.equal(evaluateCriteria(def.chemistry, state, def.guidedSteps[2].completeWhen), true)
-  assert.equal(evaluateCriteria(def.chemistry, state, def.successCriteria), true)
+test('reviewed chloride core replaces the over-concentrated prototype with finite prepared samples', () => {
+  const def = silverNitratePrecipitationCoreExperiment,
+    d = def.chemistry
+  let lab = createInitialLabState(d)
+  assert.equal(def.version, '2.0.0')
+  const before = d.containers.reduce((n, c) => n + readMassG(d, lab, c.id), 0)
+  lab = pourLiquid(d, lab, 'beaker-100', 'test-tube', 5).state
+  lab = pourLiquid(d, lab, 'dropper', 'test-tube', 0.5).state
+  const tick = simulateTick(d, lab, 1)
+  lab = tick.state
+  assert.ok(tick.events.some((e) => e.type === 'effect' && e.effect === 'precipitate'))
+  assert.ok(Math.abs(amountOf(lab, 'test-tube', 'silver-chloride') - 0.00716605) < 1e-9)
+  assert.equal(amountOf(lab, 'test-tube', 'sodium-chloride-aq'), 0)
+  assert.ok(Math.abs(d.containers.reduce((n, c) => n + readMassG(d, lab, c.id), 0) - before) < 1e-9)
+  assert.equal(evaluateCriteria(d, lab, def.successCriteria), false)
 })
 
 test('calcium carbonate + HCl (exp-oxides-009) produces rapid CO2 gas effervescence and dissolves solid', () => {

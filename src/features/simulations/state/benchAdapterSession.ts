@@ -1116,6 +1116,54 @@ export function createBenchAdapterSession(
       changed()
       return true
     },
+    precipitateResult(id: string) {
+      const p = adapter.precipitation
+      if (!p || !matches() || !scene.getState().placedIds.includes(id)) return null
+      const solids = p.solids
+        .map((s) => ({
+          ...s,
+          grams: bench.getState().lab.containers[id]?.contents[s.substanceId] ?? 0,
+        }))
+        .filter((s) => s.grams > 1e-7)
+      return {
+        colorCode: solids[0]?.colorCode ?? 0,
+        grams: solids.reduce((n, s) => n + s.grams, 0),
+        mixed: new Set(solids.map((s) => s.colorCode)).size > 1,
+      }
+    },
+    addTestReagent() {
+      const p = adapter.precipitation,
+        step = core.guidedSteps?.[evidence.length],
+        action = step?.expectedAction
+      if (
+        !matches() ||
+        !p ||
+        !step ||
+        action?.kind !== 'transfer' ||
+        action.from !== p.reagentId ||
+        !p.doses[step.id] ||
+        resumeIssue ||
+        safety.getState().mode !== 'guided' ||
+        bench.getState().pour
+      )
+        return false
+      tapReceipt = {
+        from: action.from,
+        to: action.to,
+        beforeMl: readVolumeMl(core.chemistry, bench.getState().lab, action.from),
+        guided: true,
+      }
+      const ok = bench.getState().dispenseLiquid(action.from, action.to, p.doses[step.id])
+      if (!ok) {
+        tapReceipt = null
+        message = 'Check the sample, remaining reagent and equipment.'
+        publish()
+        return false
+      }
+      validateTap()
+      changed()
+      return true
+    },
     dispense(from: string, to: string, ml: number) {
       const config = adapter.titration
       if (
@@ -1268,19 +1316,17 @@ export function createBenchAdapterSession(
           }
         }
         const record = (id: string, value: number) =>
-          log
-            .getState()
-            .record(
-              {
-                instrument: 'gas-syringe',
-                quantity: 'gas-volume',
-                targetId: id,
-                targetLabel: core.chemistry.containers.find((c) => c.id === id)!.label,
-                value,
-                modelTimeS: gasCapture!.timeS,
-              },
-              Date.now(),
-            )
+          log.getState().record(
+            {
+              instrument: 'gas-syringe',
+              quantity: 'gas-volume',
+              targetId: id,
+              targetLabel: core.chemistry.containers.find((c) => c.id === id)!.label,
+              value,
+              modelTimeS: gasCapture!.timeS,
+            },
+            Date.now(),
+          )
         const first = record(activity.containerId, command.value),
           second = record(activity.secondContainerId, command.secondValue),
           ok = validateAction({ kind: 'observe' }, first.id, second.id)
@@ -1309,6 +1355,25 @@ export function createBenchAdapterSession(
           bench.getState().lab.timeS - endpointSinceS < (adapter.titration?.holdSeconds ?? 30)
         ) {
           message = 'Close the stopcock and wait for a stable endpoint for 30 model seconds.'
+          publish()
+          return false
+        }
+      }
+      if (activity.kind === 'precipitate') {
+        const actual = session.precipitateResult(activity.containerId)
+        if (
+          !actual ||
+          actual.mixed ||
+          command.kind !== 'precipitate-reading' ||
+          command.value !== actual.colorCode ||
+          !evaluateCriteria(
+            core.chemistry,
+            bench.getState().lab,
+            core.guidedSteps![evidence.length].completeWhen,
+          )
+        ) {
+          message =
+            'Wait for the reaction to finish, then match the solid you can see. Choose No Precipitate when no solid remains.'
           publish()
           return false
         }

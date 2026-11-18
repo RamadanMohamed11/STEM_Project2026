@@ -1,3 +1,4 @@
+import { anionsBenchAdapter } from '../data/anionsBenchAdapter.ts'
 import { catalysisBenchAdapter } from '../data/catalysisBenchAdapter.ts'
 import { ammoniaBenchAdapter } from '../data/ammoniaBenchAdapter.ts'
 import { titrationBenchAdapter } from '../data/titrationBenchAdapter.ts'
@@ -83,6 +84,7 @@ const benchAdapters: readonly BenchAdapterDefinition[] = [
   sodiumBenchAdapter,
   ammoniaBenchAdapter,
   catalysisBenchAdapter,
+  anionsBenchAdapter,
 ]
 
 export function isBenchAdapterForExperiment(

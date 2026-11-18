@@ -30,6 +30,7 @@ export type BenchReadingActivity =
   | { kind: 'flame'; containerId: string; sampleId: string }
   | { kind: 'phase'; containerId: string; trialId: string }
   | { kind: 'conductivity'; containerId: string }
+  | { kind: 'precipitate'; containerId: string }
   | { kind: 'gas-pair'; containerId: string; secondContainerId: string; phase: 'initial' | 'final' }
 
 export interface CalorimetryTrial {
@@ -47,6 +48,12 @@ export interface CalorimetryTrial {
 
 /** Immutable configuration only. Live chemistry stays in useBenchLiquidsStore. */
 export interface BenchAdapterDefinition {
+  precipitation?: {
+    reagentId: string
+    reagentSubstanceId: string
+    solids: readonly { substanceId: string; colorCode: number }[]
+    doses: Readonly<Record<string, number>>
+  }
   kinetics?: {
     controlId: string
     catalysedId: string
@@ -230,6 +237,7 @@ export function validateBenchAdapter(adapter: BenchAdapterDefinition): string[] 
       adapter.sodium,
       adapter.ammonia,
       adapter.kinetics,
+      adapter.precipitation,
     ].filter(Boolean).length > 1
   )
     issues.push('Use one reviewed protocol per adapter.')
@@ -419,6 +427,35 @@ export function validateBenchAdapter(adapter: BenchAdapterDefinition): string[] 
     )
       issues.push('Invalid ammonia apparatus integration.')
   }
+  if (adapter.precipitation) {
+    const p = adapter.precipitation
+    if (
+      !hasContainer(p.reagentId) ||
+      instanceTypeId(p.reagentId) !== 'dropper' ||
+      !core.chemistry.substances.some(
+        (s) => s.id === p.reagentSubstanceId && s.state === 'aqueous',
+      ) ||
+      !p.solids.length ||
+      p.solids.some(
+        (s) =>
+          ![1, 2, 3, 4].includes(s.colorCode) ||
+          !core.chemistry.substances.some((v) => v.id === s.substanceId && v.state === 'solid'),
+      ) ||
+      !Object.entries(p.doses).length ||
+      Object.entries(p.doses).some(
+        ([id, ml]) =>
+          !positive(ml) ||
+          ml > 1 ||
+          !getBenchCore(adapter).guidedSteps?.some(
+            (s) =>
+              s.id === id &&
+              s.expectedAction.kind === 'transfer' &&
+              s.expectedAction.from === p.reagentId,
+          ),
+      )
+    )
+      issues.push('Invalid precipitation protocol.')
+  }
   if (adapter.kinetics) {
     const k = adapter.kinetics
     if (
@@ -467,7 +504,8 @@ export function validateBenchAdapter(adapter: BenchAdapterDefinition): string[] 
                 adapter.oxideComparison ||
                 adapter.sodium ||
                 adapter.ammonia ||
-                adapter.kinetics)
+                adapter.kinetics ||
+                adapter.precipitation)
             ) &&
             !(state === 'dissolved' && adapter.displacement) &&
             !(state === 'gas' && (adapter.sodium || adapter.ammonia || adapter.kinetics)),
@@ -496,7 +534,8 @@ export function validateBenchAdapter(adapter: BenchAdapterDefinition): string[] 
             adapter.flame ||
             adapter.sodium ||
             adapter.ammonia ||
-            adapter.kinetics)
+            adapter.kinetics ||
+            adapter.precipitation)
         ) &&
         !(s.state === 'gas' && (adapter.sodium || adapter.ammonia || adapter.kinetics)),
     )
@@ -511,6 +550,11 @@ export function validateBenchAdapter(adapter: BenchAdapterDefinition): string[] 
     if (
       action.kind === 'transfer' &&
       ((!canPourFrom(action.from) &&
+        !(
+          adapter.precipitation &&
+          action.from === adapter.precipitation.reagentId &&
+          !!adapter.precipitation.doses[step.id]
+        ) &&
         !(
           adapter.titration &&
           [adapter.titration.buretteId, adapter.titration.indicatorId].includes(action.from)
@@ -575,6 +619,7 @@ export function validateBenchAdapter(adapter: BenchAdapterDefinition): string[] 
         !adapter.calorimetry &&
         !adapter.neutralization &&
         !adapter.sodium) ||
+      (activity.kind === 'precipitate' && !adapter.precipitation) ||
       (activity.kind === 'flame' && !adapter.flame) ||
       (activity.kind === 'phase' && !adapter.displacement) ||
       (activity.kind === 'gas-pair' &&

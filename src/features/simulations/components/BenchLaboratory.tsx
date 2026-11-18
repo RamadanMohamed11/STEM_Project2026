@@ -1,3 +1,4 @@
+import { PrecipitationControls } from './PrecipitationActivity'
 import { useLayoutEffect, useState, useSyncExternalStore, type ReactNode } from 'react'
 import { Link } from 'react-router'
 import { LaboratoryCanvas } from './LaboratoryCanvas'
@@ -103,9 +104,11 @@ function ActiveBenchLaboratory({
       session.adapter.conductivity ||
       session.adapter.sodium ||
       session.adapter.ammonia ||
-      session.adapter.kinetics
+      session.adapter.kinetics ||
+      session.adapter.precipitation
         ? expected?.kind === 'transfer' &&
           readings.some((r) => r.id === expected.from && r.unit === 'mL') &&
+          expected.from !== session.adapter.precipitation?.reagentId &&
           !session.adapter.displacement?.trials.some((t) => t.halogenStockId === expected.from) &&
           !(session.adapter.sodium && expected.from === session.adapter.sodium.indicatorId) &&
           !(session.adapter.ammonia && expected.from === session.adapter.ammonia.indicatorId)
@@ -239,6 +242,7 @@ function ActiveBenchLaboratory({
         {session.adapter.calorimetry && <CalorimetryControls session={session} />}
         {session.adapter.conductivity && <ConductivityControls session={session} />}
         {session.adapter.sodium && <SodiumControls session={session} />}
+        {session.adapter.precipitation && <PrecipitationControls session={session} />}
         {session.adapter.kinetics && <CatalysisControls session={session} />}
         {session.adapter.ammonia && <AmmoniaControls session={session} />}
         {session.adapter.neutralization && <NeutralizationControls session={session} />}
