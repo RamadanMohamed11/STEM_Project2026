@@ -52,7 +52,7 @@ test('every catalogue equipment id renders a 3D model (salt models or the L4 lib
     )
     assert.ok(!salt.has(id), `${id} does not duplicate a salt model`)
   }
-  assert.equal(LIBRARY_MODEL_IDS.length, 54)
+  assert.equal(LIBRARY_MODEL_IDS.length, 55)
 })
 
 test('every library model is low poly (< 5k triangles) and fully procedural', () => {

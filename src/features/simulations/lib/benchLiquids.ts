@@ -89,6 +89,8 @@ export function benchContainerType(typeId: string): BenchContainerType | null {
   const dims = POUR_SOURCE_DIMENSIONS[typeId]
   if (salt && dims) {
     result = { ...salt, rim: dims.rim, lipRadius: dims.radius }
+  } else if (typeId === 'gas-syringe') {
+    result = { capacityMl: 100, maxFlowMlPerS: 0, rim: 0.16, lipRadius: 0.015 }
   } else if (typeId === 'calorimeter') {
     result = { capacityMl: 250, maxFlowMlPerS: 0, rim: 0.49, lipRadius: 0.245 }
   } else if (typeId === 'wash-bottle') {

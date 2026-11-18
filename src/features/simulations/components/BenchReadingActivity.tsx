@@ -1,5 +1,6 @@
 import { TemperatureActivity } from './CalorimetryActivity'
 import { ConductivityReading } from './ConductivityActivity'
+import { GasPairReading } from './CatalysisActivity'
 import { FlameReading, PhaseReading } from './BenchProtocolActivities'
 import { BuretteActivity } from './TitrationActivity'
 import { OpticalActivity } from './OpticalActivity'
@@ -20,6 +21,7 @@ export function BenchReadingActivity({
   activity: Activity
   disabled: boolean
 }) {
+  if (activity.kind === 'gas-pair') return <GasPairReading session={session} disabled={disabled} />
   if (activity.kind === 'conductivity')
     return <ConductivityReading session={session} disabled={disabled} />
   if (activity.kind === 'flame') return <FlameReading session={session} disabled={disabled} />

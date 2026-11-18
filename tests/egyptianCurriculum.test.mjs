@@ -100,6 +100,7 @@ test('playable experiments match registered simulations while unbuilt experiment
     'exp-oxides-009',
     'exp-sodium-water-012',
     'exp-ammonia-prep-013',
+    'exp-catalysis-014',
     'exp-anions-015',
   ])
 

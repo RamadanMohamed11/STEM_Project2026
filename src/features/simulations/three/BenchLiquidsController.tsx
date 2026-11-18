@@ -19,7 +19,12 @@ export function BenchLiquidsController({ session }: { session?: BenchAdapterSess
       const dt = Math.min(100, now - last)
       if (!session || !document.hidden) {
         if (state.pour || state.readout) state.tick(dt)
-        state.react(dt, useLabSceneStore.getState().relationships, session?.instrumentHeating())
+        state.react(
+          dt,
+          useLabSceneStore.getState().relationships,
+          session?.instrumentHeating(),
+          session?.instrumentGasOutlets(),
+        )
         session?.tickInstruments(dt)
       }
       last = now

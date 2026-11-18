@@ -70,6 +70,8 @@ export interface ContentEntry {
 }
 
 export interface ContainerDefinition {
+  /** Vented, freely moving gas-syringe piston; read volume at the stated ambient conditions. */
+  gasMeter?: { pressureKpa: number; temperatureC: number }
   /** Optional instrument temperature ceiling; ordinary glass keeps its existing limit. */
   maxTemperatureC?: number
   /** Optional calorimeter model. Default containers retain the original temperature behavior. */
@@ -133,6 +135,8 @@ export type EffectKind =
   'colorChange' | 'precipitate' | 'gas' | 'flame' | 'smoke' | 'heat' | 'explosion' | 'dissolve'
 
 export interface ReactionConditions {
+  /** Model only these test vessels; stock aging is outside the activity. */
+  containerIds?: readonly string[]
   minTemperatureC?: number
   maxTemperatureC?: number
   requiresStirring?: boolean
@@ -146,6 +150,8 @@ export interface ReactionConditions {
  * (in the substance's unit) and produces each product `amount`. Mass must be conserved.
  */
 export interface ReactionRule {
+  /** Optional first-order teaching rate k/s, rather than an extent/s ceiling. */
+  kinetics?: 'first-order'
   /** Optional illustrative Q10 response; absent leaves every existing rate unchanged. */
   rateTemperature?: { referenceC: number; q10: number; maxFactor: number }
   /** Heat per stoichiometric extent, used only in a configured calorimeter (negative releases heat). */
@@ -167,6 +173,7 @@ export interface ReactionRule {
 }
 
 export interface ChemistryDefinition {
+  gasOutlets?: readonly { id: string; from: string; to: string }[]
   gasApparatus?: import('./gasApparatus.ts').GasApparatusDefinition
   /** Opt-in mass ledger for gas escaping through an open vessel or approved hood path. */
   trackReleasedGas?: boolean
@@ -196,6 +203,7 @@ export interface LabState {
 
 /** External conditions for one tick (provided by the UI/interaction layer). */
 export interface TickConditions {
+  connectedGasOutlets?: readonly string[]
   openLids?: readonly string[]
   stirring?: readonly string[]
   /** containerId → °C per second of heating while the heat source is on. */

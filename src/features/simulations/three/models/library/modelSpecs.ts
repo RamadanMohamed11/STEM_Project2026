@@ -274,6 +274,32 @@ function solidPortion(id: string, name: string, formula: string, hazard: string)
 }
 
 const specs: LibraryModelSpec[] = [
+  {
+    id: 'gas-syringe',
+    label: 'Gas Syringe 100 mL',
+    footprintRadius: 0.65,
+    height: 0.28,
+    maxInstances: 2,
+    parts: [
+      {
+        kind: 'glass',
+        outer: cylinderOutline({ radius: 0.07, height: 0.8 }),
+        wall: 0.008,
+        segments: 24,
+        at: [-0.4, 0.16, 0],
+        rot: [0, 0, -Math.PI / 2],
+      },
+      box([0.08, 0.12, 0.22], 'plasticDark', [0.42, 0.16, 0]),
+      box([0.85, 0.025, 0.18], 'steel', [0, 0.035, 0]),
+      ...Array.from({ length: 11 }, (_, i) =>
+        box([0.005, 0.035, i % 5 === 0 ? 0.065 : 0.03], 'plasticDark', [
+          -0.38 + i * 0.075,
+          0.23,
+          0,
+        ]),
+      ),
+    ],
+  },
   solidPortion('naoh-solid-portion', 'NaOH Solid Portion', 'NaOH', 'CORROSIVE'),
   solidPortion('ammonium-nitrate-portion', 'Ammonium Nitrate Portion', 'NH₄NO₃', 'OXIDIZER'),
   // ---- Reaction vessels --------------------------------------------------------------------

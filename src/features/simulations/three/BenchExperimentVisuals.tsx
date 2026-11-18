@@ -10,9 +10,12 @@ import { readPh, readVolumeMl } from '../engine/core/index'
 import { usePrefersReducedMotion } from './effects/reaction/usePrefersReducedMotion'
 import { BENCH_TOP } from './sceneConfig'
 import { SceneLabel } from './SceneLabels'
+import { readGasVolumeMl } from '../engine/core/gasCollection'
 
 export function BenchExperimentVisuals({ session }: { session: BenchAdapterSession }) {
-  return session.adapter.ammonia ? (
+  return session.adapter.kinetics ? (
+    <GasSyringeVisuals session={session} />
+  ) : session.adapter.ammonia ? (
     <AmmoniaVisual session={session} />
   ) : session.adapter.sodium ? (
     <SodiumVisual session={session} />
@@ -21,6 +24,87 @@ export function BenchExperimentVisuals({ session }: { session: BenchAdapterSessi
   ) : session.adapter.conductivity ? (
     <CircuitVisual session={session} />
   ) : null
+}
+
+function GasSyringeVisuals({ session }: { session: BenchAdapterSession }) {
+  const k = session.adapter.kinetics!,
+    ids = [k.controlSyringeId, k.catalysedSyringeId],
+    pistons = useRef<Mesh[]>([]),
+    rods = useRef<Mesh[]>([]),
+    pipes = useRef<Mesh[]>([]),
+    powder = useRef<Mesh>(null)
+  const vectors = useMemo(
+    () => ({ a: new Vector3(), b: new Vector3(), v: new Vector3(), up: new Vector3(0, 1, 0) }),
+    [],
+  )
+  useFrame(() => {
+    const b = useBenchLiquidsStore.getState(),
+      s = useLabSceneStore.getState()
+    ids.forEach((id, i) => {
+      const p = s.positions[id],
+        from = s.positions[i ? k.catalysedId : k.controlId],
+        piston = pistons.current[i],
+        rod = rods.current[i],
+        pipe = pipes.current[i]
+      if (!p || !from || !piston || !rod || !pipe) return
+      const length = 0.75 * Math.min(1, readGasVolumeMl(session.core.chemistry, b.lab, id) / 100)
+      piston.position.set(p.x - 0.37 + length, BENCH_TOP + 0.16, p.z)
+      rod.position.set(p.x - 0.13 + length, BENCH_TOP + 0.16, p.z)
+      pipe.visible = session.instrumentGasOutlets().length === 2
+      vectors.a.set(from.x, BENCH_TOP + 1.0, from.z)
+      vectors.b.set(p.x - 0.42, BENCH_TOP + 0.16, p.z)
+      vectors.v.subVectors(vectors.b, vectors.a)
+      pipe.position.copy(vectors.a).add(vectors.b).multiplyScalar(0.5)
+      pipe.scale.set(1, vectors.v.length(), 1)
+      pipe.quaternion.setFromUnitVectors(vectors.up, vectors.v.normalize())
+    })
+    const p = s.positions[k.catalysedId],
+      g = b.lab.containers[k.catalysedId]?.contents[k.catalystId] ?? 0
+    if (powder.current && p) {
+      powder.current.visible = g > 0
+      powder.current.position.set(p.x, BENCH_TOP + 0.055, p.z)
+      powder.current.scale.setScalar(Math.cbrt(g / k.catalystG))
+    }
+  })
+  return (
+    <group raycast={() => undefined}>
+      {ids.map((id, i) => (
+        <group key={id}>
+          <mesh
+            ref={(m) => {
+              if (m) pistons.current[i] = m
+            }}
+            name={id + '-piston'}
+            rotation={[0, 0, Math.PI / 2]}
+          >
+            <cylinderGeometry args={[0.058, 0.058, 0.025, 18]} />
+            <meshStandardMaterial color="#596a7d" />
+          </mesh>
+          <mesh
+            ref={(m) => {
+              if (m) rods.current[i] = m
+            }}
+            rotation={[0, 0, Math.PI / 2]}
+          >
+            <cylinderGeometry args={[0.012, 0.012, 0.48, 10]} />
+            <meshStandardMaterial color="#d5e0e9" />
+          </mesh>
+          <mesh
+            ref={(m) => {
+              if (m) pipes.current[i] = m
+            }}
+          >
+            <cylinderGeometry args={[0.01, 0.01, 1, 10]} />
+            <meshBasicMaterial color="#b8d8e7" transparent opacity={0.65} />
+          </mesh>
+        </group>
+      ))}
+      <mesh ref={powder} visible={false}>
+        <sphereGeometry args={[0.1, 12, 8]} />
+        <meshStandardMaterial color="#222222" />
+      </mesh>
+    </group>
+  )
 }
 
 function AmmoniaVisual({ session }: { session: BenchAdapterSession }) {

@@ -19,6 +19,7 @@ import { BenchLearningResults } from './BenchLearningResults'
 import { CalorimetryControls } from './CalorimetryActivity'
 import { ConductivityControls } from './ConductivityActivity'
 import { SodiumControls } from './SodiumActivity'
+import { CatalysisControls } from './CatalysisActivity'
 import { AmmoniaControls } from './AmmoniaActivity'
 import { NeutralizationControls, FlameControls, PhaseControls } from './BenchProtocolActivities'
 import { TitrationControls } from './TitrationActivity'
@@ -101,7 +102,8 @@ function ActiveBenchLaboratory({
       session.adapter.displacement ||
       session.adapter.conductivity ||
       session.adapter.sodium ||
-      session.adapter.ammonia
+      session.adapter.ammonia ||
+      session.adapter.kinetics
         ? expected?.kind === 'transfer' &&
           readings.some((r) => r.id === expected.from && r.unit === 'mL') &&
           !session.adapter.displacement?.trials.some((t) => t.halogenStockId === expected.from) &&
@@ -237,6 +239,7 @@ function ActiveBenchLaboratory({
         {session.adapter.calorimetry && <CalorimetryControls session={session} />}
         {session.adapter.conductivity && <ConductivityControls session={session} />}
         {session.adapter.sodium && <SodiumControls session={session} />}
+        {session.adapter.kinetics && <CatalysisControls session={session} />}
         {session.adapter.ammonia && <AmmoniaControls session={session} />}
         {session.adapter.neutralization && <NeutralizationControls session={session} />}
         {session.adapter.flame && <FlameControls session={session} />}

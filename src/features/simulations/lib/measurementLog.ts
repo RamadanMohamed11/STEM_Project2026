@@ -16,6 +16,7 @@ export type Instrument =
   | 'flame-view'
   | 'layer-view'
   | 'conductivity-meter'
+  | 'gas-syringe'
 export type Quantity =
   | 'mass'
   | 'temperature'
@@ -27,8 +28,11 @@ export type Quantity =
   | 'flame-color'
   | 'layer-color'
   | 'conductivity'
+  | 'gas-volume'
 
 export interface MeasurementRow {
+  /** Captured active simulation time; wall-clock log time remains separate. */
+  modelTimeS?: number
   id: string
   /** Seconds since the log started. */
   timeS: number
@@ -42,6 +46,7 @@ export interface MeasurementRow {
 }
 
 export const INSTRUMENT_LABELS: Readonly<Record<Instrument, string>> = {
+  'gas-syringe': 'Gas syringe',
   'conductivity-meter': 'Conductivity meter',
   'flame-view': 'Flame observation',
   'layer-view': 'Layer observation',
@@ -55,6 +60,7 @@ export const INSTRUMENT_LABELS: Readonly<Record<Instrument, string>> = {
 }
 
 export const QUANTITY_UNITS: Readonly<Record<Quantity, string>> = {
+  'gas-volume': 'mL',
   conductivity: 'mS/cm',
   'flame-color': '',
   'layer-color': '',
@@ -69,6 +75,7 @@ export const QUANTITY_UNITS: Readonly<Record<Quantity, string>> = {
 
 /** Display precision per quantity (balance 0.01 g, thermometer 0.1 °C, pH paper whole numbers). */
 export const QUANTITY_DECIMALS: Readonly<Record<Quantity, number>> = {
+  'gas-volume': 1,
   conductivity: 3,
   'flame-color': 0,
   'layer-color': 0,

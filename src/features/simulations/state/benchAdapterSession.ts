@@ -1,3 +1,4 @@
+import { readGasVolumeMl } from '../engine/core/gasCollection.ts'
 import {
   evaluateCriteria,
   readVolumeMl,
@@ -55,9 +56,14 @@ import {
   type ReadingCommand,
 } from '../lib/benchReading.ts'
 
-type Evidence = { stepId: string; kind: 'transfer' | 'observe'; readingId?: string }
+type Evidence = {
+  stepId: string
+  kind: 'transfer' | 'observe'
+  readingId?: string
+  pairedReadingId?: string
+}
 interface BenchAdapterSnapshot {
-  schemaVersion: 2 | 3 | 4 | 5 | 6
+  schemaVersion: 2 | 3 | 4 | 5 | 6 | 7
   kind: 'bench-adapter'
   experimentId: string
   definitionId: string
@@ -65,6 +71,8 @@ interface BenchAdapterSnapshot {
   evidence: Evidence[]
   resumeIssue: boolean
   auxiliary?: {
+    gasConnected?: boolean
+    catalystAddedS?: number | null
     circuit?: ConductivityCircuit
     flameExposureS?: number
     flameExposureStep?: string
@@ -98,8 +106,17 @@ export function decodeBenchAdapterSession(
     if (
       !s ||
       s.kind !== 'bench-adapter' ||
-      (adapter.ammonia && s.schemaVersion !== 6) ||
-      ![2, 3, 4, 5, 6].includes(s.schemaVersion) ||
+      (adapter.kinetics &&
+        (s.schemaVersion < 7 ||
+          typeof s.auxiliary?.gasConnected !== 'boolean' ||
+          !(
+            s.auxiliary.catalystAddedS === null ||
+            (Number.isFinite(s.auxiliary.catalystAddedS) &&
+              Number(s.auxiliary.catalystAddedS) >= 0 &&
+              Number(s.auxiliary.catalystAddedS) <= s.bench?.lab?.timeS)
+          ))) ||
+      (adapter.ammonia && s.schemaVersion < 6) ||
+      ![2, 3, 4, 5, 6, 7].includes(s.schemaVersion) ||
       (adapter.conductivity &&
         (s.schemaVersion < 5 ||
           !s.auxiliary?.circuit ||
@@ -190,6 +207,18 @@ export function decodeBenchAdapterSession(
             row?.value !==
             adapter.flame?.samples.find((sample) => sample.id === activity.sampleId)?.colorCode
           )
+        if (activity?.kind === 'gas-pair') {
+          const paired = s.measurements.rows.find((r) => r.id === e.pairedReadingId)
+          return (
+            !row ||
+            !paired ||
+            paired.targetId !== activity.secondContainerId ||
+            paired.instrument !== 'gas-syringe' ||
+            row.modelTimeS === undefined ||
+            row.modelTimeS !== paired.modelTimeS ||
+            row.modelTimeS > s.bench.lab.timeS
+          )
+        }
         if (activity?.kind === 'phase' && !s.resumeIssue) {
           const actual = phaseObservation(adapter, s.bench.lab, activity.containerId)
           return (
@@ -226,6 +255,14 @@ export function createBenchAdapterSession(
   let restored = false
   let light = freshLight()
   let circuit = freshCircuit()
+  let gasConnected = true,
+    catalystAddedS: number | null = null
+  let gasCapture: {
+    first: number
+    second: number
+    timeS: number
+    phase: 'initial' | 'final'
+  } | null = null
   let rinsing = false
   let flameExposureS = 0,
     flameExposureStep = ''
@@ -263,7 +300,10 @@ export function createBenchAdapterSession(
     evaluateCriteria(core.chemistry, bench.getState().lab, core.successCriteria) &&
     evidence.every(
       (e) =>
-        !adapter.activities?.[e.stepId] || log.getState().rows.some((r) => r.id === e.readingId),
+        !adapter.activities?.[e.stepId] ||
+        (log.getState().rows.some((r) => r.id === e.readingId) &&
+          (adapter.activities[e.stepId].kind !== 'gas-pair' ||
+            log.getState().rows.some((r) => r.id === e.pairedReadingId))),
     )
   const capture = (): BenchAdapterSnapshot => {
     const b = bench.getState(),
@@ -272,9 +312,11 @@ export function createBenchAdapterSession(
       a = safety.getState()
     const layout = s.dragStart ?? s
     return {
-      schemaVersion: 6,
+      schemaVersion: 7,
       auxiliary: {
         circuit: { ...circuit },
+        gasConnected,
+        catalystAddedS,
         light: { ...light },
         valveOpen,
         endpointSinceS,
@@ -324,6 +366,7 @@ export function createBenchAdapterSession(
   const validateAction = (
     action: { kind: 'transfer'; from: string; to: string } | { kind: 'observe' },
     readingId?: string,
+    pairedReadingId?: string,
   ) => {
     if (!matches() || resumeIssue || safety.getState().mode !== 'guided') return false
     const step = core.guidedSteps?.[evidence.length]
@@ -341,7 +384,12 @@ export function createBenchAdapterSession(
     if (action.kind === 'observe' && evidence.length === 0) return false
     const next = [
       ...evidence,
-      { stepId: step.id, kind: action.kind, ...(readingId ? { readingId } : {}) },
+      {
+        stepId: step.id,
+        kind: action.kind,
+        ...(readingId ? { readingId } : {}),
+        ...(pairedReadingId ? { pairedReadingId } : {}),
+      },
     ]
     if (
       next.length === core.guidedSteps?.length &&
@@ -371,6 +419,7 @@ export function createBenchAdapterSession(
   }
   const suspend = () => {
     rinsing = false
+    gasCapture = null
     circuit = { ...circuit, powered: false }
     if (adapter.flame) bench.getState().setLit(adapter.flame.burnerId, false)
     if (adapter.ammonia) bench.getState().setLit(adapter.ammonia.burnerId, false)
@@ -430,6 +479,9 @@ export function createBenchAdapterSession(
       open: false,
       autoRecord: null,
     })
+    gasConnected = saved?.auxiliary?.gasConnected ?? true
+    catalystAddedS = saved?.auxiliary?.catalystAddedS ?? null
+    gasCapture = null
     light = saved?.auxiliary?.light ?? freshLight()
     circuit = { ...(saved?.auxiliary?.circuit ?? freshCircuit()), powered: false }
     rinsing = false
@@ -461,6 +513,126 @@ export function createBenchAdapterSession(
         .rows.find((row) => row.id === evidence.find((e) => e.stepId === stepId)?.readingId),
     lightState: () => light,
     circuitState: () => circuit,
+    instrumentGasOutlets() {
+      if (!adapter.kinetics || !gasConnected) return []
+      const p = scene.getState(),
+        ids = [
+          adapter.kinetics.controlId,
+          adapter.kinetics.catalysedId,
+          adapter.kinetics.controlSyringeId,
+          adapter.kinetics.catalysedSyringeId,
+          'gas-delivery-tube',
+          'gas-delivery-tube~2',
+        ]
+      if (
+        !ids.every(
+          (id) =>
+            p.placedIds.includes(id) &&
+            p.positions[id] &&
+            Math.hypot(
+              p.positions[id].x - adapter.initialLayout.positions[id].x,
+              p.positions[id].z - adapter.initialLayout.positions[id].z,
+            ) < 0.05,
+        )
+      )
+        return []
+      return (core.chemistry.gasOutlets ?? []).map((o) => o.id)
+    },
+    gasCapture: () => gasCapture,
+    captureGasReadings() {
+      const a = session.activity(),
+        k = adapter.kinetics
+      if (
+        !matches() ||
+        !k ||
+        a?.kind !== 'gas-pair' ||
+        bench.getState().pour ||
+        resumeIssue ||
+        safety.getState().mode !== 'guided'
+      )
+        return false
+      if (session.instrumentGasOutlets().length !== 2) {
+        message = 'Restore the connected gas paths. Reset Experiment for a fresh comparison.'
+        publish()
+        return false
+      }
+      const timeS = bench.getState().lab.timeS
+      if (
+        a.phase === 'final' &&
+        (catalystAddedS === null || timeS - catalystAddedS < k.minimumSeconds)
+      ) {
+        message = 'Wait for at least 30 active model seconds after adding the catalyst.'
+        publish()
+        return false
+      }
+      gasCapture = {
+        first: readGasVolumeMl(core.chemistry, bench.getState().lab, k.controlSyringeId),
+        second: readGasVolumeMl(core.chemistry, bench.getState().lab, k.catalysedSyringeId),
+        timeS,
+        phase: a.phase,
+      }
+      message = 'Both syringe readings captured at the same model time. Enter the held values.'
+      publish()
+      return true
+    },
+    addCatalyst() {
+      const k = adapter.kinetics,
+        expected = core.guidedSteps?.[evidence.length]?.expectedAction
+      if (!matches() || !k || bench.getState().pour) return false
+      if (
+        safety.getState().mode === 'guided' &&
+        (resumeIssue || expected?.kind !== 'transfer' || expected.from !== k.catalystStockId)
+      ) {
+        message = 'Record the initial syringe readings before adding catalyst.'
+        publish()
+        return false
+      }
+      if (
+        !bench.getState().transferSolid(k.catalystStockId, k.catalysedId, k.catalystId, k.catalystG)
+      ) {
+        message = 'The prepared catalyst addition is unavailable.'
+        publish()
+        return false
+      }
+      catalystAddedS = bench.getState().lab.timeS
+      gasCapture = null
+      validateAction({ kind: 'transfer', from: k.catalystStockId, to: k.catalysedId })
+      changed()
+      return true
+    },
+    kineticsResult() {
+      if (!adapter.kinetics || !completed()) return null
+      const first = session.stepReading('initial-readings'),
+        last = session.stepReading('final-readings'),
+        fPair = log
+          .getState()
+          .rows.find(
+            (r) => r.id === evidence.find((e) => e.stepId === 'initial-readings')?.pairedReadingId,
+          ),
+        lPair = log
+          .getState()
+          .rows.find(
+            (r) => r.id === evidence.find((e) => e.stepId === 'final-readings')?.pairedReadingId,
+          )
+      if (
+        !first ||
+        !last ||
+        !fPair ||
+        !lPair ||
+        first.modelTimeS === undefined ||
+        last.modelTimeS === undefined ||
+        last.modelTimeS <= first.modelTimeS
+      )
+        return null
+      const seconds = last.modelTimeS - first.modelTimeS
+      return {
+        seconds,
+        controlDelta: last.value - first.value,
+        catalysedDelta: lPair.value - fPair.value,
+        controlRate: (last.value - first.value) / seconds,
+        catalysedRate: (lPair.value - fPair.value) / seconds,
+      }
+    },
     ammoniaState: () => bench.getState().lab.gasApparatus ?? freshGasApparatus(),
     ammoniaPressure: () =>
       adapter.ammonia
@@ -1059,6 +1231,68 @@ export function createBenchAdapterSession(
         publish()
         return false
       }
+      if (activity.kind === 'gas-pair') {
+        const error = checkBenchReading(activity, command, core.chemistry, bench.getState().lab)
+        if (
+          error ||
+          command.kind !== 'gas-pair-reading' ||
+          !gasCapture ||
+          gasCapture.phase !== activity.phase ||
+          Math.abs(command.value - gasCapture.first) > 0.051 ||
+          Math.abs(command.secondValue - gasCapture.second) > 0.051
+        ) {
+          message = error ?? 'Capture both readings, then copy the held syringe values.'
+          publish()
+          return false
+        }
+        if (activity.phase === 'final') {
+          const initial = session.stepReading('initial-readings'),
+            paired = log
+              .getState()
+              .rows.find(
+                (r) =>
+                  r.id === evidence.find((e) => e.stepId === 'initial-readings')?.pairedReadingId,
+              )
+          if (
+            !initial ||
+            !paired ||
+            initial.modelTimeS === undefined ||
+            gasCapture.timeS <= initial.modelTimeS ||
+            command.value < initial.value - 0.051 ||
+            command.secondValue - paired.value <= command.value - initial.value + 0.5
+          ) {
+            message =
+              'The comparison needs a clear gas-rate difference. Check the setup or reset for a fresh trial.'
+            publish()
+            return false
+          }
+        }
+        const record = (id: string, value: number) =>
+          log
+            .getState()
+            .record(
+              {
+                instrument: 'gas-syringe',
+                quantity: 'gas-volume',
+                targetId: id,
+                targetLabel: core.chemistry.containers.find((c) => c.id === id)!.label,
+                value,
+                modelTimeS: gasCapture!.timeS,
+              },
+              Date.now(),
+            )
+        const first = record(activity.containerId, command.value),
+          second = record(activity.secondContainerId, command.secondValue),
+          ok = validateAction({ kind: 'observe' }, first.id, second.id)
+        if (!ok) {
+          log.getState().removeRow(first.id)
+          log.getState().removeRow(second.id)
+          message = 'Complete the current physical action first.'
+          publish()
+        }
+        gasCapture = null
+        return ok
+      }
       if (
         activity.kind === 'temperature' &&
         bench.getState().lidOpenIds.includes(activity.containerId)
@@ -1205,7 +1439,9 @@ export function createBenchAdapterSession(
         .map((c) => ({
           id: c.id,
           label: c.label,
-          volumeMl: readVolumeMl(core.chemistry, bench.getState().lab, c.id),
+          volumeMl: c.gasMeter
+            ? readGasVolumeMl(core.chemistry, bench.getState().lab, c.id)
+            : readVolumeMl(core.chemistry, bench.getState().lab, c.id),
           massG: readMassG(core.chemistry, bench.getState().lab, c.id),
           unit: c.capacity.unit,
           temperatureC: readTemperatureC(bench.getState().lab, c.id),
@@ -1305,6 +1541,17 @@ export function createBenchAdapterSession(
             changed()
         }),
         scene.subscribe((s, p) => {
+          if (
+            adapter.kinetics &&
+            (s.positions !== p.positions || s.placedIds !== p.placedIds) &&
+            session.instrumentGasOutlets().length !== 2
+          ) {
+            gasConnected = false
+            gasCapture = null
+            if (evidence.length >= 2) resumeIssue = true
+            message =
+              'A gas path moved or disconnected. Reset Experiment to restore the prepared setup.'
+          }
           if (
             adapter.ammonia &&
             s.positions !== p.positions &&

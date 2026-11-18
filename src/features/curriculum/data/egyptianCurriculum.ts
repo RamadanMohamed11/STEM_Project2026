@@ -737,17 +737,22 @@ const rawEgyptianExperiments: readonly Experiment[] = [
     slug: 'catalytic-decomposition-hydrogen-peroxide',
     title: 'Catalytic Decomposition of Hydrogen Peroxide',
     shortDescription:
-      'Accelerate the decomposition of hydrogen peroxide into water and oxygen gas using manganese(IV) oxide catalyst and test with a glowing splint.',
+      'Compare actual oxygen collection rates from equal prepared peroxide samples, with and without a catalyst.',
     categoryId: 'chemistry',
     difficulty: 'intermediate',
     estimatedDurationMinutes: 15,
-    status: 'planned',
+    status: 'demo',
     illustration: 'liquid-volume',
     safety: {
       level: 'medium',
+      hazards: ['irritant', 'oxidizer'],
       requiresSupervision: true,
-      note: 'Concentrated hydrogen peroxide is a strong oxidizing agent that can cause skin burns. Manganese dioxide catalyzes rapid, vigorous effervescence.',
-      recommendedPpe: ['Chemical splash goggles', 'Nitrile gloves', 'Laboratory coat'],
+      note: 'Use prepared dilute virtual samples. Avoid catalyst dust, keep gas outlets clear, and keep oxygen away from flames and combustible materials. Real handling and waste require teacher review.',
+      recommendedPpe: [
+        'Chemical splash goggles',
+        'Laboratory coat',
+        'Suitable gloves when required by the activity risk assessment',
+      ],
     },
   },
 

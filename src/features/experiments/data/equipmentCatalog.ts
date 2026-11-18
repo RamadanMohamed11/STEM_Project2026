@@ -23,6 +23,17 @@ export interface EquipmentCatalogItem {
 
 export const equipmentCatalog: readonly EquipmentCatalogItem[] = [
   {
+    id: 'gas-syringe',
+    name: 'Gas Syringe',
+    category: 'measuring',
+    use: 'Measure collected gas with a freely moving piston.',
+    handling: 'Use the teacher-approved connected setup. Keep the piston free to move.',
+    safetyNote:
+      'Never block a gas outlet or force a stuck piston. Keep oxygen away from flames and combustible materials.',
+    imageKey: 'gas-syringe',
+    specification: '100 mL model syringe; 0.1 mL display resolution',
+  },
+  {
     id: 'naoh-solid-portion',
     name: 'NaOH Pre-weighed Portion',
     category: 'solid-chemical',

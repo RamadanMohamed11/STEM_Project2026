@@ -367,24 +367,30 @@ export const ammoniaPrepLearning: ExperimentLearningContent = {
 export const catalysisLearning: ExperimentLearningContent = {
   reviewStatus: 'draft',
   about: [
-    'Study how transition metal catalysts accelerate chemical reaction rates by decomposing aqueous hydrogen peroxide using manganese dioxide powder.',
-    'Students collect evolved oxygen gas over timed intervals to measure reaction velocity with and without the catalyst.',
-    'Weighing the recovered manganese dioxide confirms that catalysts participate in lowering activation energy without being permanently consumed.',
+    'Compare collected oxygen from equal prepared peroxide samples, with and without a supplied MnO₂ catalyst.',
+    'Capture both starting readings at the same active model time. Add the catalyst, then capture both readings again after at least 30 active model seconds.',
+    'Use your recorded volume changes and actual time interval to estimate average collected gas rates. The model retains catalyst mass; it does not perform a recovery experiment.',
   ],
   objectives: [
     {
-      id: 'cat-rate',
-      text: 'Measure the rate of oxygen gas evolution over time using a gas syringe or water displacement.',
+      id: 'catalysis-1',
+      text: 'Use a freely moving gas syringe and keep gas outlets clear.',
     },
     {
-      id: 'cat-definition',
-      text: 'Verify experimentally that a catalyst alters rate without changing its mass or composition.',
+      id: 'catalysis-2',
+      text: 'Compare actual oxygen collection with and without a catalyst.',
     },
     {
-      id: 'cat-transition-metals',
-      text: 'Explain catalytic activity of transition metals via variable oxidation states and vacant d-orbitals.',
+      id: 'catalysis-3',
+      text: 'Calculate an average collected gas rate from volume and time readings.',
+    },
+    {
+      id: 'catalysis-4',
+      text: 'Explain why a catalyst changes speed without increasing theoretical final gas yield.',
     },
   ],
+  modelNote:
+    'Draft isothermal teaching model at 25 °C and 101.325 kPa. Two prepared 20 mL samples are each 0.5% w/v peroxide; the supplied MnO₂ portion is 0.050 g. Illustrative first-order paths use k = 0.0001 s⁻¹ in both flasks plus 0.0200 s⁻¹ in the catalyst flask. These are not measured rate constants. Stock aging, reaction heat, dissolved oxygen, leaks, powder surface area, filtering and catalyst recovery/composition measurements are not included. Gas syringes vent overflow rather than build pressure. A catalyst changes rate, not theoretical final oxygen yield.',
 }
 
 /** 15. Qualitative Analysis and Confirmatory Tests of Acidic Anions (Grade 3 Term 1) */

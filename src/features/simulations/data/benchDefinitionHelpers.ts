@@ -4,6 +4,7 @@ import type { BenchAdapterDefinition } from '../lib/benchAdapter.ts'
 import { benchContainerType } from '../lib/benchLiquids.ts'
 import { instanceTypeId } from '../three/sceneConfig.ts'
 import { mapGasApparatus } from '../engine/core/gasApparatus.ts'
+import { mapGasOutlets } from '../engine/core/gasCollection.ts'
 export const amountCriterion = (
   containerId: string,
   substanceId: string,
@@ -48,6 +49,15 @@ export function defineBenchAdapter(adapter: BenchAdapterDefinition): BenchAdapte
       ...adapter.core,
       chemistry: {
         ...adapter.core.chemistry,
+        ...(adapter.core.chemistry.gasOutlets
+          ? { gasOutlets: mapGasOutlets(adapter.core.chemistry.gasOutlets, id) }
+          : {}),
+        reactions: adapter.core.chemistry.reactions.map((r) => ({
+          ...r,
+          ...(r.conditions?.containerIds
+            ? { conditions: { ...r.conditions, containerIds: r.conditions.containerIds.map(id) } }
+            : {}),
+        })),
         ...(adapter.core.chemistry.gasApparatus
           ? { gasApparatus: mapGasApparatus(adapter.core.chemistry.gasApparatus, id) }
           : {}),

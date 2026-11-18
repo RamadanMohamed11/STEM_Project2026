@@ -1,3 +1,4 @@
+import { catalysisBenchAdapter } from '../data/catalysisBenchAdapter.ts'
 import { ammoniaBenchAdapter } from '../data/ammoniaBenchAdapter.ts'
 import { titrationBenchAdapter } from '../data/titrationBenchAdapter.ts'
 import { sodiumBenchAdapter } from '../data/sodiumBenchAdapter.ts'
@@ -81,6 +82,7 @@ const benchAdapters: readonly BenchAdapterDefinition[] = [
   conductivityBenchAdapter,
   sodiumBenchAdapter,
   ammoniaBenchAdapter,
+  catalysisBenchAdapter,
 ]
 
 export function isBenchAdapterForExperiment(
@@ -138,6 +140,7 @@ export const allCoreExperiments: readonly CoreExperimentDefinition[] = [
   displacementBenchAdapter.core,
   conductivityBenchAdapter.core,
   ammoniaBenchAdapter.core,
+  catalysisBenchAdapter.core,
 ]
 
 export const coreExperimentRegistry: ReadonlyMap<string, CoreExperimentDefinition> = new Map(

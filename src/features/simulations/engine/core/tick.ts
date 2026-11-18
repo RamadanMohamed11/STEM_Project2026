@@ -9,6 +9,7 @@ import {
 } from './state.ts'
 import { partitionTarget } from './phases.ts'
 import { stepGasApparatus } from './gasApparatus.ts'
+import { collectOutletGas } from './gasCollection.ts'
 import type {
   ChemistryDefinition,
   DissolutionProcess,
@@ -208,6 +209,7 @@ export function reactionConditionsMet(
 ) {
   const c = rule.conditions
   if (!c) return true
+  if (c.containerIds && !c.containerIds.includes(containerId)) return false
   const temperature = state.containers[containerId].temperatureC
   if (c.minTemperatureC !== undefined && temperature < c.minTemperatureC) return false
   if (c.maxTemperatureC !== undefined && temperature > c.maxTemperatureC) return false
@@ -244,7 +246,10 @@ function applyReaction(
           ),
         )
       : 1
-    const potential = rule.ratePerSecond * dt * factor
+    const potential =
+      rule.kinetics === 'first-order'
+        ? available * (1 - Math.exp(-rule.ratePerSecond * dt * factor))
+        : rule.ratePerSecond * dt * factor
     const extent = Math.min(available, potential)
     if (!(extent > AMOUNT_EPSILON)) continue
 
@@ -363,6 +368,7 @@ export function simulateTick(
   for (const rule of definition.reactions)
     next = applyReaction(definition, next, rule, dtSeconds, conditions, containerIds, events)
 
+  next = collectOutletGas(definition, next, conditions.connectedGasOutlets ?? [], events)
   next = stepGasApparatus(definition, next, dtSeconds, events)
   next = releaseGases(definition, next, events)
   return { ok: true, state: { ...next, timeS: next.timeS + dtSeconds }, events }

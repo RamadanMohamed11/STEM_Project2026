@@ -104,6 +104,7 @@ interface BenchLiquidsState {
     dtMs: number,
     relationships?: Readonly<Record<string, SpatialRelationship>>,
     instrumentHeating?: Readonly<Record<string, number>>,
+    connectedGasOutlets?: readonly string[],
   ) => void
   /** L7: light or put out a burner on the bench. */
   setLit: (
@@ -614,7 +615,7 @@ export const useBenchLiquidsStore = create<BenchLiquidsState>()((set, get) => ({
     })
   },
 
-  react: (dtMs, relationships = {}, instrumentHeating = {}) => {
+  react: (dtMs, relationships = {}, instrumentHeating = {}, connectedGasOutlets = []) => {
     const state = get()
     const { definition, lab } = state
     const dt = Math.min(0.25, Math.max(0, Number.isFinite(dtMs) ? dtMs / 1000 : 0))
@@ -636,6 +637,7 @@ export const useBenchLiquidsStore = create<BenchLiquidsState>()((set, get) => ({
       heatingCPerSecond: heating,
       stirring: state.stirring,
       openLids: state.lidOpenIds,
+      connectedGasOutlets,
     })
     if (!result.ok) return
     // An empty vessel has no boiling point to hold it; glass on a flame stays below ~300 °C here.

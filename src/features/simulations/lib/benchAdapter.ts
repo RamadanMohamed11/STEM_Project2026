@@ -13,6 +13,7 @@ import type { BenchSnapshot } from '../state/useLabSceneStore.ts'
 import { isValidBenchLayout } from './labSessionSnapshot.ts'
 import { indicatorNames, type IndicatorId } from './indicators.ts'
 import { mapGasApparatus } from '../engine/core/gasApparatus.ts'
+import { mapGasOutlets } from '../engine/core/gasCollection.ts'
 
 export type BenchReadingActivity =
   | {
@@ -29,6 +30,7 @@ export type BenchReadingActivity =
   | { kind: 'flame'; containerId: string; sampleId: string }
   | { kind: 'phase'; containerId: string; trialId: string }
   | { kind: 'conductivity'; containerId: string }
+  | { kind: 'gas-pair'; containerId: string; secondContainerId: string; phase: 'initial' | 'final' }
 
 export interface CalorimetryTrial {
   id: string
@@ -45,6 +47,16 @@ export interface CalorimetryTrial {
 
 /** Immutable configuration only. Live chemistry stays in useBenchLiquidsStore. */
 export interface BenchAdapterDefinition {
+  kinetics?: {
+    controlId: string
+    catalysedId: string
+    controlSyringeId: string
+    catalysedSyringeId: string
+    catalystStockId: string
+    catalystId: string
+    catalystG: number
+    minimumSeconds: number
+  }
   ammonia?: {
     generatorId: string
     dryerId: string
@@ -154,6 +166,20 @@ export function getBenchCore(adapter: BenchAdapterDefinition): CoreExperimentDef
     ...core,
     chemistry: {
       ...core.chemistry,
+      ...(core.chemistry.gasOutlets
+        ? { gasOutlets: mapGasOutlets(core.chemistry.gasOutlets, physical) }
+        : {}),
+      reactions: core.chemistry.reactions.map((r) => ({
+        ...r,
+        ...(r.conditions?.containerIds
+          ? {
+              conditions: {
+                ...r.conditions,
+                containerIds: r.conditions.containerIds.map(physical),
+              },
+            }
+          : {}),
+      })),
       ...(core.chemistry.gasApparatus
         ? { gasApparatus: mapGasApparatus(core.chemistry.gasApparatus, physical) }
         : {}),
@@ -203,6 +229,7 @@ export function validateBenchAdapter(adapter: BenchAdapterDefinition): string[] 
       adapter.conductivity,
       adapter.sodium,
       adapter.ammonia,
+      adapter.kinetics,
     ].filter(Boolean).length > 1
   )
     issues.push('Use one reviewed protocol per adapter.')
@@ -392,6 +419,22 @@ export function validateBenchAdapter(adapter: BenchAdapterDefinition): string[] 
     )
       issues.push('Invalid ammonia apparatus integration.')
   }
+  if (adapter.kinetics) {
+    const k = adapter.kinetics
+    if (
+      ![
+        k.controlId,
+        k.catalysedId,
+        k.controlSyringeId,
+        k.catalysedSyringeId,
+        k.catalystStockId,
+      ].every(hasContainer) ||
+      !positive(k.catalystG) ||
+      !positive(k.minimumSeconds) ||
+      physicalCore.chemistry.gasOutlets?.length !== 2
+    )
+      issues.push('Invalid catalyst comparison setup.')
+  }
   for (const id of initialLayout.placedIds) {
     if (!core.allowedEquipment.includes(id)) issues.push(`Equipment is not allowed: ${id}`)
   }
@@ -400,7 +443,11 @@ export function validateBenchAdapter(adapter: BenchAdapterDefinition): string[] 
     const solidCapacity = benchSolidCapacityG(container.equipmentId)
     if (
       !(
-        (adapter.calorimetry || adapter.flame || adapter.sodium || adapter.ammonia) &&
+        (adapter.calorimetry ||
+          adapter.flame ||
+          adapter.sodium ||
+          adapter.ammonia ||
+          adapter.kinetics) &&
         container.capacity.unit === 'g' &&
         container.capacity.value === solidCapacity
       ) &&
@@ -419,10 +466,11 @@ export function validateBenchAdapter(adapter: BenchAdapterDefinition): string[] 
                 adapter.flame ||
                 adapter.oxideComparison ||
                 adapter.sodium ||
-                adapter.ammonia)
+                adapter.ammonia ||
+                adapter.kinetics)
             ) &&
             !(state === 'dissolved' && adapter.displacement) &&
-            !(state === 'gas' && (adapter.sodium || adapter.ammonia)),
+            !(state === 'gas' && (adapter.sodium || adapter.ammonia || adapter.kinetics)),
         ))
     )
       issues.push(`No compatible liquid-vessel adapter: ${container.id}`)
@@ -447,9 +495,10 @@ export function validateBenchAdapter(adapter: BenchAdapterDefinition): string[] 
             adapter.calorimetry ||
             adapter.flame ||
             adapter.sodium ||
-            adapter.ammonia)
+            adapter.ammonia ||
+            adapter.kinetics)
         ) &&
-        !(s.state === 'gas' && (adapter.sodium || adapter.ammonia)),
+        !(s.state === 'gas' && (adapter.sodium || adapter.ammonia || adapter.kinetics)),
     )
   )
     issues.push('This adapter supports liquids and dissolved species only.')
@@ -480,6 +529,12 @@ export function validateBenchAdapter(adapter: BenchAdapterDefinition): string[] 
         !(
           adapter.ammonia &&
           [adapter.ammonia.chargeId, adapter.ammonia.indicatorId].includes(action.from)
+        ) &&
+        !(
+          adapter.kinetics &&
+          action.from === adapter.kinetics.catalystStockId &&
+          action.to === adapter.kinetics.catalysedId &&
+          action.substanceId === adapter.kinetics.catalystId
         ) &&
         !adapter.calorimetry?.trials.some(
           (t) =>
@@ -522,6 +577,8 @@ export function validateBenchAdapter(adapter: BenchAdapterDefinition): string[] 
         !adapter.sodium) ||
       (activity.kind === 'flame' && !adapter.flame) ||
       (activity.kind === 'phase' && !adapter.displacement) ||
+      (activity.kind === 'gas-pair' &&
+        (!adapter.kinetics || !hasContainer(activity.secondContainerId))) ||
       (activity.kind === 'conductivity' &&
         !adapter.conductivity?.sampleIds.includes(activity.containerId))
     )

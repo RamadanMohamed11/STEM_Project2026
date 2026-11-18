@@ -1,3 +1,4 @@
+import { readGasVolumeMl } from '../engine/core/gasCollection.ts'
 /** Durable, plain-data boundary. No rendering objects, actions or transient UI are stored. */
 import { saltExperimentDefinition as definition } from '../data/saltExperimentDefinition.ts'
 import { saltCoreExperiment } from '../data/saltCoreDefinition.ts'
@@ -190,9 +191,11 @@ function validBench(
         // Bench substances are liquids, and their core amounts are mL.
         return (
           (configured
-            ? container.capacity.unit === 'g'
-              ? Object.values(v.contents as Record<string, number>).reduce((sum, n) => sum + n, 0)
-              : readVolumeMl(chemistry, bench.lab, id)
+            ? container.gasMeter
+              ? readGasVolumeMl(chemistry, bench.lab, id)
+              : container.capacity.unit === 'g'
+                ? Object.values(v.contents as Record<string, number>).reduce((sum, n) => sum + n, 0)
+                : readVolumeMl(chemistry, bench.lab, id)
             : Object.values(v.contents as Record<string, number>).reduce((sum, n) => sum + n, 0)) <=
           container.capacity.value + 0.000001
         )
@@ -266,6 +269,7 @@ function validMeasurements(log: LabSessionSnapshot['measurements']) {
     return false
   const instrumentQuantity = {
     'conductivity-meter': 'conductivity',
+    'gas-syringe': 'gas-volume',
     'flame-view': 'flame-color',
     'layer-view': 'layer-color',
     burette: 'titrant-volume',
@@ -282,6 +286,7 @@ function validMeasurements(log: LabSessionSnapshot['measurements']) {
       (r) =>
         record(r) &&
         text(r.id, 100) &&
+        (r.modelTimeS === undefined || number(r.modelTimeS)) &&
         number(r.timeS) &&
         text(r.targetLabel, 200) &&
         (r.targetId === '' || (text(r.targetId, 100) && isKnownEquipment(r.targetId))) &&
@@ -295,6 +300,7 @@ function validMeasurements(log: LabSessionSnapshot['measurements']) {
         (r.quantity !== 'flame-color' || [1, 2, 3, 4].includes(r.value)) &&
         (r.quantity !== 'layer-color' || [1, 2, 3, 11, 12, 13].includes(r.value)) &&
         (r.quantity !== 'visibility' || r.value === 0 || r.value === 1) &&
+        (r.quantity !== 'gas-volume' || (r.value >= 0 && r.value <= 100)) &&
         (r.quantity !== 'conductivity' || (r.value >= 0 && r.value <= 100)) &&
         (r.quantity !== 'titrant-volume' || (r.value >= 0 && r.value <= 50)),
     )

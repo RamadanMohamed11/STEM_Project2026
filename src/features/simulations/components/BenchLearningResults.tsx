@@ -11,6 +11,7 @@ export function BenchLearningResults({ session }: { session: BenchAdapterSession
   const titration = titrationLearningResult(session),
     trials = calorimetryLearningResults(session)
   const neutral = neutralizationLearningResult(session)
+  const kinetics = session.kineticsResult()
   const ammonia = session.adapter.ammonia,
     lab = useBenchLiquidsStore((s) => s.lab)
   const gas = session.adapter.sodium
@@ -24,6 +25,24 @@ export function BenchLearningResults({ session }: { session: BenchAdapterSession
     : null
   return (
     <>
+      {kinetics && (
+        <section className="space-y-2" aria-label="Catalyst rate comparison">
+          <h2 className="text-xl font-semibold">Your Oxygen Collection Rates</h2>
+          <p>Captured interval: {kinetics.seconds.toFixed(1)} active model seconds.</p>
+          <p>
+            Control: {kinetics.controlDelta.toFixed(1)} mL more gas; average{' '}
+            {kinetics.controlRate.toFixed(3)} mL/s. With catalyst:{' '}
+            {kinetics.catalysedDelta.toFixed(1)} mL more gas; average{' '}
+            {kinetics.catalysedRate.toFixed(3)} mL/s.
+          </p>
+          <p>
+            Average collected gas rate = volume change / captured time interval. The catalyst
+            remains in the flask and changes the rate, not the theoretical oxygen yield. These are
+            model estimates from your recorded syringe readings, not measured rate constants or
+            catalyst-recovery evidence.
+          </p>
+        </section>
+      )}
       {ammonia && (
         <section className="space-y-2" aria-label="Ammonia fountain results">
           <h2 className="text-xl font-semibold">Ammonia Fountain Results</h2>

@@ -252,6 +252,18 @@ export function validateChemistryDefinition(input: unknown): DefinitionIssue[] {
     if (containerIds.has(container.id)) add(path, `Duplicate container id "${container.id}".`)
     containerIds.add(container.id)
     if (
+      container.gasMeter &&
+      (!isRecord(container.gasMeter) ||
+        !isPositive(container.gasMeter.pressureKpa) ||
+        !Number.isFinite(container.gasMeter.temperatureC) ||
+        container.gasMeter.temperatureC <= -273.15 ||
+        container.open ||
+        container.capacity?.unit !== 'mL' ||
+        !Array.isArray(container.accepts) ||
+        container.accepts.some((s) => s !== 'gas'))
+    )
+      add(path, 'Invalid vented gas-syringe configuration.')
+    if (
       !isRecord(container.capacity) ||
       !isPositive(container.capacity.value) ||
       !['g', 'mL'].includes(container.capacity.unit)
@@ -282,6 +294,32 @@ export function validateChemistryDefinition(input: unknown): DefinitionIssue[] {
       add(`${path}.initialContents`, 'Initial contents exceed capacity.')
   })
 
+  const outletIds = new Set<string>()
+  if (chemistry.gasOutlets !== undefined && !Array.isArray(chemistry.gasOutlets))
+    add('gasOutlets', 'Must be an array.')
+  for (const [i, o] of (Array.isArray(chemistry.gasOutlets)
+    ? chemistry.gasOutlets
+    : []
+  ).entries()) {
+    if (
+      !isRecord(o) ||
+      typeof o.id !== 'string' ||
+      typeof o.from !== 'string' ||
+      typeof o.to !== 'string'
+    ) {
+      add(`gasOutlets[${i}]`, 'Invalid gas outlet.')
+      continue
+    }
+    if (
+      !ID.test(o.id) ||
+      outletIds.has(o.id) ||
+      !containerIds.has(o.from) ||
+      o.from === o.to ||
+      !chemistry.containers.some((c) => c.id === o.to && !!c.gasMeter)
+    )
+      add(`gasOutlets[${i}]`, 'Invalid gas outlet.')
+    outletIds.add(o.id)
+  }
   chemistry.processes.forEach((process, i) => {
     const path = `processes[${i}]`
     if (process.kind === 'partition') {
@@ -345,6 +383,14 @@ export function validateChemistryDefinition(input: unknown): DefinitionIssue[] {
         add(path, `Amount for "${entry.substanceId}" must be positive.`)
     }
     if (!isPositive(rule.ratePerSecond)) add(`${path}.ratePerSecond`, 'Must be positive.')
+    if (rule.kinetics !== undefined && rule.kinetics !== 'first-order')
+      add(path, 'Unknown reaction rate model.')
+    if (
+      rule.conditions?.containerIds &&
+      (!Array.isArray(rule.conditions.containerIds) ||
+        !rule.conditions.containerIds.every((id) => containerIds.has(id)))
+    )
+      add(path, 'Unknown reaction test vessel.')
     if (
       rule.rateTemperature &&
       (!Number.isFinite(rule.rateTemperature.referenceC) ||
