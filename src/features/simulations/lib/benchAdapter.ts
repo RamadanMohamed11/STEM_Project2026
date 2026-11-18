@@ -16,6 +16,7 @@ import { mapGasApparatus } from '../engine/core/gasApparatus.ts'
 import { mapGasOutlets } from '../engine/core/gasCollection.ts'
 
 export type BenchReadingActivity =
+  | { kind: 'complex-reading'; containerId: string }
   | {
       kind: 'volume'
       containerId: string
@@ -48,6 +49,7 @@ export interface CalorimetryTrial {
 
 /** Immutable configuration only. Live chemistry stays in useBenchLiquidsStore. */
 export interface BenchAdapterDefinition {
+  equilibrium?: { vesselId: string; ruleId: string }
   precipitation?: {
     reagentId: string
     reagentSubstanceId: string
@@ -230,6 +232,7 @@ export function validateBenchAdapter(adapter: BenchAdapterDefinition): string[] 
   const positive = (n: number) => Number.isFinite(n) && n > 0
   if (
     [
+      adapter.equilibrium,
       adapter.optics,
       adapter.titration,
       adapter.calorimetry,
@@ -245,6 +248,16 @@ export function validateBenchAdapter(adapter: BenchAdapterDefinition): string[] 
     ].filter(Boolean).length > 1
   )
     issues.push('Use one reviewed protocol per adapter.')
+  if (adapter.equilibrium) {
+    const { vesselId, ruleId } = adapter.equilibrium
+    const rule = physicalCore.chemistry.reactions.find((r) => r.id === ruleId)
+    if (
+      !hasContainer(vesselId) ||
+      !rule?.equilibriumPerMolar ||
+      !rule.conditions?.containerIds?.includes(vesselId)
+    )
+      issues.push('Invalid reversible sample setup.')
+  }
   if (
     adapter.optics &&
     (!initialLayout.placedIds.includes(adapter.optics.sourceId) ||
@@ -637,6 +650,8 @@ export function validateBenchAdapter(adapter: BenchAdapterDefinition): string[] 
       issues.push(`Invalid indicator: ${stepId}`)
     if (
       (activity.kind === 'optical' && !adapter.optics) ||
+      (activity.kind === 'complex-reading' &&
+        activity.containerId !== adapter.equilibrium?.vesselId) ||
       (activity.kind === 'burette' &&
         (!adapter.titration || activity.containerId !== adapter.titration.buretteId)) ||
       (activity.kind === 'temperature' &&

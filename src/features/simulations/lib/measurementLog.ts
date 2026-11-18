@@ -6,6 +6,7 @@
 
 import { FLAME_COLORS, LAYER_COLORS } from './protocolObservations.ts'
 export type Instrument =
+  | 'complex-display'
   | 'balance'
   | 'thermometer'
   | 'ph-paper'
@@ -19,6 +20,7 @@ export type Instrument =
   | 'gas-syringe'
   | 'precipitate-view'
 export type Quantity =
+  | 'complex-concentration'
   | 'mass'
   | 'temperature'
   | 'pH'
@@ -48,6 +50,7 @@ export interface MeasurementRow {
 }
 
 export const INSTRUMENT_LABELS: Readonly<Record<Instrument, string>> = {
+  'complex-display': 'Calculated complex concentration',
   'gas-syringe': 'Gas syringe',
   'precipitate-view': 'Precipitate observation',
   'conductivity-meter': 'Conductivity meter',
@@ -63,6 +66,7 @@ export const INSTRUMENT_LABELS: Readonly<Record<Instrument, string>> = {
 }
 
 export const QUANTITY_UNITS: Readonly<Record<Quantity, string>> = {
+  'complex-concentration': 'mmol/L',
   'gas-volume': 'mL',
   'precipitate-color': '',
   conductivity: 'mS/cm',
@@ -79,6 +83,7 @@ export const QUANTITY_UNITS: Readonly<Record<Quantity, string>> = {
 
 /** Display precision per quantity (balance 0.01 g, thermometer 0.1 °C, pH paper whole numbers). */
 export const QUANTITY_DECIMALS: Readonly<Record<Quantity, number>> = {
+  'complex-concentration': 3,
   'gas-volume': 1,
   'precipitate-color': 0,
   conductivity: 3,

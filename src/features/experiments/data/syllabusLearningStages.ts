@@ -1793,121 +1793,56 @@ export const equilibriumLearningStages = createSyllabusLearningStages({
   experimentId: 'exp-equilibrium-018',
   experimentTitle: 'Chemical Equilibrium and Le Chatelier Principle',
   reactionClassificationNote:
-    'Homogeneous dynamic chemical equilibrium: reversible complexation between pale yellow iron(III) and colorless thiocyanate forms blood-red iron(III) thiocyanate: FeCl₃(aq) + 3NH₄SCN(aq) ⇌ Fe(SCN)₃(aq) + 3NH₄Cl(aq). Perturbations shift equilibrium in accordance with Le Chatelier’s principle.',
+    'Fe³⁺(aq) + SCN⁻(aq) ⇌ [FeSCN]²⁺(aq). Potassium and chloride ions stay in solution.',
   stage1: {
-    subtitle: 'Color comparison test tubes, rack, calibrated droppers, and mixing beaker',
-    summary:
-      'Arrange four identical glass test tubes in a rack with a white background screen, 100 mL mixing beaker, and precision droppers for perturbing the equilibrium mixture.',
-    steps: [
-      'Number four clean test tubes: Tube 1 (Control), Tube 2 (+Fe³⁺), Tube 3 (+SCN⁻), and Tube 4 (+NH₄Cl).',
-      'Set up a white card behind the rack for uniform optical depth comparison.',
-      'Check that droppers deliver uniform droplet volumes.',
-    ],
-    scientificExplanation:
-      'Identical test tube diameters and uniform liquid volumes ensure that observed color intensity differences directly reflect equilibrium complex concentration ([Fe(SCN)₃]) rather than variable optical path lengths (Beer-Lambert law: A = εcl).',
-    highlights: [
-      'Four Matched Tubes — Ensures identical optical path length for color comparison.',
-      'Tube 1 (Control) — Serves as visual baseline for forward and reverse shifts.',
-      'White Card — Enhances color depth discrimination between shades of red.',
-    ],
-    relatedInventoryIds: ['test-tube', 'test-tube-rack', 'dropper', 'beaker'],
+    subtitle: 'Set Up the Sample',
+    summary: 'Find the sample beaker and the three prepared portions.',
+    steps: ['Find the sample beaker and the three prepared portions.'],
+    scientificExplanation: 'Use the same sample for all three readings.',
+    highlights: ['Find the sample beaker and the three prepared portions.'],
+    relatedInventoryIds: ['beaker-100'],
   },
   stage2: {
-    subtitle: 'Iron(III) chloride, ammonium thiocyanate, solid ammonium chloride, and water',
-    summary:
-      'Dilute 0.01 M iron(III) chloride (FeCl₃, pale yellow), 0.01 M ammonium thiocyanate (NH₄SCN, colorless), solid ammonium chloride (NH₄Cl), and distilled water.',
-    steps: [
-      'Mix 10 mL of 0.01 M FeCl₃ and 10 mL of 0.01 M NH₄SCN in a 100 mL beaker; observe immediate formation of a blood-red solution.',
-      'Add 20 mL of distilled water to dilute the mixture to a moderate translucent red hue.',
-      'Distribute exactly 10 mL of this equilibrium mixture into each of the four test tubes.',
-    ],
-    scientificExplanation:
-      'Combining Fe³⁺ and SCN⁻ establishes dynamic equilibrium: Fe³⁺ + 3SCN⁻ ⇌ Fe(SCN)₃. The rate of the forward complexation reaction equals the rate of the reverse dissociation reaction.',
-    highlights: [
-      'Reactant 1: FeCl₃ (source of Fe³⁺ ions, pale yellow).',
-      'Reactant 2: NH₄SCN (source of SCN⁻ ions, colorless).',
-      'Product: Fe(SCN)₃ (iron(III) thiocyanate complex, blood-red).',
-      'Perturbation Salt: Solid NH₄Cl (source of NH₄⁺ and Cl⁻ product ions).',
-    ],
-    relatedInventoryIds: [
-      'iron-iii-chloride-solution',
-      'ammonium-thiocyanate-solution',
-      'ammonium-chloride-solid',
-      'distilled-water',
-    ],
-    processClassification: 'chemical-reaction',
-    processBadgeLabel: 'Equilibrium Mixture',
+    subtitle: 'Identify the Ions',
+    summary: 'Use thiocyanate with the starting iron(III) sample.',
+    steps: ['Use thiocyanate with the starting iron(III) sample.'],
+    scientificExplanation: 'Iron(III) and thiocyanate form a red 1:1 complex.',
+    highlights: ['Use thiocyanate with the starting iron(III) sample.'],
+    relatedInventoryIds: ['beaker-100'],
   },
   stage3: {
-    subtitle: 'Perturbing equilibrium by changing reactant and product concentrations',
-    summary:
-      'Keep tube 1 as control; add FeCl₃ to tube 2; add NH₄SCN to tube 3; add solid NH₄Cl to tube 4; mix and compare color depths.',
+    subtitle: 'Change the Concentration',
+    summary: 'Record the initial value once the color settles.',
     steps: [
-      'Leave Tube 1 untouched as the reference equilibrium control.',
-      'Add 5 drops of 0.1 M FeCl₃ to Tube 2; mix gently; observe color change.',
-      'Add 5 drops of 0.1 M NH₄SCN to Tube 3; mix gently; observe color change.',
-      'Add 1 spatula tip of solid NH₄Cl crystals to Tube 4; shake until dissolved; observe color change.',
-      'Compare tubes 2, 3, and 4 simultaneously against control tube 1.',
+      'Record the initial value once the color settles.',
+      'Add the iron(III) portion and record again.',
+      'Add the water portion and record after the new equilibrium.',
     ],
     scientificExplanation:
-      'According to Le Chatelier’s principle, if a stress (concentration change) is applied to a system at equilibrium, the system shifts in the direction that relieves that stress.',
+      'Adding iron(III) lowers Q. Dilution of the equilibrated mixture raises Q because there are two dissolved reactants and one complex in the expression.',
     highlights: [
-      'Step 1: Reserve Tube 1 as unperturbed equilibrium control.',
-      'Step 2: Add reactant Fe³⁺ to Tube 2 (forward shift).',
-      'Step 3: Add reactant SCN⁻ to Tube 3 (forward shift).',
-      'Step 4: Add product NH₄Cl to Tube 4 (reverse shift).',
+      'Record the initial value once the color settles.',
+      'Add the iron(III) portion and record again.',
     ],
-    relatedInventoryIds: ['test-tube', 'dropper', 'beaker'],
+    relatedInventoryIds: ['beaker-100'],
   },
   stage4: {
-    subtitle: 'Recording color shifts and equilibrium direction',
-    summary:
-      'Record observed color intensities and correlate with forward and reverse equilibrium shifts.',
-    steps: [
-      'Record Tube 2 (+Fe³⁺): Color becomes substantially deeper blood-red than control → Forward shift (→) producing more Fe(SCN)₃.',
-      'Record Tube 3 (+SCN⁻): Color becomes substantially deeper blood-red than control → Forward shift (→) producing more Fe(SCN)₃.',
-      'Record Tube 4 (+NH₄Cl): Blood-red color fades noticeably to pale orange-yellow → Reverse shift (←) consuming Fe(SCN)₃.',
-    ],
+    subtitle: 'Compare Your Readings',
+    summary: 'Compare the initial red color with the color after each change.',
+    steps: ['Compare the initial red color with the color after each change.'],
     scientificExplanation:
-      'Adding Fe³⁺ or SCN⁻ increases the reaction quotient Q < K_c, driving net forward reaction. Adding NH₄Cl introduces common Cl⁻ product ions, causing Q > K_c and driving net reverse dissociation.',
-    highlights: [
-      'Adding Reactant (Fe³⁺ or SCN⁻): Deeper red (forward shift →).',
-      'Adding Product (NH₄Cl): Fades to pale yellow (reverse shift ←).',
-      'Dynamic Equilibrium: System responds to counteract imposed concentration changes.',
-    ],
-    relatedInventoryIds: [
-      'iron-iii-chloride-solution',
-      'ammonium-thiocyanate-solution',
-      'ammonium-chloride-solid',
-    ],
-    processClassification: 'measurement-technique',
-    processBadgeLabel: 'Color Shift Data',
+      'Color becomes deeper as the complex concentration rises. Dilution lowers concentration and drives some of the complex to dissociate.',
+    highlights: ['Compare the initial red color with the color after each change.'],
+    relatedInventoryIds: ['beaker-100'],
   },
   stage5: {
-    subtitle: 'Equilibrium law, mathematical expression, and Le Chatelier principle',
-    summary:
-      'Confirm Le Chatelier’s principle for concentration changes in reversible homogeneous systems, satisfying the Egyptian secondary chemistry curriculum.',
-    steps: [
-      'Write the balanced equilibrium equation: FeCl₃(aq) + 3NH₄SCN(aq) ⇌ Fe(SCN)₃(aq) + 3NH₄Cl(aq).',
-      'Write the net ionic equilibrium: Fe³⁺(aq) + 3SCN⁻(aq) ⇌ Fe(SCN)₃(aq).',
-      'Write the equilibrium constant expression: K_c = [Fe(SCN)₃] / ([Fe³⁺] × [SCN⁻]³).',
-      'Conclude that K_c remains constant at constant temperature regardless of individual concentration changes.',
-    ],
+    subtitle: 'Explain the Two Directions',
+    summary: 'Use Fe³⁺ + SCN⁻ ⇌ [FeSCN]²⁺ to explain both changes.',
+    steps: ['Use Fe³⁺ + SCN⁻ ⇌ [FeSCN]²⁺ to explain both changes.'],
     scientificExplanation:
-      'When [Fe³⁺] increases, the denominator of Q increases, so Q < K_c. The system shifts forward until Q equals K_c again, restoring equilibrium with a higher concentration of blood-red Fe(SCN)₃.',
-    highlights: [
-      'Reversible Equation: FeCl₃(aq) + 3NH₄SCN(aq) ⇌ Fe(SCN)₃(aq) + 3NH₄Cl(aq).',
-      'Net Ionic: Fe³⁺(aq, yellow) + 3SCN⁻(aq, colorless) ⇌ Fe(SCN)₃(aq, blood-red).',
-      'Equilibrium Constant: K_c = [Fe(SCN)₃] / ([Fe³⁺][SCN⁻]³).',
-      'Safety: Thiocyanate solutions are mildly toxic; avoid ingestion and contact with skin.',
-    ],
-    relatedInventoryIds: [
-      'iron-iii-chloride-solution',
-      'ammonium-thiocyanate-solution',
-      'ammonium-chloride-solid',
-    ],
-    processClassification: 'chemical-reaction',
-    processBadgeLabel: 'Le Chatelier Proved',
+      'Forward and reverse reactions continue at equal rates at equilibrium. The model omits higher complexes and does not measure a laboratory equilibrium constant.',
+    highlights: ['Use Fe³⁺ + SCN⁻ ⇌ [FeSCN]²⁺ to explain both changes.'],
+    relatedInventoryIds: ['beaker-100'],
   },
 })
 

@@ -7,6 +7,7 @@ import { useFrame } from '@react-three/fiber'
 
 import { useLabSceneStore } from '../state/useLabSceneStore'
 import { useSaltSimulationStore } from '../state/useSaltSimulationStore'
+import { ironComplexTint } from '../engine/core/equilibrium'
 import {
   benchColor,
   benchPh,
@@ -91,17 +92,19 @@ export function EquipmentRenderer({
       ? benchSession.adapter.titration
       : undefined
   const benchTint = useBenchLiquidsStore((state) =>
-    (benchSession?.adapter.titration?.flaskId === entry.id ||
-      benchSession?.adapter.sodium?.vesselId === entry.id ||
-      benchSession?.adapter.ammonia?.collectorId === entry.id) &&
-    (state.lab.containers[entry.id]?.contents[
-      titrationIndicator?.indicatorSubstanceId ?? 'phenolphthalein-indicator'
-    ] ?? 0) > 0
-      ? indicatorResult(
-          titrationIndicator?.indicatorKind ?? 'phenolphthalein',
-          benchPh(state, entry.id) ?? 7,
-        )?.color
-      : (benchColor(state, entry.id) ?? undefined),
+    benchSession?.adapter.equilibrium?.vesselId === entry.id
+      ? ironComplexTint(benchSession.equilibriumResult()?.concentrationMm ?? 0)
+      : (benchSession?.adapter.titration?.flaskId === entry.id ||
+            benchSession?.adapter.sodium?.vesselId === entry.id ||
+            benchSession?.adapter.ammonia?.collectorId === entry.id) &&
+          (state.lab.containers[entry.id]?.contents[
+            titrationIndicator?.indicatorSubstanceId ?? 'phenolphthalein-indicator'
+          ] ?? 0) > 0
+        ? indicatorResult(
+            titrationIndicator?.indicatorKind ?? 'phenolphthalein',
+            benchPh(state, entry.id) ?? 7,
+          )?.color
+        : (benchColor(state, entry.id) ?? undefined),
   )
   // L8: a practice balance shows the tared mass of the vessel on its pan.
   const practiceBalance = isPracticeBalance(entry.id)

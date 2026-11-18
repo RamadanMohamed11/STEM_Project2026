@@ -12,6 +12,9 @@ export function BenchLearningResults({ session }: { session: BenchAdapterSession
     trials = calorimetryLearningResults(session)
   const neutral = neutralizationLearningResult(session)
   const kinetics = session.kineticsResult()
+  const equilibriumReadings = session.adapter.equilibrium
+    ? ['initial', 'added-iron', 'diluted'].map((id) => session.stepReading('read-' + id))
+    : []
   const ammonia = session.adapter.ammonia,
     lab = useBenchLiquidsStore((s) => s.lab)
   const gas = session.adapter.sodium
@@ -25,6 +28,21 @@ export function BenchLearningResults({ session }: { session: BenchAdapterSession
     : null
   return (
     <>
+      {equilibriumReadings.length === 3 && equilibriumReadings.every((r) => r) && (
+        <section className="space-y-2">
+          <h2 className="text-xl font-semibold">Your Equilibrium Comparison</h2>
+          <p>
+            Initial: {equilibriumReadings[0]!.value.toFixed(3)} mmol/L. After more iron:{' '}
+            {equilibriumReadings[1]!.value.toFixed(3)} mmol/L. After dilution:{' '}
+            {equilibriumReadings[2]!.value.toFixed(3)} mmol/L.
+          </p>
+          <p>
+            Adding iron(III) formed more red complex. Dilution lowered its concentration and some of
+            it dissociated. At equilibrium the forward and reverse rates are equal. These values
+            come from the model.
+          </p>
+        </section>
+      )}
       {kinetics && (
         <section className="space-y-2" aria-label="Catalyst rate comparison">
           <h2 className="text-xl font-semibold">Your Oxygen Collection Rates</h2>

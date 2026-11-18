@@ -407,6 +407,31 @@ export function validateChemistryDefinition(input: unknown): DefinitionIssue[] {
         add(path, `Amount for "${entry.substanceId}" must be positive.`)
     }
     if (!isPositive(rule.ratePerSecond)) add(`${path}.ratePerSecond`, 'Must be positive.')
+    if (rule.equilibriumPerMolar !== undefined) {
+      const species = [...(rule.reactants ?? []), ...(rule.products ?? [])]
+      if (
+        !isPositive(rule.equilibriumPerMolar) ||
+        rule.reactants?.length !== 2 ||
+        rule.products?.length !== 1 ||
+        new Set(species.map((e) => e.substanceId)).size !== 3 ||
+        species.some((e) => {
+          const sub = chemistry.substances.find((s) => s.id === e.substanceId)
+          return (
+            sub?.state !== 'aqueous' ||
+            !sub.molarMassGPerMol ||
+            Math.abs(sub.molarMassGPerMol / 1000 - e.amount) > 1e-9
+          )
+        }) ||
+        rule.kinetics !== undefined ||
+        rule.rateTemperature !== undefined ||
+        rule.enthalpyKjPerExtent !== undefined ||
+        rule.temperatureChangeCPer100Ml !== undefined
+      )
+        add(
+          `${path}.equilibriumPerMolar`,
+          'Use a positive constant and three distinct 1:1:1 aqueous species in mmol.',
+        )
+    }
     if (rule.kinetics !== undefined && rule.kinetics !== 'first-order')
       add(path, 'Unknown reaction rate model.')
     if (

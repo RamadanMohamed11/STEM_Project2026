@@ -10,6 +10,7 @@ import {
 import { useLabReadinessStore } from '../../safety/state/useLabReadinessStore.ts'
 import { gasPressureKpa, freshGasApparatus } from '../engine/core/gasApparatus.ts'
 import { withContents } from '../engine/core/state.ts'
+import { binaryEquilibrium } from '../engine/core/equilibrium.ts'
 import {
   getBenchCore,
   validateBenchAdapter,
@@ -1266,6 +1267,13 @@ export function createBenchAdapterSession(
       return result
     },
     activity: () => adapter.activities?.[core.guidedSteps?.[evidence.length]?.id ?? ''],
+    equilibriumResult() {
+      const config = adapter.equilibrium
+      const rule = core.chemistry.reactions.find((r) => r.id === config?.ruleId)
+      return config && rule && matches()
+        ? binaryEquilibrium(core.chemistry, bench.getState().lab, config.vesselId, rule)
+        : null
+    },
     recordReading(command: ReadingCommand) {
       const activity = session.activity()
       if (
@@ -1286,6 +1294,19 @@ export function createBenchAdapterSession(
         message = 'Test this sample with Universal pH Paper before recording.'
         publish()
         return false
+      }
+      if (activity.kind === 'complex-reading') {
+        const result = session.equilibriumResult()
+        if (
+          !result ||
+          Math.abs(result.extent) > 0.000001 ||
+          command.kind !== 'complex-reading' ||
+          Math.abs(result.concentrationMm - command.value) > 0.00051
+        ) {
+          message = 'Wait for equilibrium, then copy the calculated concentration you see.'
+          publish()
+          return false
+        }
       }
       if (activity.kind === 'gas-pair') {
         const error = checkBenchReading(activity, command, core.chemistry, bench.getState().lab)

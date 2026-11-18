@@ -5,6 +5,7 @@ import { GasPairReading } from './CatalysisActivity'
 import { FlameReading, PhaseReading } from './BenchProtocolActivities'
 import { BuretteActivity } from './TitrationActivity'
 import { OpticalActivity } from './OpticalActivity'
+import { ModelReading } from './ModelReading'
 import { useState } from 'react'
 import type { BenchAdapterSession } from '../state/benchAdapterSession'
 import type { BenchReadingActivity as Activity } from '../lib/benchAdapter'
@@ -22,6 +23,22 @@ export function BenchReadingActivity({
   activity: Activity
   disabled: boolean
 }) {
+  if (activity.kind === 'complex-reading') {
+    const result = session.equilibriumResult()
+    const stable = !!result && Math.abs(result.extent) <= 0.000001
+    return (
+      <ModelReading
+        label="Complex Concentration (mmol/L)"
+        display={
+          stable
+            ? `Calculated red complex: ${result.concentrationMm.toFixed(3)} mmol/L.`
+            : 'Waiting for equilibrium.'
+        }
+        disabled={disabled || !stable}
+        onRecord={(value) => session.recordReading({ kind: 'complex-reading', value })}
+      />
+    )
+  }
   if (activity.kind === 'precipitate')
     return <PrecipitateReading session={session} activity={activity} disabled={disabled} />
   if (activity.kind === 'gas-pair') return <GasPairReading session={session} disabled={disabled} />

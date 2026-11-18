@@ -9,6 +9,7 @@ import { phGroup, type PhGroup } from './indicators.ts'
 import { phPaperReading } from './measurementLog.ts'
 
 export type ReadingCommand =
+  | { kind: 'complex-reading'; value: number }
   | { kind: 'precipitate-reading'; value: number }
   | { kind: 'gas-pair-reading'; value: number; secondValue: number }
   | { kind: 'volume-reading'; value: number; eyeLevel: boolean; bottom: boolean }
@@ -21,45 +22,49 @@ export type ReadingCommand =
   | { kind: 'conductivity-reading'; value: number }
 
 export const readingInstrument = (activity: BenchReadingActivity) =>
-  activity.kind === 'precipitate'
-    ? ('precipitate-view' as const)
-    : activity.kind === 'gas-pair'
-      ? ('gas-syringe' as const)
-      : activity.kind === 'conductivity'
-        ? ('conductivity-meter' as const)
-        : activity.kind === 'flame'
-          ? ('flame-view' as const)
-          : activity.kind === 'phase'
-            ? ('layer-view' as const)
-            : activity.kind === 'temperature'
-              ? ('thermometer' as const)
-              : activity.kind === 'burette'
-                ? ('burette' as const)
-                : activity.kind === 'volume'
-                  ? ('graduated-cylinder' as const)
-                  : activity.kind === 'optical'
-                    ? ('light-source' as const)
-                    : ('ph-paper' as const)
+  activity.kind === 'complex-reading'
+    ? ('complex-display' as const)
+    : activity.kind === 'precipitate'
+      ? ('precipitate-view' as const)
+      : activity.kind === 'gas-pair'
+        ? ('gas-syringe' as const)
+        : activity.kind === 'conductivity'
+          ? ('conductivity-meter' as const)
+          : activity.kind === 'flame'
+            ? ('flame-view' as const)
+            : activity.kind === 'phase'
+              ? ('layer-view' as const)
+              : activity.kind === 'temperature'
+                ? ('thermometer' as const)
+                : activity.kind === 'burette'
+                  ? ('burette' as const)
+                  : activity.kind === 'volume'
+                    ? ('graduated-cylinder' as const)
+                    : activity.kind === 'optical'
+                      ? ('light-source' as const)
+                      : ('ph-paper' as const)
 export const readingQuantity = (activity: BenchReadingActivity) =>
-  activity.kind === 'precipitate'
-    ? ('precipitate-color' as const)
-    : activity.kind === 'gas-pair'
-      ? ('gas-volume' as const)
-      : activity.kind === 'conductivity'
-        ? ('conductivity' as const)
-        : activity.kind === 'flame'
-          ? ('flame-color' as const)
-          : activity.kind === 'phase'
-            ? ('layer-color' as const)
-            : activity.kind === 'temperature'
-              ? ('temperature' as const)
-              : activity.kind === 'burette'
-                ? ('titrant-volume' as const)
-                : activity.kind === 'volume'
-                  ? ('volume' as const)
-                  : activity.kind === 'optical'
-                    ? ('visibility' as const)
-                    : ('pH' as const)
+  activity.kind === 'complex-reading'
+    ? ('complex-concentration' as const)
+    : activity.kind === 'precipitate'
+      ? ('precipitate-color' as const)
+      : activity.kind === 'gas-pair'
+        ? ('gas-volume' as const)
+        : activity.kind === 'conductivity'
+          ? ('conductivity' as const)
+          : activity.kind === 'flame'
+            ? ('flame-color' as const)
+            : activity.kind === 'phase'
+              ? ('layer-color' as const)
+              : activity.kind === 'temperature'
+                ? ('temperature' as const)
+                : activity.kind === 'burette'
+                  ? ('titrant-volume' as const)
+                  : activity.kind === 'volume'
+                    ? ('volume' as const)
+                    : activity.kind === 'optical'
+                      ? ('visibility' as const)
+                      : ('pH' as const)
 
 /** Validate a student's reading against the current engine, never a pre-filled answer. */
 export function checkBenchReading(
@@ -93,6 +98,13 @@ export function checkBenchReading(
       : 'Choose the layer color and reaction outcome.'
   if (volume <= 0) return 'Add a sample before recording a reading.'
   if (!Number.isFinite(command.value)) return 'Enter a valid reading.'
+  if (activity.kind === 'complex-reading')
+    return command.kind === 'complex-reading' &&
+      command.value >= 0 &&
+      command.value <= 100 &&
+      Math.abs(command.value * 1000 - Math.round(command.value * 1000)) < 1e-6
+      ? null
+      : 'Record concentration to the nearest 0.001 mmol/L.'
   if (activity.kind === 'conductivity')
     return command.kind === 'conductivity-reading' &&
       command.value >= 0 &&

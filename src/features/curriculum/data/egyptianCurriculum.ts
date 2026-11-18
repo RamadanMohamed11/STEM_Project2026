@@ -837,17 +837,22 @@ const rawEgyptianExperiments: readonly Experiment[] = [
     slug: 'chemical-equilibrium-le-chatelier',
     title: 'Chemical Equilibrium and Le Chatelier Principle',
     shortDescription:
-      'Demonstrate dynamic equilibrium shifts by perturbing the reversible reaction between iron(III) chloride and ammonium thiocyanate.',
+      'Add iron(III) ions and then water to a red equilibrium mixture. Compare how much red complex is present after each change.',
     categoryId: 'chemistry',
     difficulty: 'intermediate',
     estimatedDurationMinutes: 20,
-    status: 'planned',
+    status: 'demo',
     illustration: 'ph-indicators',
     safety: {
       level: 'low',
+      hazards: ['irritant'],
       requiresSupervision: true,
-      note: 'Ammonium thiocyanate and iron(III) chloride solutions are mildly toxic; avoid skin contact and ingestion.',
-      recommendedPpe: ['Safety glasses', 'Nitrile gloves'],
+      note: 'Use the prepared virtual portions. Avoid exposure and follow teacher-approved waste instructions for real materials.',
+      recommendedPpe: [
+        'Chemical splash goggles',
+        'Laboratory coat',
+        'Suitable gloves when required by the risk assessment',
+      ],
     },
   },
 

@@ -319,9 +319,10 @@ test('fixture and salt definitions validate; the registry exposes salt with no i
     'exp-anions-015',
     'exp-cations-016',
     'exp-volumetric-titration-017',
+    'exp-equilibrium-018',
   ])
   assert.deepEqual(registryIssues.get('exp-salt-water-001'), [])
-  assert.equal(allCoreExperiments.length, 17)
+  assert.equal(allCoreExperiments.length, 18)
   for (const def of allCoreExperiments) {
     assert.deepEqual(validateExperimentDefinition(def), [])
     assert.equal(getCoreExperiment(def.experimentId)?.id, def.id)

@@ -68,7 +68,7 @@ with sync_playwright() as p:
         page.goto(BASE+'/experiments/not-real/lab',wait_until='networkidle')
         expect(page.get_by_role('heading',name='Experiment not found',exact=True)).to_be_visible()
         check(f'{width}: invalid ID cannot fall back to salt',page.locator('canvas').count()==0)
-        page.goto(BASE+'/experiments/exp-equilibrium-018/lab',wait_until='networkidle')
+        page.goto(BASE+'/experiments/exp-ethylene-prep-022/lab',wait_until='networkidle')
         expect(page.get_by_role('heading',name='This lab is not available yet',exact=True)).to_be_visible()
         check(f'{width}: remaining planned activity cannot open a lab',page.locator('canvas').count()==0)
         page.close()

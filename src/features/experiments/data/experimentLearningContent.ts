@@ -499,24 +499,26 @@ export const volumetricTitrationLearning: ExperimentLearningContent = {
 export const equilibriumLearning: ExperimentLearningContent = {
   reviewStatus: 'draft',
   about: [
-    'Investigate the dynamic response of reversible homogeneous equilibria to concentration perturbations using the iron(III)-thiocyanate system.',
-    'Mixing yellow FeCl₃ with colorless NH₄SCN establishes an equilibrium containing blood-red Fe(SCN)₃ complex.',
-    'Adding excess reactant deepens the red color, while adding ammonium chloride shifts equilibrium in the reverse direction, visually confirming Le Chatelier’s principle.',
+    'Mix prepared virtual iron(III) and thiocyanate solutions to make a red complex.',
+    'Add more iron(III), then dilute the same sample. Compare its color and record the calculated concentration after each change.',
+    'The complex forms and breaks apart. Its amount changes until the forward and reverse rates balance again.',
   ],
   objectives: [
     {
-      id: 'eq-dynamic',
-      text: 'Describe dynamic chemical equilibrium where forward and reverse rates are equal.',
+      id: 'equilibrium-1',
+      text: 'Recognize a reversible reaction and explain dynamic equilibrium.',
     },
     {
-      id: 'eq-le-chatelier',
-      text: 'Predict and explain concentration shift directions using Le Chatelier’s principle.',
+      id: 'equilibrium-2',
+      text: 'Compare the red color after adding iron(III) and after dilution.',
     },
     {
-      id: 'eq-colorimetry',
-      text: 'Relate solution color intensity to equilibrium complex concentration.',
+      id: 'equilibrium-3',
+      text: 'Use three model readings to explain how the equilibrium responds to concentration changes.',
     },
   ],
+  modelNote:
+    'This ideal 1:1 model uses K = 113 L/mol at 20 °C as an illustrative value. It omits higher complexes, competing ions, hydrolysis and activity effects. The color is qualitative and the displayed concentration is calculated. Teacher review is required for any practical work.',
 }
 
 /** 19. Construction and Voltage Measurement of Daniell Galvanic Cell (Grade 3 Term 2) */

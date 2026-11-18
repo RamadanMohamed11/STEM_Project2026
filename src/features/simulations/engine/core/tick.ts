@@ -10,6 +10,7 @@ import {
 import { partitionTarget } from './phases.ts'
 import { stepGasApparatus } from './gasApparatus.ts'
 import { collectOutletGas } from './gasCollection.ts'
+import { binaryEquilibrium } from './equilibrium.ts'
 import type {
   ChemistryDefinition,
   DissolutionProcess,
@@ -233,6 +234,20 @@ function applyReaction(
   let next = state
   for (const containerId of containerIds) {
     if (!reactionConditionsMet(rule, next, containerId, conditions)) continue
+    const equilibrium = binaryEquilibrium(definition, next, containerId, rule)
+    if (equilibrium) {
+      const extent = equilibrium.extent * -Math.expm1(-rule.ratePerSecond * dt)
+      if (Math.abs(extent) <= AMOUNT_EPSILON) continue
+      const [a, b] = rule.reactants
+      const [c] = rule.products
+      next = withContents(next, containerId, {
+        [a.substanceId]: -a.amount * extent,
+        [b.substanceId]: -b.amount * extent,
+        [c.substanceId]: c.amount * extent,
+      })
+      continue
+    }
+    if (rule.equilibriumPerMolar !== undefined) continue
     let available = Infinity
     for (const reactant of rule.reactants)
       available = Math.min(
