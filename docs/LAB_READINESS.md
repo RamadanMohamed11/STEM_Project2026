@@ -1,5 +1,11 @@
 # LAB-00A — Experiment readiness audit
 
+**Public catalog release, 19 November 2026.** The existing Supabase production project now publishes 22 playable virtual labs. Migration `202611190001` expands the database's simulation-ID allowlist and publishes the 21 additional registered labs. LAB-22 remains outside the public catalog. The existing salt record and hosted curriculum records stay in place. The academic and safety review status of the published content remains draft.
+
+The release snapshot uses the learning objectives, materials, and safety information from the deployed lab definitions. Five model notes were shortened to fit the existing 500-character field while retaining the relevant limitations. Grade and term filters use the application's existing curriculum links. No new Vercel build was needed for the catalog update.
+
+Production verification used an anonymous Chrome session. All 22 catalog entries opened their matching start links, all six grade and term filters returned the expected experiments, and four laboratories rendered their 3D scenes at 1440 or 375 px with zero page errors. LAB-22 offered no start action. All 13 targeted readiness, curriculum, and catalog management tests passed, and the migration passed a transaction rollback trial before release.
+
 **LAB-23 follow-up, 19 November 2026.** The local registry supports **22 available / 1 unavailable** experiments. The ethyl acetate lab supports heating, cooling and two validated model readings. LAB-22 remains planned pending specification approval. See [LAB_23_ESTERIFICATION.md](LAB_23_ESTERIFICATION.md).
 
 **LAB-18–21 follow-up, 19 November 2026:** the validated local registry supports **21 available / 2 unavailable** experiments. Entries 022 and 023 are planned. Entries 018–021 have matching definitions, student controls and results. Hosted catalog publication is still managed separately.
