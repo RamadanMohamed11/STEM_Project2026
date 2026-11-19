@@ -20,7 +20,8 @@ begin
     email_confirmed_at, raw_app_meta_data, raw_user_meta_data, created_at, updated_at
   )
   select u.id, '00000000-0000-0000-0000-000000000000', 'authenticated', 'authenticated',
-         u.email, 'pw', now(), '{"provider":"email"}'::jsonb, '{}'::jsonb, now(), now()
+         u.email, 'pw', now(), '{"provider":"email"}'::jsonb,
+         '{"full_name":"STEM AI QA Student","grade":"grade-secondary-1"}'::jsonb, now(), now()
   from (values (v_a, 't45.a@test.local'), (v_b, 't45.b@test.local'), (v_c, 't45.c@test.local'))
     as u(id, email);
 

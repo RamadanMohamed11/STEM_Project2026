@@ -1,5 +1,7 @@
 # T45 — AI Tutor Backend (Supabase Edge Function → NVIDIA NIM)
 
+**Production status, 19 November 2026.** `ai-tutor` is deployed on the existing `STEM_Project2026` Supabase project with `nvidia/nemotron-3.5-bolt-e4b`. Migration `202611080002` is applied and recorded. Production verification covered signed-in streaming in the website, anonymous rejection, the 30-request hourly limit, and a rollback test for cross-student isolation. The browser UI continues to use the existing Vercel build.
+
 The browser never talks to NVIDIA. It calls the `ai-tutor` Supabase Edge Function with the student's session token. The function checks the student, loads the experiment, enforces the hourly limit, builds the instructions on the server and streams the answer back. The NVIDIA key exists only as a Supabase secret.
 
 ```
@@ -82,28 +84,29 @@ These are set in `AI_TUTOR_LIMITS` in `core.ts`: 30 requests per user per hour (
 
 ## Deploy (owner)
 
-The Supabase CLI is not installed on this machine. Run these where it is available, linked to the project:
+Use the existing Supabase project. Run the AI migration only if version `202611080002` has not already been applied. For Supabase CLI 3.x, target the project directly.
 
 ```bash
-supabase db push
+npx supabase db query --remote=pnwauxgwfvmsxemsbvfw --file supabase/migrations/202611080002_ai_tutor_usage.sql --yes
+npx supabase migration repair 202611080002 --status applied --remote=pnwauxgwfvmsxemsbvfw --yes
 ```
 
-This applies `202611080002_ai_tutor_usage.sql`. Or paste the file into the SQL editor.
+The first command applies just the tutor migration. The second records it after it has been applied.
 
 ```bash
-supabase secrets set NVIDIA_API_KEY=nvapi-xxxxxxxx NVIDIA_MODEL=meta/llama-3.3-70b-instruct
-```
-
-```bash
-supabase secrets set AI_TUTOR_ALLOWED_ORIGINS=https://stem-project2026.vercel.app,http://localhost:5173
+npx supabase secrets set NVIDIA_MODEL=nvidia/nemotron-3.5-bolt-e4b --remote=pnwauxgwfvmsxemsbvfw --yes
 ```
 
 ```bash
-supabase functions deploy ai-tutor
+npx supabase secrets set AI_TUTOR_ALLOWED_ORIGINS=https://stem-project2026.vercel.app --remote=pnwauxgwfvmsxemsbvfw --yes
 ```
 
-- Get the key at <https://build.nvidia.com> (API key, starts with `nvapi-`). Never put it in `.env`, Vercel or frontend code.
-- `NVIDIA_MODEL` is optional. The default is `meta/llama-3.3-70b-instruct`; confirm the exact model ID on build.nvidia.com.
+```bash
+npx supabase functions deploy ai-tutor --remote=pnwauxgwfvmsxemsbvfw --use-api --yes
+```
+
+- Add `NVIDIA_API_KEY` in the Supabase Edge Function Secrets dashboard. Get the key at [NVIDIA Build](https://build.nvidia.com/).
+- `NVIDIA_MODEL` is optional. The default is `nvidia/nemotron-3.5-bolt-e4b`. The tutor requests direct answers from Bolt with `enable_thinking: false` so the response budget is available for the explanation. Other models keep their own defaults. [NVIDIA Bolt API reference](https://build.nvidia.com/nvidia/nemotron-3.5-bolt-e4b/apireference)
 - `AI_TUTOR_ALLOWED_ORIGINS` is optional. When it is empty, any origin is allowed. Requests still need a valid student session.
 
 ## Local test
@@ -138,7 +141,7 @@ curl -N -X POST http://127.0.0.1:54321/functions/v1/ai-tutor -H "Authorization: 
   - a generic 500.
 - `core.ts` passes a strict `tsc` check (DOM + ES2022). ESLint passes.
 - The migration and `ai_usage_rls_transaction.sql` were run in an in-memory Postgres (PGlite) with minimal stubs for `auth.uid()`, `auth.users` and the roles, and passed. A deliberately broken select policy made the test fail as expected.
-- **Not yet verified:** a real call to NVIDIA, the deployed Deno runtime, and the migration on the real Supabase project. These need the owner's key and deploy. The migration was **not** applied to production.
+- The original T45 checks preceded production deployment. See the production status above for the live verification.
 
 # T46 — AI Tutor Chat UI
 

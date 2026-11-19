@@ -17,7 +17,7 @@ export const AI_TUTOR_LIMITS = {
 
 export const NVIDIA_CHAT_COMPLETIONS_URL = 'https://integrate.api.nvidia.com/v1/chat/completions'
 /** Default only; the owner confirms the exact model through the NVIDIA_MODEL secret. */
-export const DEFAULT_NVIDIA_MODEL = 'meta/llama-3.3-70b-instruct'
+export const DEFAULT_NVIDIA_MODEL = 'nvidia/nemotron-3.5-bolt-e4b'
 
 export type ChatRole = 'user' | 'assistant'
 
@@ -176,6 +176,7 @@ export function buildSystemPrompt(
     'You are the STEM Virtual Lab chemistry tutor for secondary school students (ages 15–18).',
     'Rules:',
     '1. Answer in clear, simple English. Keep answers short: usually 2–6 sentences or a short list.',
+    'Write plain text. Use readable formulas such as NaCl, H2O, Na+, and Cl-. Avoid LaTeX, dollar-sign math, and Markdown formatting.',
     '2. Only discuss chemistry, laboratory practice and this experiment. Politely refuse unrelated topics.',
     '3. Never give instructions for performing dangerous experiments, making hazardous substances or doing practical work outside a supervised school laboratory. Always tell students to follow their teacher and school lab rules.',
     '4. Explain observations scientifically (particles, ions, reactions, equations) at secondary level. Use correct chemical formulas.',
@@ -363,6 +364,7 @@ export function createTutorHandler(deps: TutorDeps) {
 
       const controller = new AbortController()
       const timer = setTimeout(() => controller.abort(), timeoutMs)
+      const model = deps.env.nvidiaModel?.trim() || DEFAULT_NVIDIA_MODEL
       let upstream: Response
       try {
         upstream = await deps.fetch(NVIDIA_CHAT_COMPLETIONS_URL, {
@@ -374,7 +376,7 @@ export function createTutorHandler(deps: TutorDeps) {
             Accept: 'text/event-stream',
           },
           body: JSON.stringify({
-            model: deps.env.nvidiaModel || DEFAULT_NVIDIA_MODEL,
+            model,
             messages: [
               {
                 role: 'system',
@@ -388,6 +390,9 @@ export function createTutorHandler(deps: TutorDeps) {
             stream: true,
             max_tokens: AI_TUTOR_LIMITS.maxTokens,
             temperature: AI_TUTOR_LIMITS.temperature,
+            ...(model.replace(/^stg\//, '') === DEFAULT_NVIDIA_MODEL
+              ? { chat_template_kwargs: { enable_thinking: false } }
+              : {}),
           }),
         })
       } catch (error) {
@@ -411,34 +416,38 @@ export function createTutorHandler(deps: TutorDeps) {
       const decoder = new TextDecoder()
       const encoder = new TextEncoder()
       const parser = createUpstreamParser()
+      let sentContent = false
+      let cancelled = false
 
       const stream = new ReadableStream<Uint8Array>({
         async pull(out) {
           try {
-            const { value, done } = await reader.read()
-            if (done) {
-              clearTimeout(timer)
-              for (const event of parser.push(decoder.decode()))
-                out.enqueue(encoder.encode(encodeEvent(event)))
-              for (const event of parser.flush()) out.enqueue(encoder.encode(encodeEvent(event)))
-              out.enqueue(
-                encoder.encode(encodeEvent({ type: 'done', finishReason: parser.finishReason })),
-              )
-              out.close()
-              return
-            }
-            for (const event of parser.push(decoder.decode(value, { stream: true })))
-              out.enqueue(encoder.encode(encodeEvent(event)))
-            if (parser.done) {
-              clearTimeout(timer)
-              out.enqueue(
-                encoder.encode(encodeEvent({ type: 'done', finishReason: parser.finishReason })),
-              )
-              out.close()
-              await reader.cancel().catch(() => {})
+            // Metadata and partial SSE lines can produce no output. Keep reading until a
+            // student-visible event is enqueued so the downstream stream can advance.
+            while (!cancelled) {
+              const { value, done } = await reader.read()
+              if (cancelled) return
+              const events = done
+                ? [...parser.push(decoder.decode()), ...parser.flush()]
+                : parser.push(decoder.decode(value, { stream: true }))
+              for (const event of events) out.enqueue(encoder.encode(encodeEvent(event)))
+              sentContent ||= events.length > 0
+              if (done || parser.done) {
+                clearTimeout(timer)
+                const finalEvent: TutorStreamEvent =
+                  sentContent && (parser.done || parser.finishReason)
+                    ? { type: 'done', finishReason: parser.finishReason }
+                    : { type: 'error', message: GENERIC_STREAM_ERROR }
+                out.enqueue(encoder.encode(encodeEvent(finalEvent)))
+                out.close()
+                if (!done) await reader.cancel().catch(() => {})
+                return
+              }
+              if (events.length) return
             }
           } catch (error) {
             clearTimeout(timer)
+            if (cancelled) return
             log('ai-tutor: stream interrupted', {
               timedOut: controller.signal.aborted,
               name: (error as Error)?.name,
@@ -451,6 +460,7 @@ export function createTutorHandler(deps: TutorDeps) {
         },
         async cancel() {
           // The student closed the connection: stop paying for tokens.
+          cancelled = true
           clearTimeout(timer)
           controller.abort()
           await reader.cancel().catch(() => {})

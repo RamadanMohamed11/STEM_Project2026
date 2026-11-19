@@ -220,10 +220,13 @@ test('streams a reply as simplified events and sends the right upstream request'
   assert.equal(init.headers.Authorization, `Bearer ${SECRET}`)
   const sent = JSON.parse(init.body)
   assert.equal(sent.model, DEFAULT_NVIDIA_MODEL)
+  assert.equal(sent.model, 'nvidia/nemotron-3.5-bolt-e4b')
+  assert.deepEqual(sent.chat_template_kwargs, { enable_thinking: false })
   assert.equal(sent.stream, true)
   assert.equal(sent.max_tokens, 600)
   assert.equal(sent.temperature, 0.3)
   assert.equal(sent.messages[0].role, 'system')
+  assert.match(sent.messages[0].content, /write plain text.*avoid latex/i)
   assert.equal(sent.messages.filter((m) => m.role === 'system').length, 1)
   assert.deepEqual(sent.messages.slice(1), validBody.messages)
 })
@@ -231,7 +234,37 @@ test('streams a reply as simplified events and sends the right upstream request'
 test('NVIDIA_MODEL overrides the default model', async () => {
   const { handle, calls } = makeHandler({ env: { nvidiaModel: 'nvidia/some-model' } })
   await (await handle(post(validBody))).text()
-  assert.equal(JSON.parse(calls.fetch[0].init.body).model, 'nvidia/some-model')
+  const sent = JSON.parse(calls.fetch[0].init.body)
+  assert.equal(sent.model, 'nvidia/some-model')
+  assert.equal(sent.chat_template_kwargs, undefined)
+})
+
+test('streams an answer after metadata and a partial SSE line', { timeout: 1000 }, async () => {
+  const answer = sse(chunk('Salt dissolves.', 'stop'))
+  const { handle } = makeHandler({
+    fetch: async () =>
+      new Response(
+        streamFrom([
+          sse({ choices: [{ delta: { role: 'assistant' } }] }),
+          answer.slice(0, 12),
+          answer.slice(12),
+          sse('[DONE]'),
+        ]),
+      ),
+  })
+  assert.deepEqual(parseEvents(await (await handle(post(validBody))).text()), [
+    { type: 'delta', text: 'Salt dissolves.' },
+    { type: 'done', finishReason: 'stop' },
+  ])
+})
+
+test('an empty upstream response ends with an error rather than a blank answer', async () => {
+  const { handle } = makeHandler({
+    fetch: async () => new Response(streamFrom([sse('[DONE]')])),
+  })
+  const events = parseEvents(await (await handle(post(validBody))).text())
+  assert.equal(events.length, 1)
+  assert.equal(events[0].type, 'error')
 })
 
 test('unauthenticated and anonymous requests get 401 without using quota or the model', async () => {
