@@ -470,6 +470,30 @@ export function validateChemistryDefinition(input: unknown): DefinitionIssue[] {
           'Use a positive constant and three distinct 1:1:1 aqueous species in mmol.',
         )
     }
+    if (rule.equilibriumMoleRatio !== undefined) {
+      const species = [...(rule.reactants ?? []), ...(rule.products ?? [])]
+      if (
+        !isPositive(rule.equilibriumMoleRatio) ||
+        rule.reactants?.length !== 2 ||
+        rule.products?.length !== 2 ||
+        new Set(species.map((e) => e.substanceId)).size !== 4 ||
+        species.some((e) => {
+          const sub = chemistry.substances.find((s) => s.id === e.substanceId)
+          return (
+            sub?.state !== 'liquid' ||
+            !sub.densityGPerMl ||
+            !sub.molarMassGPerMol ||
+            Math.abs(sub.molarMassGPerMol / (1000 * sub.densityGPerMl) - e.amount) > 1e-9
+          )
+        }) ||
+        rule.equilibriumPerMolar !== undefined ||
+        rule.kinetics !== undefined ||
+        rule.rateTemperature !== undefined ||
+        rule.enthalpyKjPerExtent !== undefined ||
+        rule.temperatureChangeCPer100Ml !== undefined
+      )
+        add(`${path}.equilibriumMoleRatio`, 'Use four distinct 1:1:1:1 liquid species in mmol.')
+    }
     if (rule.kinetics !== undefined && rule.kinetics !== 'first-order')
       add(path, 'Unknown reaction rate model.')
     if (

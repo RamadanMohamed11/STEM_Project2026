@@ -631,28 +631,30 @@ export const ethylenePrepLearning: ExperimentLearningContent = {
 export const esterificationLearning: ExperimentLearningContent = {
   reviewStatus: 'draft',
   about: [
-    'Synthesize ethyl acetate ester through reversible condensation between glacial acetic acid and absolute ethanol catalyzed by concentrated sulfuric acid.',
-    'The reaction mixture is warmed in a gentle water bath before being poured into sodium carbonate solution to neutralize unreacted acid.',
-    'Students detect the characteristic sweet, fruity aroma of the ester product and analyze esterification as a reversible condensation equilibrium.',
+    'Ethanol and ethanoic acid can form ethyl acetate and water. The reaction can also go in reverse.',
+    'Use the model water bath to help the mixture reach equilibrium. Switch it off and let the sample cool before recording the estimated amount of ester.',
+    'Add the prepared water portion and compare the cooled reading after the mixture settles again.',
   ],
   objectives: [
     {
-      id: 'est-reaction',
-      text: 'Synthesize an ester by heating a carboxylic acid and alcohol with sulfuric acid catalyst.',
+      id: 'esterification-1',
+      text: 'Identify the reactants and products of this esterification reaction.',
     },
     {
-      id: 'est-neutralization',
-      text: 'Use sodium carbonate solution to quench excess acid and isolate volatile ester aroma.',
+      id: 'esterification-2',
+      text: 'Explain why the virtual setup uses a water bath.',
     },
     {
-      id: 'est-mechanism',
-      text: 'Write the esterification equilibrium equation and identify the role of the dehydrating catalyst.',
+      id: 'esterification-3',
+      text: 'Compare the estimated amount of ester before and after adding water.',
     },
     {
-      id: 'est-safety',
-      text: 'Employ safe wafting technique to detect chemical odors without inhalation risk.',
+      id: 'esterification-4',
+      text: 'Explain what the comparison shows about a reversible reaction.',
     },
   ],
+  modelNote:
+    'This virtual model treats the mixture as one uniform liquid. It uses an illustrative equilibrium constant and reaction speed. Catalysis is represented by the model rate. It does not model separation, purity, odor or a measured yield.',
 }
 
 /** Complete catalog lookup for all 23 Egyptian curriculum experiments. */

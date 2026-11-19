@@ -10,7 +10,7 @@ import {
 import { useLabReadinessStore } from '../../safety/state/useLabReadinessStore.ts'
 import { gasPressureKpa, freshGasApparatus } from '../engine/core/gasApparatus.ts'
 import { withContents } from '../engine/core/state.ts'
-import { binaryEquilibrium } from '../engine/core/equilibrium.ts'
+import { binaryEquilibrium, liquidEquilibrium } from '../engine/core/equilibrium.ts'
 import {
   chlorideReactantMoles,
   chlorineGasId,
@@ -286,6 +286,7 @@ export function createBenchAdapterSession(
   let cellControls = freshCellControls()
   let assayConnected = false
   let assayHeating = false
+  let bathHeating = false
   let gasConnected = true,
     catalystAddedS: number | null = null
   let gasCapture: {
@@ -451,6 +452,7 @@ export function createBenchAdapterSession(
   }
   const suspend = () => {
     assayHeating = false
+    bathHeating = false
     rinsing = false
     gasCapture = null
     circuit = { ...circuit, powered: false }
@@ -521,6 +523,7 @@ export function createBenchAdapterSession(
     cellControls = freshCellControls()
     assayConnected = saved?.auxiliary?.assayConnected ?? false
     assayHeating = false
+    bathHeating = false
     rinsing = false
     flameExposureS = saved?.auxiliary?.flameExposureS ?? 0
     flameExposureStep = saved?.auxiliary?.flameExposureStep ?? ''
@@ -1071,6 +1074,13 @@ export function createBenchAdapterSession(
       }
     },
     instrumentHeating() {
+      if (adapter.esterification && bathHeating) {
+        const state = session.esterificationState()
+        if (state?.aligned && useLabReadinessStore.getState().goggles)
+          return {
+            [adapter.esterification.vesselId]: Math.max(0.01, (58 - state.temperatureC) * 3),
+          }
+      }
       if (adapter.organicAssay) {
         const state = session.assayState()
         if (!state?.connected || !state.heating || !useLabReadinessStore.getState().goggles)
@@ -1481,6 +1491,58 @@ export function createBenchAdapterSession(
       changed()
       return true
     },
+    esterificationState() {
+      const config = adapter.esterification
+      if (!config || !matches()) return null
+      const s = scene.getState()
+      const b = bench.getState()
+      const tube = s.positions[config.vesselId]
+      const bath = s.positions[config.bathId]
+      const aligned = Boolean(
+        tube &&
+        bath &&
+        s.placedIds.includes(config.vesselId) &&
+        s.placedIds.includes(config.bathId) &&
+        Math.hypot(tube.x - bath.x + 0.18, tube.z - bath.z + 0.04) < 0.07,
+      )
+      const rule = core.chemistry.reactions.find((r) => r.id === config.ruleId)!
+      const result = liquidEquilibrium(b.lab, config.vesselId, rule)!
+      const temperatureC = b.lab.containers[config.vesselId].temperatureC
+      const settled = Math.abs(result.extent) <= 0.015 && result.productMmol > 1
+      return {
+        ...result,
+        aligned,
+        heating: bathHeating,
+        temperatureC,
+        settled,
+        ready: settled && !bathHeating && temperatureC <= 35,
+      }
+    },
+    toggleWaterBath() {
+      const state = session.esterificationState()
+      if (!state) return false
+      if (bathHeating) bathHeating = false
+      else {
+        if (
+          !state.aligned ||
+          !useLabReadinessStore.getState().goggles ||
+          bench.getState().pour ||
+          safety.getState().mode !== 'guided' ||
+          resumeIssue ||
+          completed() ||
+          session.activity()?.kind !== 'ester-reading'
+        ) {
+          message =
+            'Place the tube in the bath, put on goggles, and finish the current transfer first.'
+          publish()
+          return false
+        }
+        bathHeating = true
+      }
+      message = ''
+      changed()
+      return true
+    },
     equilibriumResult() {
       const config = adapter.equilibrium
       const rule = core.chemistry.reactions.find((r) => r.id === config?.ruleId)
@@ -1518,6 +1580,21 @@ export function createBenchAdapterSession(
           Math.abs(result.concentrationMm - command.value) > 0.00051
         ) {
           message = 'Wait for equilibrium, then copy the calculated concentration you see.'
+          publish()
+          return false
+        }
+      }
+      if (activity.kind === 'ester-reading') {
+        const result = session.esterificationState()
+        const baseline = session.stepReading('read-mix')
+        if (
+          !result?.ready ||
+          command.kind !== 'ester-reading' ||
+          Math.abs(result.productMmol - command.value) > 0.050001 ||
+          (baseline && command.value >= baseline.value)
+        ) {
+          message =
+            'Wait for the amount to settle. Switch off the bath, let the tube cool, and copy the reading.'
           publish()
           return false
         }
@@ -1889,6 +1966,10 @@ export function createBenchAdapterSession(
             changed()
         }),
         scene.subscribe((s, p) => {
+          if (bathHeating && !session.esterificationState()?.aligned) {
+            bathHeating = false
+            message = 'The tube moved. The water bath switched off.'
+          }
           if (
             adapter.organicAssay &&
             (s.positions !== p.positions || s.placedIds !== p.placedIds) &&
@@ -1953,6 +2034,7 @@ export function createBenchAdapterSession(
         }),
         safety.subscribe((s, p) => {
           if (s.mode !== p.mode) {
+            bathHeating = false
             if (s.mode === 'free') freeLab = bench.getState().lab
             else if (freeLab && !sameBenchContents(freeLab, bench.getState().lab)) {
               resumeIssue = true
@@ -1965,6 +2047,11 @@ export function createBenchAdapterSession(
           if (s.rows !== p.rows || s.tare !== p.tare || s.stopwatch !== p.stopwatch) changed()
         }),
         useLabReadinessStore.subscribe((s, p) => {
+          if (!s.goggles && p.goggles && bathHeating) {
+            bathHeating = false
+            message = 'The water bath switched off when the goggles were removed.'
+            changed()
+          }
           if (adapter.organicAssay && !s.goggles && p.goggles && assayHeating) {
             assayHeating = false
             message = 'Heating stopped when the safety goggles were removed.'
@@ -2019,6 +2106,29 @@ export function createBenchAdapterSession(
         message = 'Switch off and lift the electrodes before pouring.'
         publish()
         return false
+      }
+      if (adapter.esterification && command.kind === 'transfer') {
+        const state = session.esterificationState()
+        if (
+          command.from === adapter.esterification.vesselId ||
+          command.to !== adapter.esterification.vesselId ||
+          !state ||
+          state.heating ||
+          state.temperatureC > 35
+        ) {
+          message = 'Switch off the bath and let the tube cool before adding a prepared portion.'
+          publish()
+          return false
+        }
+        const expected = core.guidedSteps?.[evidence.length]?.expectedAction
+        if (
+          safety.getState().mode === 'guided' &&
+          (expected?.kind !== 'transfer' || expected.from !== command.from)
+        ) {
+          message = 'Use the prepared portion shown in the current step.'
+          publish()
+          return false
+        }
       }
       if (
         adapter.organicAssay &&

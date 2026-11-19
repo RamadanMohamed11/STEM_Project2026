@@ -20,6 +20,8 @@ export function BenchLearningResults({ session }: { session: BenchAdapterSession
   const equilibriumReadings = session.adapter.equilibrium
     ? ['initial', 'added-iron', 'diluted'].map((id) => session.stepReading('read-' + id))
     : []
+  const initialEster = session.adapter.esterification && session.stepReading('read-mix')
+  const dilutedEster = session.adapter.esterification && session.stepReading('read-add-water')
   const ammonia = session.adapter.ammonia,
     lab = useBenchLiquidsStore((s) => s.lab)
   const gas = session.adapter.sodium
@@ -33,6 +35,23 @@ export function BenchLearningResults({ session }: { session: BenchAdapterSession
     : null
   return (
     <>
+      {initialEster && dilutedEster && (
+        <section className="space-y-2">
+          <h2 className="text-xl font-semibold">Ethyl Acetate Before and After Adding Water</h2>
+          <p>
+            Before: {initialEster.value.toFixed(1)} mmol. After: {dilutedEster.value.toFixed(1)}{' '}
+            mmol.
+          </p>
+          <p>
+            Adding water shifted the model toward ethanol and ethanoic acid. Some ester remained in
+            the mixture.
+          </p>
+          <p>
+            These amounts are model estimates for a single mixed liquid. The lab does not separate
+            or weigh pure ester.
+          </p>
+        </section>
+      )}
       {session.adapter.organicAssay &&
         session.stepReading('record-water') &&
         session.stepReading('record-carbon') && (

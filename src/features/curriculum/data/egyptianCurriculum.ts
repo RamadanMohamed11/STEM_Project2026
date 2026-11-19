@@ -962,17 +962,22 @@ const rawEgyptianExperiments: readonly Experiment[] = [
     slug: 'synthesis-ethyl-acetate-ester',
     title: 'Synthesis of Ethyl Acetate Ester',
     shortDescription:
-      'React glacial acetic acid with ethanol in a warm water bath with concentrated sulfuric acid catalyst to synthesize fragrant ethyl acetate.',
+      'Warm a prepared virtual mixture in a water bath. Compare the estimated amount of ethyl acetate before and after adding water.',
     categoryId: 'chemistry',
     difficulty: 'intermediate',
     estimatedDurationMinutes: 25,
-    status: 'planned',
+    status: 'demo',
     illustration: 'liquid-volume',
     safety: {
-      level: 'medium',
+      level: 'high',
+      hazards: ['flammable', 'corrosive', 'hot-surface'],
       requiresSupervision: true,
-      note: 'Glacial acetic acid produces irritating fumes and ethanol is highly flammable. Heat using an indirect water bath; never use an open burner flame.',
-      recommendedPpe: ['Safety glasses', 'Nitrile gloves', 'Indirect warm water bath'],
+      note: 'Use only the prepared virtual setup. Ethanol and ethyl acetate can catch fire. Concentrated ethanoic acid can burn skin. Do not use smell to identify the product. A teacher must review any real procedure.',
+      recommendedPpe: [
+        'Chemical splash goggles',
+        'Laboratory coat',
+        'Teacher-selected protection for a real laboratory',
+      ],
     },
   },
 ]

@@ -9,6 +9,7 @@ import { phGroup, type PhGroup } from './indicators.ts'
 import { phPaperReading } from './measurementLog.ts'
 
 export type ReadingCommand =
+  | { kind: 'ester-reading'; value: number }
   | { kind: 'assay-reading'; value: number }
   | { kind: 'cell-reading'; value: number }
   | { kind: 'complex-reading'; value: number }
@@ -24,8 +25,10 @@ export type ReadingCommand =
   | { kind: 'conductivity-reading'; value: number }
 
 export const readingInstrument = (activity: BenchReadingActivity) =>
-  activity.kind === 'assay-reading'
-    ? ('assay-view' as const)
+  activity.kind === 'assay-reading' || activity.kind === 'ester-reading'
+    ? activity.kind === 'ester-reading'
+      ? ('ester-display' as const)
+      : ('assay-view' as const)
     : activity.kind === 'cell-reading'
       ? activity.phase === 'isolated'
         ? ('circuit-view' as const)
@@ -54,8 +57,10 @@ export const readingInstrument = (activity: BenchReadingActivity) =>
                           ? ('light-source' as const)
                           : ('ph-paper' as const)
 export const readingQuantity = (activity: BenchReadingActivity) =>
-  activity.kind === 'assay-reading'
-    ? ('assay-result' as const)
+  activity.kind === 'assay-reading' || activity.kind === 'ester-reading'
+    ? activity.kind === 'ester-reading'
+      ? ('ester-amount' as const)
+      : ('assay-result' as const)
     : activity.kind === 'cell-reading'
       ? activity.phase === 'isolated'
         ? ('circuit-state' as const)
@@ -120,6 +125,12 @@ export function checkBenchReading(
       : 'Choose the layer color and reaction outcome.'
   if (volume <= 0) return 'Add a sample before recording a reading.'
   if (!Number.isFinite(command.value)) return 'Enter a valid reading.'
+  if (activity.kind === 'ester-reading')
+    return command.kind === 'ester-reading' &&
+      command.value >= 0 &&
+      Math.abs(command.value * 10 - Math.round(command.value * 10)) < 1e-6
+      ? null
+      : 'Record the amount to the nearest 0.1 mmol.'
   if (activity.kind === 'cell-reading') {
     if (command.kind !== 'cell-reading') return 'Record the circuit reading for this step.'
     if (activity.phase === 'isolated') return command.value === 0 ? null : 'Check the circuit.'

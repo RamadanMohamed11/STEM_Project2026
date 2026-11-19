@@ -384,6 +384,16 @@ Both salt runs were isolated from other browser/heavy checks. Source manifests r
 
 Scientific approximations, limited test coverage, practical safety and teacher-review requirements are documented in [LAB_14_CATALYST.md](LAB_14_CATALYST.md), [LAB_15_CHLORIDE.md](LAB_15_CHLORIDE.md), [LAB_16_CATIONS.md](LAB_16_CATIONS.md), [LAB_17_CARBONATE.md](LAB_17_CARBONATE.md) and [KNOWN_ISSUES.md](KNOWN_ISSUES.md). Existing SSR Three CommonJS, runtime Three.Clock/Rapier initialization deprecations and Vite large-bundle advisories were not suppressed. No academic approval, verified Ministry curriculum placement, practical certification, new experiment beyond LAB-17 or production release is claimed.
 
+## LAB-23 — 19 November 2026
+
+- Chrome passed all four grouped checks at 1440 and 375 px with zero page errors. Each run covered launch from details, transfers and heating, a refresh with the bath off, validated completion, results, Back/Forward and reset. The lab had one Canvas and fit the viewport. Screenshots are in `output/playwright/lab23-{completed,results}-{1440,375}.png`.
+- The mobile results displayed 20.2 mmol before adding water and 14.0 mmol after. The focused Node test passed mass conservation, movement toward equilibrium in both directions, the goggles and cooldown interlocks, restored readings and reset.
+- The first Chrome run exposed a volume-input step mismatch. Prepared volumes now use the same precision as the existing control. An intermediate browser assertion expected a progress count after completion. The final test checks the existing `Experiment completed` status.
+- The final `npm test` passed 617 of 617 tests. The initial project run passed 616 of 617 because a Vite SSR transport timeout interrupted the curriculum library empty-state test. That test passed in isolation and in the final full run.
+- The first completed salt audit passed 414 of 415 checks in 290.378 seconds with zero page errors. Selection, both complete salt workflows, measured transfers, and all reset assertions ran. Operation `material-transfer-10` failed the rendered-stream timing check once. The report is `artifacts/lab23-salt-first-full-summary.json`. Earlier startup attempts failed before the workflow. The helper now reserves a larger Chrome resource timing buffer so it can still locate the loaded R3F module on larger app pages. The same audit assertions ran with native Chrome and an isolated Vite cache.
+- The final full salt audit passed **415 of 415** checks in 244.249 seconds, including both complete salt workflows and reset. Native Chrome used Intel/D3D11 with zero page errors. Application sources stayed unchanged during the run and the test server released its port. Report: `artifacts/lab23-salt-isolated-summary.json`.
+- TypeScript, ESLint with generated `artifacts` and `output` excluded, production build and `git diff --check` passed. Vite retained its large-chunk advisory.
+
 ## LAB-18–21 — 19 November 2026
 
 The validated local registry supports **21 of 23** experiments. The new IDs are `exp-equilibrium-018`, `exp-daniell-cell-019`, `exp-electrolysis-020` and `exp-organic-detection-021`. LAB-22 and LAB-23 remain planned. This work is local and the experiment content remains draft.

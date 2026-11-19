@@ -10,7 +10,7 @@ import {
 import { partitionTarget } from './phases.ts'
 import { stepGasApparatus } from './gasApparatus.ts'
 import { collectOutletGas } from './gasCollection.ts'
-import { binaryEquilibrium } from './equilibrium.ts'
+import { binaryEquilibrium, liquidEquilibrium } from './equilibrium.ts'
 import { stepElectrochemicalCell } from './electrochemistry.ts'
 import type {
   ChemistryDefinition,
@@ -235,20 +235,20 @@ function applyReaction(
   let next = state
   for (const containerId of containerIds) {
     if (!reactionConditionsMet(rule, next, containerId, conditions)) continue
-    const equilibrium = binaryEquilibrium(definition, next, containerId, rule)
+    const equilibrium =
+      rule.equilibriumMoleRatio === undefined
+        ? binaryEquilibrium(definition, next, containerId, rule)
+        : liquidEquilibrium(next, containerId, rule)
     if (equilibrium) {
       const extent = equilibrium.extent * -Math.expm1(-rule.ratePerSecond * dt)
       if (Math.abs(extent) <= AMOUNT_EPSILON) continue
-      const [a, b] = rule.reactants
-      const [c] = rule.products
-      next = withContents(next, containerId, {
-        [a.substanceId]: -a.amount * extent,
-        [b.substanceId]: -b.amount * extent,
-        [c.substanceId]: c.amount * extent,
-      })
+      const changes: Record<string, number> = {}
+      for (const a of rule.reactants) changes[a.substanceId] = -a.amount * extent
+      for (const a of rule.products) changes[a.substanceId] = a.amount * extent
+      next = withContents(next, containerId, changes)
       continue
     }
-    if (rule.equilibriumPerMolar !== undefined) continue
+    if (rule.equilibriumPerMolar !== undefined || rule.equilibriumMoleRatio !== undefined) continue
     let available = Infinity
     for (const reactant of rule.reactants)
       available = Math.min(

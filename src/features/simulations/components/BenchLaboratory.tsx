@@ -21,6 +21,7 @@ import { CalorimetryControls } from './CalorimetryActivity'
 import { ConductivityControls } from './ConductivityActivity'
 import { ElectrochemicalControls } from './ElectrochemicalActivity'
 import { OrganicAssayControls } from './OrganicAssayActivity'
+import { EsterificationControls } from './EsterificationControls'
 import { SodiumControls } from './SodiumActivity'
 import { CatalysisControls } from './CatalysisActivity'
 import { AmmoniaControls } from './AmmoniaActivity'
@@ -107,6 +108,7 @@ function ActiveBenchLaboratory({
       session.adapter.electrochemical ||
       session.adapter.organicAssay ||
       session.adapter.equilibrium ||
+      session.adapter.esterification ||
       session.adapter.sodium ||
       session.adapter.ammonia ||
       session.adapter.kinetics ||
@@ -248,6 +250,7 @@ function ActiveBenchLaboratory({
         {session.adapter.conductivity && <ConductivityControls session={session} />}
         {session.adapter.electrochemical && <ElectrochemicalControls session={session} />}
         {session.adapter.organicAssay && <OrganicAssayControls session={session} />}
+        {session.adapter.esterification && <EsterificationControls session={session} />}
         {session.adapter.sodium && <SodiumControls session={session} />}
         {session.adapter.precipitation && <PrecipitationControls session={session} />}
         {session.adapter.kinetics && <CatalysisControls session={session} />}

@@ -273,6 +273,7 @@ function validMeasurements(log: LabSessionSnapshot['measurements']) {
     'circuit-view': 'circuit-state',
     'deposit-display': 'deposit-mass',
     'complex-display': 'complex-concentration',
+    'ester-display': 'ester-amount',
     'conductivity-meter': 'conductivity',
     'gas-syringe': 'gas-volume',
     'precipitate-view': 'precipitate-color',
@@ -308,6 +309,7 @@ function validMeasurements(log: LabSessionSnapshot['measurements']) {
         (r.quantity !== 'deposit-mass' || r.value >= 0) &&
         (r.quantity !== 'voltage' || Math.abs(r.value) <= 3) &&
         (r.quantity !== 'complex-concentration' || (r.value >= 0 && r.value <= 100)) &&
+        (r.quantity !== 'ester-amount' || r.value >= 0) &&
         (r.quantity !== 'precipitate-color' || [0, 1, 2, 3, 4].includes(r.value)) &&
         (r.quantity !== 'flame-color' || [1, 2, 3, 4].includes(r.value)) &&
         (r.quantity !== 'layer-color' || [1, 2, 3, 11, 12, 13].includes(r.value)) &&

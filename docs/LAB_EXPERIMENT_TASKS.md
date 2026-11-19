@@ -1,5 +1,7 @@
 # Laboratory experiment implementation and review tasks
 
+**LAB-23 follow-up (19 November 2026).** The local registry supports the ethyl acetate water-bath comparison. LAB-22 remains planned while the owner reviews the virtual gas path and test specification. See [LAB_23_ESTERIFICATION.md](LAB_23_ESTERIFICATION.md).
+
 **LAB-18–21 implementation follow-up (19 November 2026):** the local registry includes the reversible iron–thiocyanate demonstration, a Daniell cell with open-circuit and loaded measurements, virtual chloride electrolysis with two graphite electrodes, and the separate water/carbon-dioxide tests for a known sucrose sample. These additions bring the local count to 21. LAB-22 and LAB-23 remain planned. The planning inventory below is historical. See [LAB_READINESS.md](LAB_READINESS.md) and [TEST_RESULTS.md](TEST_RESULTS.md).
 
 **LAB-14–17 implementation follow-up (18–19 November 2026):** four additional local adapters now use finite scientific state: peroxide catalyst/control gas-rate comparison, the owner-approved chloride/negative comparison, the owner-approved four-cation/NaOH matrix, and a separate carbonate/HCl methyl-orange titration. The local registry supports 17 laboratories; six later tasks remain unavailable. These are draft virtual activities subject to teacher review, not official syllabus approval or hosted publication. The inventory below remains the historical planning baseline; current evidence and limits are in [TEST_RESULTS.md](TEST_RESULTS.md) and the four LAB_14/15/16/17 documents.

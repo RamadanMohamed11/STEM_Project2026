@@ -154,6 +154,8 @@ export interface ReactionConditions {
 export interface ReactionRule {
   /** Ideal A + B ⇌ C, 1:1:1 in mmol. ratePerSecond is the illustrative relaxation rate. */
   equilibriumPerMolar?: number
+  /** Ideal 1:1 ⇌ 1:1 liquid mole ratio for a homogeneous model mixture. */
+  equilibriumMoleRatio?: number
   /** Optional first-order teaching rate k/s, rather than an extent/s ceiling. */
   kinetics?: 'first-order'
   /** Optional illustrative Q10 response; absent leaves every existing rate unchanged. */

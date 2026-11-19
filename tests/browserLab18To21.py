@@ -152,10 +152,10 @@ def organic_assay(page):
 FLOWS = {18: equilibrium, 19: daniell, 20: electrolysis, 21: organic_assay}
 
 
-def main():
+def main(ids=IDS, flows=FLOWS):
     parser = argparse.ArgumentParser()
     parser.add_argument("--url", default="http://127.0.0.1:5178")
-    parser.add_argument("--lab", type=int, choices=FLOWS, required=True)
+    parser.add_argument("--lab", type=int, choices=flows, required=True)
     args = parser.parse_args()
     report = {"checks": [], "errors": []}
     sys.stdout.reconfigure(encoding="utf-8")
@@ -174,7 +174,7 @@ def main():
                 page = context.new_page()
                 page.on("pageerror", lambda exception: report["errors"].append(str(exception)))
                 page.on("dialog", lambda dialog: dialog.accept())
-                path = args.url + "/experiments/" + IDS[args.lab]
+                path = args.url + "/experiments/" + ids[args.lab]
                 page.goto(path, wait_until="networkidle")
                 page.get_by_role("link", name="Start 3D Experiment", exact=True).first.press("Enter")
                 gate(page)
@@ -185,7 +185,7 @@ def main():
                     goggles.press("Enter")
                 if width == 375:
                     page.keyboard.press("Escape")
-                total, result_heading = FLOWS[args.lab](page)
+                total, result_heading = flows[args.lab](page)
                 expect(page.get_by_text("Experiment completed", exact=True)).to_be_visible()
                 assert page.locator("canvas").count() == 1
                 assert page.evaluate("document.documentElement.scrollWidth === innerWidth && document.documentElement.scrollHeight <= innerHeight + 1")

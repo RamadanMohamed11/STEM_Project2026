@@ -62,6 +62,10 @@ export function EquipmentRenderer({
   const elevation = useLabSceneStore(
     (state) =>
       snapElevation(entry.id, state.relationships) +
+      (benchSession?.adapter.esterification?.vesselId === entry.id &&
+      benchSession.esterificationState()?.aligned
+        ? 0.35
+        : 0) +
       (benchSession?.adapter.titration?.flaskId === entry.id
         ? benchSession.adapter.titration.flaskLiftM
         : 0) +

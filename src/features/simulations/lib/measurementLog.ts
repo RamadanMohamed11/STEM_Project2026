@@ -11,6 +11,7 @@ export type Instrument =
   | 'circuit-view'
   | 'deposit-display'
   | 'complex-display'
+  | 'ester-display'
   | 'balance'
   | 'thermometer'
   | 'ph-paper'
@@ -29,6 +30,7 @@ export type Quantity =
   | 'circuit-state'
   | 'deposit-mass'
   | 'complex-concentration'
+  | 'ester-amount'
   | 'mass'
   | 'temperature'
   | 'pH'
@@ -63,6 +65,7 @@ export const INSTRUMENT_LABELS: Readonly<Record<Instrument, string>> = {
   'circuit-view': 'Circuit observation',
   'deposit-display': 'Calculated deposit mass',
   'complex-display': 'Calculated complex concentration',
+  'ester-display': 'Estimated ethyl acetate amount',
   'gas-syringe': 'Gas syringe',
   'precipitate-view': 'Precipitate observation',
   'conductivity-meter': 'Conductivity meter',
@@ -83,6 +86,7 @@ export const QUANTITY_UNITS: Readonly<Record<Quantity, string>> = {
   'circuit-state': '',
   'deposit-mass': 'mg',
   'complex-concentration': 'mmol/L',
+  'ester-amount': 'mmol',
   'gas-volume': 'mL',
   'precipitate-color': '',
   conductivity: 'mS/cm',
@@ -104,6 +108,7 @@ export const QUANTITY_DECIMALS: Readonly<Record<Quantity, number>> = {
   'circuit-state': 0,
   'deposit-mass': 2,
   'complex-concentration': 3,
+  'ester-amount': 1,
   'gas-volume': 1,
   'precipitate-color': 0,
   conductivity: 3,

@@ -17,6 +17,7 @@ import { mapGasOutlets } from '../engine/core/gasCollection.ts'
 import { mapElectrochemicalCell } from '../engine/core/electrochemistry.ts'
 
 export type BenchReadingActivity =
+  | { kind: 'ester-reading'; containerId: string }
   | { kind: 'assay-reading'; containerId: string; test: 'water' | 'carbon' }
   | {
       kind: 'cell-reading'
@@ -56,6 +57,7 @@ export interface CalorimetryTrial {
 
 /** Immutable configuration only. Live chemistry stays in useBenchLiquidsStore. */
 export interface BenchAdapterDefinition {
+  esterification?: { vesselId: string; bathId: string; ruleId: string }
   organicAssay?: {
     generatorId: string
     dryerId: string
@@ -258,6 +260,7 @@ export function validateBenchAdapter(adapter: BenchAdapterDefinition): string[] 
   if (
     [
       adapter.equilibrium,
+      adapter.esterification,
       adapter.organicAssay,
       adapter.electrochemical,
       adapter.optics,
@@ -317,6 +320,19 @@ export function validateBenchAdapter(adapter: BenchAdapterDefinition): string[] 
       !rule.conditions?.containerIds?.includes(vesselId)
     )
       issues.push('Invalid reversible sample setup.')
+  }
+  if (adapter.esterification) {
+    const { vesselId, bathId, ruleId } = adapter.esterification
+    const rule = physicalCore.chemistry.reactions.find((r) => r.id === ruleId)
+    if (
+      !hasContainer(vesselId) ||
+      !initialLayout.placedIds.includes(bathId) ||
+      instanceTypeId(bathId) !== 'water-bath' ||
+      !rule?.equilibriumMoleRatio ||
+      !rule.conditions?.requiresHeating ||
+      !rule.conditions.containerIds?.includes(vesselId)
+    )
+      issues.push('Invalid water bath equilibrium setup.')
   }
   if (
     adapter.optics &&
@@ -728,6 +744,8 @@ export function validateBenchAdapter(adapter: BenchAdapterDefinition): string[] 
             (core.chemistry.electrochemicalCell?.kind === 'chloride'))) ||
       (activity.kind === 'complex-reading' &&
         activity.containerId !== adapter.equilibrium?.vesselId) ||
+      (activity.kind === 'ester-reading' &&
+        activity.containerId !== adapter.esterification?.vesselId) ||
       (activity.kind === 'burette' &&
         (!adapter.titration || activity.containerId !== adapter.titration.buretteId)) ||
       (activity.kind === 'temperature' &&

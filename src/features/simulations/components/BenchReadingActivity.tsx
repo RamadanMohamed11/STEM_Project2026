@@ -29,6 +29,21 @@ export function BenchReadingActivity({
     return <OrganicAssayReading session={session} activity={activity} disabled={disabled} />
   if (activity.kind === 'cell-reading')
     return <CellReading session={session} activity={activity} disabled={disabled} />
+  if (activity.kind === 'ester-reading') {
+    const result = session.esterificationState()
+    return (
+      <ModelReading
+        label="Ethyl Acetate Amount (mmol)"
+        display={
+          result?.ready
+            ? `Estimated ethyl acetate: ${result.productMmol.toFixed(1)} mmol.`
+            : 'Warm the sample until the amount settles, then let it cool.'
+        }
+        disabled={disabled || !result?.ready}
+        onRecord={(value) => session.recordReading({ kind: 'ester-reading', value })}
+      />
+    )
+  }
   if (activity.kind === 'complex-reading') {
     const result = session.equilibriumResult()
     const stable = !!result && Math.abs(result.extent) <= 0.000001

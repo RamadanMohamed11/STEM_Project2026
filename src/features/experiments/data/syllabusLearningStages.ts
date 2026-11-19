@@ -2235,119 +2235,70 @@ export const esterificationLearningStages = createSyllabusLearningStages({
   experimentId: 'exp-esterification-023',
   experimentTitle: 'Synthesis of Ethyl Acetate Ester',
   reactionClassificationNote:
-    'Fischer esterification equilibrium: acid-catalyzed reversible condensation between a carboxylic acid and an alcohol forming an ester and water: CH₃COOH(l) + C₂H₅OH(l) ⇌ CH₃COOC₂H₅(l) + H₂O(l) (catalyzed by conc. H₂SO₄).',
+    'CH₃COOH(l) + C₂H₅OH(l) ⇌ CH₃COOC₂H₅(l) + H₂O(l). The double arrow shows that the reaction can go in both directions.',
   stage1: {
-    subtitle: 'Reaction test tubes, rack, water bath, 250 mL beaker, and droppers',
-    summary:
-      'Set up clean, dry borosilicate test tubes in a rack, thermostatically controlled water bath (60–70°C), 250 mL quench beaker, and precision droppers.',
-    steps: [
-      'Check that reaction test tubes are completely dry, as water shifts esterification equilibrium backward.',
-      'Heat the water bath until it reaches a stable 60–70°C.',
-      'Prepare a 250 mL beaker containing 50 mL of dilute sodium carbonate solution.',
-    ],
+    subtitle: 'Find the Water Bath',
+    summary: 'Locate the bath and protected reaction tube.',
+    steps: ['Locate the bath and protected reaction tube.'],
     scientificExplanation:
-      'Direct open burner heating must never be used with volatile, highly flammable ethanol and esters. An indirect water bath ensures uniform temperature control below the boiling point of ethanol (78°C).',
-    highlights: [
-      'Dry Test Tubes — Moisture-free glassware prevents reverse ester hydrolysis.',
-      'Water Bath (60–70°C) — Provides safe, flame-free thermal activation.',
-      'Sodium Carbonate Beaker — Neutralizes unreacted acids and separates volatile ester aroma.',
-    ],
-    relatedInventoryIds: ['test-tube', 'test-tube-rack', 'water-bath', 'beaker', 'dropper'],
+      'The virtual water bath warms the tube without exposing the flammable liquids to a flame.',
+    highlights: ['Locate the bath and protected reaction tube.'],
+    relatedInventoryIds: ['water-bath', 'test-tube', 'beaker-100'],
   },
   stage2: {
-    subtitle: 'Glacial acetic acid, absolute ethanol, conc. sulfuric acid, and sodium carbonate',
-    summary:
-      'Glacial acetic acid (CH₃COOH, 100%), absolute ethanol (C₂H₅OH, 99.8%), concentrated sulfuric acid catalyst (H₂SO₄, 98%), and 1.0 M sodium carbonate solution (Na₂CO₃).',
+    subtitle: 'Identify the Reactants',
+    summary: 'Find the prepared ethanoic acid and ethanol.',
     steps: [
-      'Measure 2.0 mL of glacial acetic acid into a dry test tube.',
-      'Add 2.0 mL of absolute ethanol.',
-      'Carefully add 3 drops of concentrated sulfuric acid down the inner wall of the test tube.',
-      'Swirl gently to mix the homogeneous liquid layers.',
+      'Find the prepared ethanoic acid and ethanol.',
+      'Keep the water portion for the second comparison.',
     ],
     scientificExplanation:
-      'Concentrated H₂SO₄ serves two vital functions: as a Brønsted acid catalyst that protonates the carbonyl oxygen (accelerating nucleophilic attack by ethanol), and as a dehydrating agent that absorbs water, shifting equilibrium forward.',
+      'The two reactants can form ethyl acetate and water. A catalyst helps the reaction reach equilibrium sooner.',
     highlights: [
-      'Carboxylic Acid: 2.0 mL glacial acetic acid (sharp vinegar odor).',
-      'Alcohol: 2.0 mL absolute ethanol (sweet alcoholic odor).',
-      'Catalyst: 3 drops conc. H₂SO₄ (acid catalyst and dehydrating agent).',
-      'Quench Base: Dilute Na₂CO₃ solution (neutralizes excess acids).',
+      'Find the prepared ethanoic acid and ethanol.',
+      'Keep the water portion for the second comparison.',
     ],
-    relatedInventoryIds: [
-      'glacial-acetic-acid',
-      'absolute-ethanol',
-      'concentrated-sulfuric-acid',
-      'sodium-carbonate-solution',
-    ],
-    processClassification: 'chemical-reaction',
-    processBadgeLabel: 'Esterification Reagents',
+    relatedInventoryIds: ['water-bath', 'test-tube', 'beaker-100'],
   },
   stage3: {
-    subtitle: 'Water bath warming, acid neutralization, and aroma wafting technique',
-    summary:
-      'Warm the tube in a water bath at 60–70°C for 10 minutes; pour contents into sodium carbonate solution; use hand-wafting technique to detect the fruity ester odor.',
+    subtitle: 'Warm, Cool and Compare',
+    summary: 'Transfer the prepared ethanol into the reaction tube.',
     steps: [
-      'Immerse the reaction tube in the 60–70°C water bath for 10 minutes.',
-      'Observe gentle refluxing on the upper walls of the tube.',
-      'Remove the tube and allow to cool slightly.',
-      'Pour the reaction mixture slowly into the beaker containing 50 mL of sodium carbonate solution.',
-      'Observe brisk effervescence as excess unreacted acetic and sulfuric acids are neutralized.',
-      'Hold the beaker 20 cm from your nose and gently waft vapors toward your face using your cupped hand.',
+      'Transfer the prepared ethanol into the reaction tube.',
+      'Warm the tube in the virtual bath until the reading settles. Switch off the bath and let the tube cool.',
+      'Record the estimated ester amount. Add the prepared water and repeat the comparison.',
     ],
     scientificExplanation:
-      'Sodium carbonate reacts with excess acetic and sulfuric acids to form soluble sodium salts and CO₂ gas: 2CH₃COOH + Na₂CO₃ → 2CH₃COONa + H₂O + CO₂↑. This removes pungent acid odors, leaving pure volatile ethyl acetate.',
+      'The model follows the transfer and the reversible reaction. Adding water changes the balance, so part of the ester reacts in reverse.',
     highlights: [
-      'Step 1: Heat reactants in water bath at 60–70°C for 10 minutes.',
-      'Step 2: Pour into sodium carbonate solution to quench excess acid.',
-      'Step 3: Observe effervescence and separation of an oily surface layer.',
-      'Step 4: Use safe wafting gesture to detect characteristic sweet, fruity aroma.',
+      'Transfer the prepared ethanol into the reaction tube.',
+      'Warm the tube in the virtual bath until the reading settles. Switch off the bath and let the tube cool.',
     ],
-    relatedInventoryIds: ['test-tube', 'water-bath', 'beaker', 'dropper'],
+    relatedInventoryIds: ['water-bath', 'test-tube', 'beaker-100'],
   },
   stage4: {
-    subtitle: 'Recording phase separation, effervescence, and fruity aroma profile',
-    summary:
-      'Record brisk carbon dioxide effervescence upon quenching, separation of an immiscible ester surface layer, and distinct sweet fruity fragrance.',
-    steps: [
-      'Record Neutralization Effervescence: Immediate bubbling of CO₂ confirms presence of excess acid neutralized by Na₂CO₃.',
-      'Record Phase Separation: An oily, clear layer of ethyl acetate floats on top of the denser aqueous salt solution (density ~0.90 g/cm³).',
-      'Record Olfactory Detection: Wafting reveals a pleasant, sweet, pear/apple-like fruity aroma distinctly different from pungent starting materials.',
-    ],
+    subtitle: 'Read the Model Results',
+    summary: 'Compare the two estimated amounts of ethyl acetate.',
+    steps: ['Compare the two estimated amounts of ethyl acetate.'],
     scientificExplanation:
-      'Ethyl acetate has limited water solubility (~8 g/100 mL) and lower density than water (0.90 g/cm³), causing it to separate as a distinct upper organic layer that volatilizes readily to produce the characteristic aroma.',
-    highlights: [
-      'Immiscible Layer: Clear ester floats on top of aqueous solution.',
-      'Aroma Profile: Sweet, pleasant fruity fragrance (pear drops / apples).',
-      'Odor Transformation: Sharp vinegar + alcohol odors → Fragrant fruit ester.',
-    ],
-    relatedInventoryIds: ['test-tube', 'beaker', 'sodium-carbonate-solution'],
-    processClassification: 'measurement-technique',
-    processBadgeLabel: 'Esterification Results',
+      'The display estimates the amount present in the mixture. It does not weigh pure ester.',
+    highlights: ['Compare the two estimated amounts of ethyl acetate.'],
+    relatedInventoryIds: ['water-bath', 'test-tube', 'beaker-100'],
   },
   stage5: {
-    subtitle: 'Esterification equilibrium equation, Le Chatelier optimization, and conclusions',
-    summary:
-      'Fischer esterification produces ethyl acetate ester and water in a reversible equilibrium. Concentrated sulfuric acid drives equilibrium forward, confirming organic condensation principles.',
+    subtitle: 'Explain the Change',
+    summary: 'Explain why more water can reduce the amount of ester.',
     steps: [
-      'Write the reversible esterification equation: CH₃COOH(l) + C₂H₅OH(l) ⇌ CH₃COOC₂H₅(l) + H₂O(l) (over conc. H₂SO₄, Δ).',
-      'Identify functional groups: Carboxylic acid group (-COOH) + alcohol hydroxyl group (-OH) → Ester link (-COO-) + water.',
-      'Explain Le Chatelier shift: Concentrated H₂SO₄ absorbs byproduct water, shifting equilibrium forward to maximize ester yield.',
-      'Explain mechanism: The OH group is removed from the carboxylic acid and H is removed from the alcohol to form water (confirmed by oxygen-18 isotope tracing).',
+      'Explain why more water can reduce the amount of ester.',
+      'Describe why a model amount is different from a measured yield.',
     ],
     scientificExplanation:
-      'Isotopic labeling with ¹⁸O proves that the ester alkoxy oxygen originates from the alcohol (C₂H₅¹⁸OH), confirming nucleophilic acyl substitution: the carboxylic acid loses -OH and the alcohol loses -H.',
+      'At equilibrium, both directions continue at equal rates. The mixture can reach a different balance after water is added.',
     highlights: [
-      'Esterification Equation: CH₃COOH + C₂H₅OH ⇌ CH₃COOC₂H₅ + H₂O.',
-      'Role of H₂SO₄: Catalyst (speeds reaction) and dehydrating agent (drives equilibrium).',
-      'Safety: Never smell chemicals directly from container mouths; always waft vapors gently.',
+      'Explain why more water can reduce the amount of ester.',
+      'Describe why a model amount is different from a measured yield.',
     ],
-    relatedInventoryIds: [
-      'glacial-acetic-acid',
-      'absolute-ethanol',
-      'concentrated-sulfuric-acid',
-      'sodium-carbonate-solution',
-    ],
-    processClassification: 'chemical-reaction',
-    processBadgeLabel: 'Esterification Proved',
+    relatedInventoryIds: ['water-bath', 'test-tube', 'beaker-100'],
   },
 })
 

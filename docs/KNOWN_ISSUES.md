@@ -1,5 +1,9 @@
 # Known issues and prioritized audit findings
 
+## LAB-23 model limits — 19 November 2026
+
+- The esterification model uses one ideal mixed liquid and illustrative heating and reaction rates. It omits separation, evaporation and practical yield. The comparison uses model estimates and remains draft educational content. See [LAB_23_ESTERIFICATION.md](LAB_23_ESTERIFICATION.md).
+
 ## LAB-18–21 model limits — 19 November 2026
 
 - LAB-18 uses an ideal dilute equilibrium constant at one reference temperature. It omits higher complexes, competing ions and activity effects. Colors and relaxation time are illustrative.

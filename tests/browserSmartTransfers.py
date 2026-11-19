@@ -668,7 +668,8 @@ def browser_run(report, workflow_only=False):
             page = browser.new_page(viewport={"width":1440,"height":900},device_scale_factor=1)
             page.set_default_timeout(35000)
             page.set_default_navigation_timeout(30000)
-            page.add_init_script("""window.__smartPointerEvents=[];
+            page.add_init_script("""performance.setResourceTimingBufferSize(2048);
+              window.__smartPointerEvents=[];
               for(const type of ['pointerdown','pointerup','pointercancel','gotpointercapture','lostpointercapture'])
                 window.addEventListener(type,e=>{
                   window.__smartPointer={pointerId:e.pointerId,x:e.clientX,y:e.clientY};

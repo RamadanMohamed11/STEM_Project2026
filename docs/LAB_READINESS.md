@@ -1,5 +1,7 @@
 # LAB-00A — Experiment readiness audit
 
+**LAB-23 follow-up, 19 November 2026.** The local registry supports **22 available / 1 unavailable** experiments. The ethyl acetate lab supports heating, cooling and two validated model readings. LAB-22 remains planned pending specification approval. See [LAB_23_ESTERIFICATION.md](LAB_23_ESTERIFICATION.md).
+
 **LAB-18–21 follow-up, 19 November 2026:** the validated local registry supports **21 available / 2 unavailable** experiments. Entries 022 and 023 are planned. Entries 018–021 have matching definitions, student controls and results. Hosted catalog publication is still managed separately.
 
 | Added lab | Supported evidence |

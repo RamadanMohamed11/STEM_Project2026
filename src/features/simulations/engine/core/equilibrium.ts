@@ -35,3 +35,21 @@ export function binaryEquilibrium(
   const target = (2 * molarFactor * totalA * totalB) / (linear + Math.sqrt(discriminant))
   return { complex, extent: target - complex, concentrationMm: (1000 * complex) / volumeMl }
 }
+
+/** Signed change in mmol for A + B ⇌ C + D, bounded by the available species. */
+export function liquidEquilibrium(lab: LabState, containerId: string, rule: ReactionRule) {
+  const constant = rule.equilibriumMoleRatio
+  if (constant === undefined) return null
+  const mmoles = (entry: ReactionRule['reactants'][number]) =>
+    amountOf(lab, containerId, entry.substanceId) / entry.amount
+  const [a, b] = rule.reactants.map(mmoles)
+  const [c, d] = rule.products.map(mmoles)
+  let lower = -Math.min(c, d)
+  let upper = Math.min(a, b)
+  for (let i = 0; i < 40; i++) {
+    const x = (lower + upper) / 2
+    if ((c + x) * (d + x) > constant * (a - x) * (b - x)) upper = x
+    else lower = x
+  }
+  return { extent: (lower + upper) / 2, productMmol: c }
+}
