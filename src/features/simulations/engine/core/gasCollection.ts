@@ -21,6 +21,7 @@ export function collectOutletGas(
   state: LabState,
   connected: readonly string[],
   events: LabEvent[],
+  passThrough = false,
 ) {
   let s = state
   for (const outlet of d.gasOutlets ?? []) {
@@ -28,7 +29,7 @@ export function collectOutletGas(
       meter = target?.gasMeter
     if (
       !connected.includes(outlet.id) ||
-      !meter ||
+      Boolean(outlet.passThroughSpecies) !== passThrough ||
       !s.containers[outlet.from] ||
       !s.containers[outlet.to]
     )
@@ -36,11 +37,15 @@ export function collectOutletGas(
     for (const [id, g] of Object.entries(s.containers[outlet.from].contents)) {
       const sub = getSubstance(d, id)
       if (sub?.state !== 'gas' || !sub.molarMassGPerMol) continue
-      const room = Math.max(0, target.capacity.value - readGasVolumeMl(d, s, outlet.to))
-      const moved = Math.min(
-        g,
-        room / idealGasVolumeMl(1, sub.molarMassGPerMol, meter.temperatureC, meter.pressureKpa),
-      )
+      let moved = 0
+      if (outlet.passThroughSpecies?.includes(id)) moved = g
+      else if (target && meter && !passThrough) {
+        const room = Math.max(0, target.capacity.value - readGasVolumeMl(d, s, outlet.to))
+        moved = Math.min(
+          g,
+          room / idealGasVolumeMl(1, sub.molarMassGPerMol, meter.temperatureC, meter.pressureKpa),
+        )
+      }
       if (moved <= 0) continue
       s = withContents(s, outlet.from, { [id]: -moved })
       s = withContents(s, outlet.to, { [id]: moved })

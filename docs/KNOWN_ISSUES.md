@@ -1,5 +1,13 @@
 # Known issues and prioritized audit findings
 
+## LAB-18–21 model limits — 19 November 2026
+
+- LAB-18 uses an ideal dilute equilibrium constant at one reference temperature. It omits higher complexes, competing ions and activity effects. Colors and relaxation time are illustrative.
+- LAB-19 uses an ideal voltmeter and illustrative load resistance. It omits junction potentials and electrode polarization. Refresh restores readings and materials, with electrical controls disconnected.
+- LAB-20 models a selected chloride pathway with graphite and virtual extraction. Competing oxygen evolution, electrode wear, gas dissolution and redissolution upon reversal are outside the model. Chlorine is toxic. The simulation supplies no practical operating settings.
+- LAB-21 models one dry sucrose sample, partial oxidation and two separate tests. It omits real apparatus pressure and contamination. The active heater stops on leave or refresh. Real-world activities and academic placement remain subject to review.
+- Chrome checks at 375 px are simulated mobile viewports. Check [TEST_RESULTS.md](TEST_RESULTS.md) for actual browser coverage and salt regression results. Twenty-one labs are supported by the local registry. Hosted publication requires its own review.
+
 ## LAB-14–17 limits — 18–19 November 2026
 
 - The local registry supports **17 available / 6 unavailable** laboratories. Hosted Planned/draft rows, simulation-ID constraints, curriculum mappings and publication remain unchanged; local integration does not release those remote records. Earlier counts below describe earlier checkpoints.

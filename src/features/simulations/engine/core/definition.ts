@@ -340,12 +340,20 @@ export function validateChemistryDefinition(input: unknown): DefinitionIssue[] {
       add(`gasOutlets[${i}]`, 'Invalid gas outlet.')
       continue
     }
+    const target = chemistry.containers.find((c) => c.id === o.to)
+    const validTarget =
+      o.passThroughSpecies === undefined
+        ? !!target?.gasMeter
+        : !!target?.accepts.includes('gas') &&
+          Array.isArray(o.passThroughSpecies) &&
+          o.passThroughSpecies.length > 0 &&
+          o.passThroughSpecies.every((id) => getSubstance(chemistry, id)?.state === 'gas')
     if (
       !ID.test(o.id) ||
       outletIds.has(o.id) ||
       !containerIds.has(o.from) ||
       o.from === o.to ||
-      !chemistry.containers.some((c) => c.id === o.to && !!c.gasMeter)
+      !validTarget
     )
       add(`gasOutlets[${i}]`, 'Invalid gas outlet.')
     outletIds.add(o.id)

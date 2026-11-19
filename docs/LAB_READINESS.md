@@ -1,5 +1,14 @@
 # LAB-00A — Experiment readiness audit
 
+**LAB-18–21 follow-up, 19 November 2026:** the validated local registry supports **21 available / 2 unavailable** experiments. Entries 022 and 023 are planned. Entries 018–021 have matching definitions, student controls and results. Hosted catalog publication is still managed separately.
+
+| Added lab | Supported evidence |
+| --- | --- |
+| [LAB-18](LAB_18_EQUILIBRIUM.md) | Three concentration readings on the same reversible iron–thiocyanate sample |
+| [LAB-19](LAB_19_DANIELL.md) | Signed voltmeter readings, broken bridge, and model deposit under load |
+| [LAB-20](LAB_20_CHLORIDE_ELECTROLYSIS.md) | Copper deposition on both cathodes and virtual extraction accounting |
+| [LAB-21](LAB_21_ORGANIC_ASSAY.md) | Dry water test and cloudy limewater after controlled heating and cooling |
+
 **LAB-14–17 follow-up, 18–19 November 2026:** the validated local registry now contains **17 available / 6 unavailable** experiments. All seventeen raw Demo entries have matching canonical simulations; none is definition-only or identity-conflicted. The remaining IDs 018–023 are planned. This capability gate is independent of hosted publication, which is unchanged. Earlier inventories below remain historical.
 
 | Added ID | Implemented scope | Scientific evidence |

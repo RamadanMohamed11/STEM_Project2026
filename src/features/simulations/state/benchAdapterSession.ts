@@ -87,6 +87,7 @@ interface BenchAdapterSnapshot {
   evidence: Evidence[]
   resumeIssue: boolean
   auxiliary?: {
+    assayConnected?: boolean
     gasConnected?: boolean
     catalystAddedS?: number | null
     circuit?: ConductivityCircuit
@@ -122,6 +123,8 @@ export function decodeBenchAdapterSession(
     if (
       !s ||
       s.kind !== 'bench-adapter' ||
+      (adapter.organicAssay &&
+        (s.schemaVersion < 7 || typeof s.auxiliary?.assayConnected !== 'boolean')) ||
       (adapter.kinetics &&
         (s.schemaVersion < 7 ||
           typeof s.auxiliary?.gasConnected !== 'boolean' ||
@@ -230,6 +233,8 @@ export function decodeBenchAdapterSession(
           if (activity.phase.endsWith('deposit'))
             return row.value < (adapter.electrochemical?.minimumDepositMg ?? Infinity) - 0.0051
         }
+        if (activity?.kind === 'assay-reading')
+          return row?.value !== (activity.test === 'water' ? 1 : 2)
         if (activity?.kind === 'gas-pair') {
           const paired = s.measurements.rows.find((r) => r.id === e.pairedReadingId)
           return (
@@ -279,6 +284,8 @@ export function createBenchAdapterSession(
   let light = freshLight()
   let circuit = freshCircuit()
   let cellControls = freshCellControls()
+  let assayConnected = false
+  let assayHeating = false
   let gasConnected = true,
     catalystAddedS: number | null = null
   let gasCapture: {
@@ -338,6 +345,7 @@ export function createBenchAdapterSession(
     return {
       schemaVersion: 7,
       auxiliary: {
+        ...(adapter.organicAssay ? { assayConnected } : {}),
         circuit: { ...circuit },
         gasConnected,
         catalystAddedS,
@@ -442,6 +450,7 @@ export function createBenchAdapterSession(
       tapReceipt = null
   }
   const suspend = () => {
+    assayHeating = false
     rinsing = false
     gasCapture = null
     circuit = { ...circuit, powered: false }
@@ -510,6 +519,8 @@ export function createBenchAdapterSession(
     light = saved?.auxiliary?.light ?? freshLight()
     circuit = { ...(saved?.auxiliary?.circuit ?? freshCircuit()), powered: false }
     cellControls = freshCellControls()
+    assayConnected = saved?.auxiliary?.assayConnected ?? false
+    assayHeating = false
     rinsing = false
     flameExposureS = saved?.auxiliary?.flameExposureS ?? 0
     flameExposureStep = saved?.auxiliary?.flameExposureStep ?? ''
@@ -599,6 +610,17 @@ export function createBenchAdapterSession(
       const state = session.cellState()
       if (!state || !state.assembled || bench.getState().pour) return false
       if (control === 'power') {
+        const requiredStep =
+          state.kind === 'daniell' ? 'deposit' : state.swapped ? 'left-deposit' : 'right-deposit'
+        const currentStep = core.guidedSteps?.[evidence.length]?.id
+        if (!state.running && safety.getState().mode === 'guided' && currentStep !== requiredStep) {
+          message =
+            state.kind === 'daniell'
+              ? 'Finish the meter and bridge observations before switching on the load.'
+              : 'Follow the current step and check which electrode is negative.'
+          publish()
+          return false
+        }
         if (
           !state.running &&
           (!state.ready || completed() || !useLabReadinessStore.getState().goggles)
@@ -623,6 +645,10 @@ export function createBenchAdapterSession(
       return true
     },
     instrumentGasOutlets() {
+      if (adapter.organicAssay)
+        return session.assayState()?.connected
+          ? (core.chemistry.gasOutlets ?? []).map((o) => o.id)
+          : []
       if (!adapter.kinetics || !gasConnected) return []
       const p = scene.getState(),
         ids = [
@@ -1045,6 +1071,14 @@ export function createBenchAdapterSession(
       }
     },
     instrumentHeating() {
+      if (adapter.organicAssay) {
+        const state = session.assayState()
+        if (!state?.connected || !state.heating || !useLabReadinessStore.getState().goggles)
+          return {}
+        const temperature =
+          bench.getState().lab.containers[adapter.organicAssay.generatorId].temperatureC
+        return { [adapter.organicAssay.generatorId]: Math.max(0.01, (130 - temperature) * 3) }
+      }
       if (adapter.ammonia) {
         const a = adapter.ammonia,
           b = bench.getState(),
@@ -1375,6 +1409,78 @@ export function createBenchAdapterSession(
       return result
     },
     activity: () => adapter.activities?.[core.guidedSteps?.[evidence.length]?.id ?? ''],
+    assayState() {
+      const a = adapter.organicAssay
+      if (!a || !matches()) return null
+      const b = bench.getState()
+      const s = scene.getState()
+      const aligned = [a.generatorId, a.dryerId, a.receiverId, a.supportId].every((id) => {
+        const p = s.positions[id],
+          initial = adapter.initialLayout.positions[id]
+        return (
+          s.placedIds.includes(id) &&
+          p &&
+          initial &&
+          s.draggingId !== id &&
+          s.pressedId !== id &&
+          Math.hypot(p.x - initial.x, p.z - initial.z) < 0.06
+        )
+      })
+      const wet = readVolumeMl(core.chemistry, b.lab, a.receiverId) >= 10 - 1e-6
+      const hot = (readTemperatureC(b.lab, a.generatorId) ?? Infinity) >= 50
+      const gasWaiting = [a.generatorId, a.dryerId].some((id) =>
+        Object.entries(b.lab.containers[id]?.contents ?? {}).some(
+          ([sub, grams]) =>
+            grams > 1e-8 &&
+            core.chemistry.substances.some((item) => item.id === sub && item.state === 'gas'),
+        ),
+      )
+      return {
+        aligned,
+        wet,
+        hot,
+        gasWaiting,
+        connected: aligned && assayConnected,
+        heating: assayHeating,
+        moistureG: session.substanceAmount(a.dryerId, a.moistureId),
+        carbonateG: session.substanceAmount(a.receiverId, a.carbonateId),
+        ready:
+          aligned &&
+          !assayConnected &&
+          !assayHeating &&
+          !hot &&
+          !gasWaiting &&
+          evaluateCriteria(core.chemistry, b.lab, core.successCriteria),
+      }
+    },
+    operateAssay(control: 'path' | 'heater') {
+      const state = session.assayState()
+      if (!state) return false
+      if (control === 'heater' && assayHeating) assayHeating = false
+      else if (!state.aligned || !state.wet || bench.getState().pour) {
+        message = 'Restore the prepared setup and add the limewater before running the test.'
+        publish()
+        return false
+      } else if (control === 'path') {
+        if (state.connected && (state.heating || state.hot || state.gasWaiting)) {
+          message =
+            'Switch off the heater and wait for cooling and gas transfer before isolating the path.'
+          publish()
+          return false
+        }
+        assayConnected = !assayConnected
+      } else {
+        if (!state.connected || completed() || !useLabReadinessStore.getState().goggles) {
+          message = 'Connect the test path and put on safety goggles before heating.'
+          publish()
+          return false
+        }
+        assayHeating = true
+      }
+      message = ''
+      changed()
+      return true
+    },
     equilibriumResult() {
       const config = adapter.equilibrium
       const rule = core.chemistry.reactions.find((r) => r.id === config?.ruleId)
@@ -1443,6 +1549,16 @@ export function createBenchAdapterSession(
           publish()
           return false
         }
+      }
+      if (
+        activity.kind === 'assay-reading' &&
+        (!session.assayState()?.ready ||
+          command.kind !== 'assay-reading' ||
+          command.value !== (activity.test === 'water' ? 1 : 2))
+      ) {
+        message = 'Switch off, cool and isolate the path. Then choose what changed in this test.'
+        publish()
+        return false
       }
       if (activity.kind === 'gas-pair') {
         const error = checkBenchReading(activity, command, core.chemistry, bench.getState().lab)
@@ -1774,6 +1890,16 @@ export function createBenchAdapterSession(
         }),
         scene.subscribe((s, p) => {
           if (
+            adapter.organicAssay &&
+            (s.positions !== p.positions || s.placedIds !== p.placedIds) &&
+            !session.assayState()?.aligned
+          ) {
+            assayHeating = false
+            assayConnected = false
+            message =
+              'The test path moved. Heating stopped. Restore the apparatus before continuing.'
+          }
+          if (
             adapter.electrochemical &&
             (s.positions !== p.positions || s.placedIds !== p.placedIds)
           ) {
@@ -1839,6 +1965,11 @@ export function createBenchAdapterSession(
           if (s.rows !== p.rows || s.tare !== p.tare || s.stopwatch !== p.stopwatch) changed()
         }),
         useLabReadinessStore.subscribe((s, p) => {
+          if (adapter.organicAssay && !s.goggles && p.goggles && assayHeating) {
+            assayHeating = false
+            message = 'Heating stopped when the safety goggles were removed.'
+            changed()
+          }
           if (adapter.electrochemical && !s.goggles && p.goggles && cellControls.running) {
             cellControls.running = false
             message = 'Power stopped when the safety goggles were removed.'
@@ -1886,6 +2017,17 @@ export function createBenchAdapterSession(
       }
       if (adapter.conductivity && (circuit.powered || circuit.immersed)) {
         message = 'Switch off and lift the electrodes before pouring.'
+        publish()
+        return false
+      }
+      if (
+        adapter.organicAssay &&
+        (assayConnected ||
+          command.from !== adapter.organicAssay.stockId ||
+          command.to !== adapter.organicAssay.receiverId)
+      ) {
+        message =
+          'Only the prepared limewater can be transferred into its receiver while the path is isolated.'
         publish()
         return false
       }

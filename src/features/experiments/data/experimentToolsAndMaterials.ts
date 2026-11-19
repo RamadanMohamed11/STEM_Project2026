@@ -1735,6 +1735,9 @@ export const equilibriumToolsAndMaterials: ExperimentToolsAndMaterialsData = {
     resolveToolItem('beaker-100', {
       purpose: 'Keep the prepared portions separate and compare color in the sample beaker.',
     }),
+    resolveToolItem('graduated-cylinder', {
+      purpose: 'Hold the prepared water portion for diluting the sample.',
+    }),
   ],
   materials: [
     {
@@ -1860,7 +1863,7 @@ export const daniellCellToolsAndMaterials: ExperimentToolsAndMaterialsData = {
       name: 'Prepared Copper Sulfate',
       formula: 'CuSO₄(aq)',
       visual: 'water',
-      physicalAppearance: 'Blue',
+      physicalAppearance: 'Blue solution',
       role: 'Reagent',
       purpose: 'Supply copper ions to the copper half-cell.',
       stockQuantity: {
@@ -2005,61 +2008,117 @@ export const electrolysisToolsAndMaterials: ExperimentToolsAndMaterialsData = {
 export const organicDetectionToolsAndMaterials: ExperimentToolsAndMaterialsData = {
   experimentId: 'exp-organic-detection-021',
   reviewStatus: 'draft',
+  measurementDisclaimer:
+    'This qualitative virtual model uses dry sucrose as a known carbon and hydrogen source. It represents partial oxidation with finite CuO, a separate dry water test and a wet carbon dioxide test. Heater time, temperature and color changes are illustrative. It assumes no outside moisture or carbon dioxide. It does not establish the identity of unknown matter or prove all organic compounds contain hydrogen.',
   tools: [
     resolveToolItem('hard-glass-tube', {
-      name: 'Hard Glass Combustion Tube with Clamp',
-      purpose:
-        'Contains the mixture of organic substance and black copper(II) oxide during heating.',
-      specification: 'Ignition Tube with Heat-Resistant Clamp',
-      safetyNote: 'Ensure tube is completely dry; thermal shock can shatter cold damp glass.',
+      purpose: 'Hold the known sample in the protected virtual heater.',
+    }),
+    resolveToolItem('clamp-stand', {
+      purpose: 'Support the prepared model assembly.',
+    }),
+    resolveToolItem('test-tube', {
+      purpose: 'Hold separate dry and limewater tests.',
     }),
     resolveToolItem('gas-delivery-tube', {
-      name: 'Delivery Tube with Absorption Bulbs',
-      purpose: 'Passes combustion vapors over anhydrous CuSO₄ then bubbles gas into limewater.',
-      specification: 'Custom Bent Glass Tube with One-Hole Rubber Stopper',
+      purpose: 'Show the virtual path from the sample through the dry test to limewater.',
     }),
-    resolveToolItem('bunsen-burner', {
-      name: 'Bunsen Burner',
-      purpose: 'Provides direct heat to initiate oxidation by copper(II) oxide.',
-      specification: 'Laboratory Burner',
+    resolveToolItem('beaker-100', {
+      purpose: 'Hold the prepared virtual limewater.',
     }),
   ],
   materials: [
     {
-      id: 'copper-ii-oxide',
-      name: 'Copper(II) Oxide Powder',
-      formula: 'CuO',
+      id: 'known-sample',
+      name: 'Prepared Sucrose Portion',
+      formula: 'C₁₂H₂₂O₁₁(s)',
       visual: 'sodium-chloride',
-      physicalAppearance: 'Fine black inorganic powder',
+      physicalAppearance: 'White solid',
       role: 'Reagent',
-      purpose: 'Acts as oxidizing agent that converts organic C into CO₂ and H into H₂O.',
-      stockQuantity: { amount: 50, unit: 'g', label: 'Solid Reagent' },
-      requiredQuantity: { amount: 3.0, unit: 'g', label: 'Tube Charge' },
-      safetyNotes: ['Harmful if swallowed; toxic to aquatic life.'],
+      purpose: 'Supply the chosen carbon and hydrogen in the model.',
+      stockQuantity: {
+        amount: 0.00685,
+        unit: 'g',
+        label: 'Virtual Model Input',
+      },
+      requiredQuantity: {
+        amount: 0.00685,
+        unit: 'g',
+        label: 'Virtual Model Input',
+      },
+      safetyNotes: [
+        'Use the prepared virtual apparatus. Hot glass and copper-containing reagents require teacher-reviewed handling and waste collection in real work.',
+      ],
+      hazards: ['hot-surface', 'irritant'],
     },
     {
-      id: 'anhydrous-cuse4',
-      name: 'Anhydrous Copper(II) Sulfate',
-      formula: 'CuSO₄',
+      id: 'oxidizer',
+      name: 'Copper(II) Oxide',
+      formula: 'CuO(s)',
       visual: 'sodium-chloride',
-      physicalAppearance: 'Pure white hygroscopic anhydrous powder',
+      physicalAppearance: 'Black solid',
       role: 'Reagent',
-      purpose: 'Turns blue upon absorbing water vapor to confirm presence of hydrogen.',
-      stockQuantity: { amount: 50, unit: 'g', label: 'Desiccated Powder' },
-      requiredQuantity: { amount: 0.5, unit: 'g', label: 'Neck Lining' },
-      safetyNotes: ['Hygroscopic; keep tightly sealed in desiccator until use.'],
+      purpose: 'Supply oxygen for partial conversion in the virtual model.',
+      stockQuantity: {
+        amount: 0.01909,
+        unit: 'g',
+        label: 'Virtual Model Input',
+      },
+      requiredQuantity: {
+        amount: 0.01909,
+        unit: 'g',
+        label: 'Virtual Model Input',
+      },
+      safetyNotes: [
+        'Use the prepared virtual apparatus. Hot glass and copper-containing reagents require teacher-reviewed handling and waste collection in real work.',
+      ],
+      hazards: ['hot-surface', 'irritant'],
     },
     {
-      id: 'limewater-organic',
-      name: 'Limewater Solution',
-      formula: 'Ca(OH)₂ (aq)',
+      id: 'dry-water-test',
+      name: 'Dry Copper(II) Sulfate',
+      formula: 'CuSO₄(s)',
+      visual: 'sodium-chloride',
+      physicalAppearance: 'White solid',
+      role: 'Reagent',
+      purpose: 'Show blue hydrated copper sulfate when water reaches it.',
+      stockQuantity: {
+        amount: 0.01,
+        unit: 'g',
+        label: 'Virtual Model Input',
+      },
+      requiredQuantity: {
+        amount: 0.01,
+        unit: 'g',
+        label: 'Virtual Model Input',
+      },
+      safetyNotes: [
+        'Use the prepared virtual apparatus. Hot glass and copper-containing reagents require teacher-reviewed handling and waste collection in real work.',
+      ],
+      hazards: ['hot-surface', 'irritant'],
+    },
+    {
+      id: 'limewater',
+      name: 'Prepared Virtual Limewater',
+      formula: 'Ca(OH)₂(aq)',
       visual: 'water',
-      physicalAppearance: 'Clear, freshly filtered aqueous solution',
+      physicalAppearance: 'Clear solution',
       role: 'Reagent',
-      purpose: 'Turns milky turbid when reacting with evolved CO₂ to confirm presence of carbon.',
-      stockQuantity: { amount: 100, unit: 'mL', label: 'Limewater' },
-      requiredQuantity: { amount: 10, unit: 'mL', label: 'Detector Vial' },
-      safetyNotes: ['Mild alkaline solution.'],
+      purpose: 'Show a white calcium carbonate cloud when carbon dioxide reacts.',
+      stockQuantity: {
+        amount: 10,
+        unit: 'mL',
+        label: 'Virtual Model Input',
+      },
+      requiredQuantity: {
+        amount: 10,
+        unit: 'mL',
+        label: 'Virtual Model Input',
+      },
+      safetyNotes: [
+        'Use the prepared virtual apparatus. Hot glass and copper-containing reagents require teacher-reviewed handling and waste collection in real work.',
+      ],
+      hazards: ['hot-surface', 'irritant'],
     },
   ],
 }

@@ -33,6 +33,26 @@ export function BenchLearningResults({ session }: { session: BenchAdapterSession
     : null
   return (
     <>
+      {session.adapter.organicAssay &&
+        session.stepReading('record-water') &&
+        session.stepReading('record-carbon') && (
+          <section className="space-y-2">
+            <h2 className="text-xl font-semibold">Your Evidence for Carbon and Hydrogen</h2>
+            <p>
+              The dry copper sulfate developed a blue hydrated region. That shows water reached the
+              dry test. The limewater turned cloudy because calcium carbonate formed.
+            </p>
+            <p>
+              With the known dry sucrose sample and separate tests, these observations support the
+              presence of hydrogen and carbon in this sample.
+            </p>
+            <p>
+              Moisture or carbon dioxide from other sources can affect these tests. The observations
+              do not identify an unknown substance or show that all organic compounds contain
+              hydrogen.
+            </p>
+          </section>
+        )}
       {session.adapter.electrochemical && leftDeposit && rightDeposit && (
         <section className="space-y-2">
           <h2 className="text-xl font-semibold">Your Electrolysis Observations</h2>

@@ -60,7 +60,7 @@ const stages = [
   },
   {
     id: 'diluted',
-    from: 'beaker-100~4',
+    from: 'graduated-cylinder~2',
     substance: 'water',
     dose: 25,
     total: 50,
@@ -83,7 +83,7 @@ export const equilibriumBenchAdapter = defineBenchAdapter({
     schemaVersion: 1,
     id: 'reversible-iron-thiocyanate',
     experimentId: 'exp-equilibrium-018',
-    version: '1.0.0',
+    version: '1.0.1',
     title: 'Chemical Equilibrium and Le Chatelier Principle',
     allowedEquipment: [sample, ...stages.map((stage) => stage.from)],
     allowedSubstances: ['water', iron.id, ligand.id, complex.id, 'potassium-ion', 'chloride-ion'],
@@ -132,7 +132,9 @@ export const equilibriumBenchAdapter = defineBenchAdapter({
           portion(iron, 0.1),
           { substanceId: 'chloride-ion', amount: 0.010635 },
         ]),
-        liquidVessel('beaker-100~4', 'Dilution Water', [{ substanceId: 'water', amount: 25 }]),
+        liquidVessel('graduated-cylinder~2', 'Dilution Water Cylinder', [
+          { substanceId: 'water', amount: 25 },
+        ]),
       ].map((vessel) => ({ ...vessel, initialTemperatureC: 20 })),
       processes: [],
       reactions: [
@@ -179,6 +181,6 @@ export const equilibriumBenchAdapter = defineBenchAdapter({
     [sample]: { x: 0, z: 0.48 },
     'beaker-100~2': { x: -1.25, z: -0.52 },
     'beaker-100~3': { x: 0, z: -0.52 },
-    'beaker-100~4': { x: 1.25, z: -0.52 },
+    'graduated-cylinder~2': { x: 1.25, z: -0.52 },
   }),
 })

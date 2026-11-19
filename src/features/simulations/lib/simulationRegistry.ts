@@ -1,3 +1,4 @@
+import { organicAssayBenchAdapter } from '../data/organicAssayBenchAdapter.ts'
 import { chlorideElectrolysisBenchAdapter } from '../data/chlorideElectrolysisBenchAdapter.ts'
 import { daniellBenchAdapter } from '../data/daniellBenchAdapter.ts'
 import { equilibriumBenchAdapter } from '../data/equilibriumBenchAdapter.ts'
@@ -95,6 +96,7 @@ const benchAdapters: readonly BenchAdapterDefinition[] = [
   equilibriumBenchAdapter,
   daniellBenchAdapter,
   chlorideElectrolysisBenchAdapter,
+  organicAssayBenchAdapter,
 ]
 
 export function isBenchAdapterForExperiment(
@@ -158,6 +160,7 @@ export const allCoreExperiments: readonly CoreExperimentDefinition[] = [
   equilibriumBenchAdapter.core,
   daniellBenchAdapter.core,
   chlorideElectrolysisBenchAdapter.core,
+  organicAssayBenchAdapter.core,
 ]
 
 export const coreExperimentRegistry: ReadonlyMap<string, CoreExperimentDefinition> = new Map(

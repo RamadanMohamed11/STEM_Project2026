@@ -1838,11 +1838,17 @@ export const equilibriumLearningStages = createSyllabusLearningStages({
   stage5: {
     subtitle: 'Explain the Two Directions',
     summary: 'Use Fe³⁺ + SCN⁻ ⇌ [FeSCN]²⁺ to explain both changes.',
-    steps: ['Use Fe³⁺ + SCN⁻ ⇌ [FeSCN]²⁺ to explain both changes.'],
+    steps: [
+      'Use Fe³⁺ + SCN⁻ ⇌ [FeSCN]²⁺ to explain both changes.',
+      'Compare your final reading with the reading before dilution.',
+    ],
     scientificExplanation:
       'Forward and reverse reactions continue at equal rates at equilibrium. The model omits higher complexes and does not measure a laboratory equilibrium constant.',
-    highlights: ['Use Fe³⁺ + SCN⁻ ⇌ [FeSCN]²⁺ to explain both changes.'],
-    relatedInventoryIds: ['beaker-100'],
+    highlights: [
+      'Adding iron(III) forms more red complex.',
+      'Dilution causes some complex to dissociate.',
+    ],
+    relatedInventoryIds: ['beaker-100', 'graduated-cylinder'],
   },
 })
 
@@ -1904,10 +1910,13 @@ export const daniellCellLearningStages = createSyllabusLearningStages({
   stage5: {
     subtitle: 'Explain Electron and Ion Movement',
     summary: 'Identify oxidation at zinc and reduction at copper.',
-    steps: ['Identify oxidation at zinc and reduction at copper.'],
+    steps: [
+      'Identify oxidation at zinc and reduction at copper.',
+      'Explain why the copper deposit grew only under load.',
+    ],
     scientificExplanation:
       'Electrons travel through the external circuit. Nitrate ions move toward zinc and potassium ions move toward copper. The estimated voltage depends on the ion concentrations.',
-    highlights: ['Identify oxidation at zinc and reduction at copper.'],
+    highlights: ['Zinc loses electrons.', 'Copper ions gain electrons.'],
     relatedInventoryIds: ['beaker-100', 'voltmeter', 'test-tube', 'connecting-wires'],
   },
 })
@@ -1966,10 +1975,16 @@ export const electrolysisLearningStages = createSyllabusLearningStages({
   stage5: {
     subtitle: 'Explain the Half-equations',
     summary: 'Identify reduction at the cathode and oxidation at the anode.',
-    steps: ['Identify reduction at the cathode and oxidation at the anode.'],
+    steps: [
+      'Identify reduction at the cathode and oxidation at the anode.',
+      'Use the two deposits to explain what changed when you swapped the leads.',
+    ],
     scientificExplanation:
       'The external source supplies electrical work. Product selection in a real cell depends on the conditions. The model shows only the selected chloride pathway.',
-    highlights: ['Identify reduction at the cathode and oxidation at the anode.'],
+    highlights: [
+      'Copper deposits at the negative electrode.',
+      'Chlorine forms at the positive electrode in this model.',
+    ],
     relatedInventoryIds: ['beaker-100', 'carbon-electrodes', 'dc-power-supply', 'connecting-wires'],
   },
 })
@@ -1981,129 +1996,102 @@ export const organicDetectionLearningStages = createSyllabusLearningStages({
   experimentId: 'exp-organic-detection-021',
   experimentTitle: 'Detection of Carbon and Hydrogen in Organic Matter',
   reactionClassificationNote:
-    'High-temperature redox oxidation: heating organic matter with black copper(II) oxide oxidizes carbon to carbon dioxide (detected via limewater turbidity) and hydrogen to water vapor (detected via anhydrous copper sulfate hydration).',
+    'C₁₂H₂₂O₁₁(s) + 24CuO(s) → 12CO₂(g) + 11H₂O(g) + 24Cu(s). This is the balanced model route for the chosen sucrose sample.',
   stage1: {
-    subtitle: 'Hard glass combustion tube, delivery tube with bulb, burner, and test tube',
-    summary:
-      'Assemble a borosilicate combustion tube clamped horizontally on a stand, Bunsen burner with fish-tail spreader, glass delivery tube featuring a central bulb, and a receiver test tube.',
-    steps: [
-      'Inspect the hard glass combustion tube for thermal durability and cleanliness.',
-      'Check that the delivery tube bulb is dry to receive anhydrous copper(II) sulfate.',
-      'Set up the receiver test tube containing clear limewater.',
-    ],
+    subtitle: 'Identify Both Tests',
+    summary: 'Find the protected sample heater, the dry water test and the limewater receiver.',
+    steps: ['Find the protected sample heater, the dry water test and the limewater receiver.'],
     scientificExplanation:
-      'The central bulb in the delivery tube allows water vapor to condense onto anhydrous copper sulfate before gas bubbles through the limewater, ensuring distinct, separate detection of hydrogen and carbon.',
+      'The dry test sits before the wet receiver, so it can respond to water from the known sample.',
     highlights: [
-      'Combustion Tube — Borosilicate tube withstands direct Bunsen burner flame.',
-      'Delivery Tube Bulb — Houses anhydrous CuSO₄ to intercept water vapor.',
-      'Limewater Receiver — Captures carbon dioxide to form insoluble calcium carbonate.',
+      'Find the protected sample heater, the dry water test and the limewater receiver.',
     ],
     relatedInventoryIds: [
       'hard-glass-tube',
-      'bunsen-burner',
       'clamp-stand',
-      'gas-delivery-tube',
       'test-tube',
+      'gas-delivery-tube',
+      'beaker-100',
     ],
   },
   stage2: {
-    subtitle: 'Organic matter sample, black copper(II) oxide, anhydrous CuSO₄, and limewater',
+    subtitle: 'Check the Prepared Sample',
     summary:
-      'Organic material (dry starch, leather, or candle wax), powdered black copper(II) oxide (CuO), white anhydrous copper(II) sulfate powder, and freshly prepared clear limewater (Ca(OH)₂).',
+      'The virtual charge contains sucrose and copper(II) oxide. The dry test starts white and the limewater starts clear.',
     steps: [
-      'Grind 1.0 g of dry organic matter (e.g. starch or paraffin wax) with 3.0 g of black CuO in a dry mortar.',
-      'Transfer the black mixture into the combustion tube.',
-      'Place 0.5 g of white anhydrous CuSO₄ into the bulb of the delivery tube.',
-      'Fill the receiver test tube with 10 mL of clear limewater.',
+      'The virtual charge contains sucrose and copper(II) oxide. The dry test starts white and the limewater starts clear.',
     ],
     scientificExplanation:
-      'Copper(II) oxide acts as a solid oxidizing agent. At high temperatures, CuO donates lattice oxygen to carbon and hydrogen atoms in the organic compound, reducing black CuO to reddish copper metal.',
+      'Copper(II) oxide supplies oxygen in the chosen model reaction. It can limit how much of the sample reacts.',
     highlights: [
-      'Organic Sample: Contains carbon and hydrogen in covalent bonds.',
-      'Oxidizing Agent: Black CuO powder (readily reduced to metallic Cu).',
-      'Hydrogen Detector: White anhydrous CuSO₄ (turns blue when hydrated).',
-      'Carbon Detector: Clear limewater (turns milky with CO₂).',
+      'The virtual charge contains sucrose and copper(II) oxide. The dry test starts white and the limewater starts clear.',
     ],
     relatedInventoryIds: [
-      'organic-matter-sample',
-      'copper-ii-oxide-black',
-      'anhydrous-copper-sulfate-white',
-      'clear-limewater',
+      'hard-glass-tube',
+      'clamp-stand',
+      'test-tube',
+      'gas-delivery-tube',
+      'beaker-100',
     ],
-    processClassification: 'chemical-reaction',
-    processBadgeLabel: 'Organic Analysis',
   },
   stage3: {
-    subtitle: 'Strong heating, water condensation, and gas delivery through limewater',
-    summary:
-      'Heat the combustion tube strongly with a Bunsen burner; observe condensation and color change in the bulb; observe gas bubbling through limewater.',
+    subtitle: 'Run and Stop the Virtual Heater',
+    summary: 'Fill the receiver with its prepared portion.',
     steps: [
-      'Heat the mixture in the combustion tube strongly and continuously, moving the burner flame back and forth.',
-      'Observe moisture droplets condensing in the delivery tube and encountering the white CuSO₄.',
-      'Observe gas bubbling through the clear limewater in the receiver tube.',
-      'Continue heating until white CuSO₄ turns bright blue and limewater turns turbid.',
-      'Remove delivery tube from limewater before removing burner to prevent suck-back.',
+      'Fill the receiver with its prepared portion.',
+      'Connect the virtual path and start the heater.',
+      'After the changes, switch off. Wait for the tube to cool before isolating.',
     ],
     scientificExplanation:
-      'Removing the delivery tube from limewater before extinguishing the burner prevents cool atmospheric pressure from drawing cold limewater back into the hot combustion tube, which would shatter the glass.',
+      'The route carries the generated gases to the tests. Heating stops automatically if the connection is lost.',
     highlights: [
-      'Step 1: Heat organic matter + CuO mixture strongly.',
-      'Step 2: Observe water vapor condensing onto anhydrous CuSO₄.',
-      'Step 3: Observe evolved gas bubbling through clear limewater.',
-      'Step 4: Disconnect delivery tube before extinguishing flame (prevents suck-back).',
+      'Fill the receiver with its prepared portion.',
+      'Connect the virtual path and start the heater.',
     ],
-    relatedInventoryIds: ['hard-glass-tube', 'bunsen-burner', 'gas-delivery-tube', 'test-tube'],
+    relatedInventoryIds: [
+      'hard-glass-tube',
+      'clamp-stand',
+      'test-tube',
+      'gas-delivery-tube',
+      'beaker-100',
+    ],
   },
   stage4: {
-    subtitle: 'Recording copper sulfate hydration and limewater turbidity',
-    summary:
-      'Record diagnostic color transformations confirming the presence of hydrogen and carbon in the organic compound.',
-    steps: [
-      'Record Hydrogen Detection: White anhydrous CuSO₄ powder turns bright royal blue in the delivery bulb, confirming water vapor (H₂O) formation.',
-      'Record Carbon Detection: Clear limewater turns milky/turbid, confirming carbon dioxide (CO₂) gas evolution.',
-      'Record CuO Reduction: Black CuO in the combustion tube turns reddish-brown from deposited metallic copper (Cu).',
-    ],
+    subtitle: 'Compare the Observations',
+    summary: 'Record the blue region in the dry test and the cloud in the limewater.',
+    steps: ['Record the blue region in the dry test and the cloud in the limewater.'],
     scientificExplanation:
-      'White anhydrous CuSO₄ absorbs 5 molecules of water to form blue copper(II) sulfate pentahydrate: CuSO₄ + 5H₂O → CuSO₄·5H₂O. CO₂ precipitates insoluble calcium carbonate: CO₂ + Ca(OH)₂ → CaCO₃↓ + H₂O.',
-    highlights: [
-      'Hydrogen Confirmed: White anhydrous CuSO₄ → Bright blue hydrated CuSO₄·5H₂O.',
-      'Carbon Confirmed: Clear limewater → Milky turbid suspension of CaCO₃.',
-      'Oxidant Reduced: Black CuO → Reddish metallic copper.',
-    ],
+      'CuSO₄(s) + 5H₂O(g) → CuSO₄·5H₂O(s). CO₂(g) + Ca(OH)₂(aq) → CaCO₃(s) + H₂O(l).',
+    highlights: ['Record the blue region in the dry test and the cloud in the limewater.'],
     relatedInventoryIds: [
-      'anhydrous-copper-sulfate-white',
-      'clear-limewater',
-      'copper-ii-oxide-black',
+      'hard-glass-tube',
+      'clamp-stand',
+      'test-tube',
+      'gas-delivery-tube',
+      'beaker-100',
     ],
-    processClassification: 'measurement-technique',
-    processBadgeLabel: 'Detection Results',
   },
   stage5: {
-    subtitle: 'Redox combustion equations and fundamental organic chemistry conclusion',
+    subtitle: 'Explain the Evidence',
     summary:
-      'Oxidation with copper(II) oxide conclusively confirms that organic compounds contain carbon and hydrogen as their fundamental structural elements.',
+      'Connect the water result to hydrogen and the carbon dioxide result to carbon in the known sample.',
     steps: [
-      'Write carbon oxidation reaction: C(organic) + 2CuO(s) → 2Cu(s) + CO₂(g)↑.',
-      'Write limewater confirmation: CO₂(g) + Ca(OH)₂(aq) → CaCO₃(s)↓ + H₂O(l).',
-      'Write hydrogen oxidation reaction: 2H(organic) + CuO(s) → Cu(s) + H₂O(g)↑.',
-      'Write copper sulfate hydration: CuSO₄(s, white) + 5H₂O(g) → CuSO₄·5H₂O(s, blue).',
+      'Connect the water result to hydrogen and the carbon dioxide result to carbon in the known sample.',
+      'Explain how outside water or carbon dioxide could affect these tests.',
     ],
     scientificExplanation:
-      'Organic compounds are hydrocarbons or hydrocarbon derivatives. High-temperature thermal cracking in the presence of an oxygen donor forces all covalent carbon into CO₂ and all covalent hydrogen into H₂O.',
+      'These tests support conclusions about this known sample under the model assumptions. Outside moisture or carbon dioxide can interfere with practical tests.',
     highlights: [
-      'Carbon Equations: C + 2CuO → 2Cu + CO₂↑; CO₂ + Ca(OH)₂ → CaCO₃↓ + H₂O.',
-      'Hydrogen Equations: 2H + CuO → Cu + H₂O↑; CuSO₄ + 5H₂O → CuSO₄·5H₂O.',
-      'Scientific Conclusion: Carbon and hydrogen are essential constituent elements of all organic matter.',
-      'Safety: Hot glassware hazard; prevent liquid suck-back by removing tube before turning off flame.',
+      'A blue hydrated region shows water reached the dry test.',
+      'Calcium carbonate made the limewater cloudy.',
     ],
     relatedInventoryIds: [
-      'organic-matter-sample',
-      'copper-ii-oxide-black',
-      'anhydrous-copper-sulfate-white',
-      'clear-limewater',
+      'hard-glass-tube',
+      'clamp-stand',
+      'test-tube',
+      'gas-delivery-tube',
+      'beaker-100',
     ],
-    processClassification: 'chemical-reaction',
-    processBadgeLabel: 'Organic Proof Established',
   },
 })
 

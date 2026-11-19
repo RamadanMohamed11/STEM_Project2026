@@ -6,6 +6,7 @@
 
 import { FLAME_COLORS, LAYER_COLORS } from './protocolObservations.ts'
 export type Instrument =
+  | 'assay-view'
   | 'voltmeter'
   | 'circuit-view'
   | 'deposit-display'
@@ -23,6 +24,7 @@ export type Instrument =
   | 'gas-syringe'
   | 'precipitate-view'
 export type Quantity =
+  | 'assay-result'
   | 'voltage'
   | 'circuit-state'
   | 'deposit-mass'
@@ -56,6 +58,7 @@ export interface MeasurementRow {
 }
 
 export const INSTRUMENT_LABELS: Readonly<Record<Instrument, string>> = {
+  'assay-view': 'Chemical test observation',
   voltmeter: 'Voltmeter',
   'circuit-view': 'Circuit observation',
   'deposit-display': 'Calculated deposit mass',
@@ -75,6 +78,7 @@ export const INSTRUMENT_LABELS: Readonly<Record<Instrument, string>> = {
 }
 
 export const QUANTITY_UNITS: Readonly<Record<Quantity, string>> = {
+  'assay-result': '',
   voltage: 'V',
   'circuit-state': '',
   'deposit-mass': 'mg',
@@ -95,6 +99,7 @@ export const QUANTITY_UNITS: Readonly<Record<Quantity, string>> = {
 
 /** Display precision per quantity (balance 0.01 g, thermometer 0.1 °C, pH paper whole numbers). */
 export const QUANTITY_DECIMALS: Readonly<Record<Quantity, number>> = {
+  'assay-result': 0,
   voltage: 3,
   'circuit-state': 0,
   'deposit-mass': 2,
@@ -120,6 +125,8 @@ export function roundTo(value: number, decimals: number) {
 }
 
 export function formatReading(quantity: Quantity, value: number) {
+  if (quantity === 'assay-result')
+    return value === 1 ? 'Dry water test turned blue' : 'Limewater turned cloudy'
   if (quantity === 'circuit-state') return 'No stable reading'
   if (quantity === 'precipitate-color')
     return (

@@ -12,9 +12,12 @@ import { BENCH_TOP } from './sceneConfig'
 import { SceneLabel } from './SceneLabels'
 import { readGasVolumeMl } from '../engine/core/gasCollection'
 import { ElectrochemicalVisuals } from './ElectrochemicalVisuals'
+import { OrganicAssayVisuals } from './OrganicAssayVisuals'
 
 export function BenchExperimentVisuals({ session }: { session: BenchAdapterSession }) {
-  return session.adapter.electrochemical ? (
+  return session.adapter.organicAssay ? (
+    <OrganicAssayVisuals session={session} />
+  ) : session.adapter.electrochemical ? (
     <ElectrochemicalVisuals session={session} />
   ) : session.adapter.precipitation ? (
     <PrecipitateVisuals session={session} />

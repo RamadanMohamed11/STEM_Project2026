@@ -9,6 +9,7 @@ import { phGroup, type PhGroup } from './indicators.ts'
 import { phPaperReading } from './measurementLog.ts'
 
 export type ReadingCommand =
+  | { kind: 'assay-reading'; value: number }
   | { kind: 'cell-reading'; value: number }
   | { kind: 'complex-reading'; value: number }
   | { kind: 'precipitate-reading'; value: number }
@@ -23,61 +24,65 @@ export type ReadingCommand =
   | { kind: 'conductivity-reading'; value: number }
 
 export const readingInstrument = (activity: BenchReadingActivity) =>
-  activity.kind === 'cell-reading'
-    ? activity.phase === 'isolated'
-      ? ('circuit-view' as const)
-      : activity.phase.endsWith('deposit')
-        ? ('deposit-display' as const)
-        : ('voltmeter' as const)
-    : activity.kind === 'complex-reading'
-      ? ('complex-display' as const)
-      : activity.kind === 'precipitate'
-        ? ('precipitate-view' as const)
-        : activity.kind === 'gas-pair'
-          ? ('gas-syringe' as const)
-          : activity.kind === 'conductivity'
-            ? ('conductivity-meter' as const)
-            : activity.kind === 'flame'
-              ? ('flame-view' as const)
-              : activity.kind === 'phase'
-                ? ('layer-view' as const)
-                : activity.kind === 'temperature'
-                  ? ('thermometer' as const)
-                  : activity.kind === 'burette'
-                    ? ('burette' as const)
-                    : activity.kind === 'volume'
-                      ? ('graduated-cylinder' as const)
-                      : activity.kind === 'optical'
-                        ? ('light-source' as const)
-                        : ('ph-paper' as const)
+  activity.kind === 'assay-reading'
+    ? ('assay-view' as const)
+    : activity.kind === 'cell-reading'
+      ? activity.phase === 'isolated'
+        ? ('circuit-view' as const)
+        : activity.phase.endsWith('deposit')
+          ? ('deposit-display' as const)
+          : ('voltmeter' as const)
+      : activity.kind === 'complex-reading'
+        ? ('complex-display' as const)
+        : activity.kind === 'precipitate'
+          ? ('precipitate-view' as const)
+          : activity.kind === 'gas-pair'
+            ? ('gas-syringe' as const)
+            : activity.kind === 'conductivity'
+              ? ('conductivity-meter' as const)
+              : activity.kind === 'flame'
+                ? ('flame-view' as const)
+                : activity.kind === 'phase'
+                  ? ('layer-view' as const)
+                  : activity.kind === 'temperature'
+                    ? ('thermometer' as const)
+                    : activity.kind === 'burette'
+                      ? ('burette' as const)
+                      : activity.kind === 'volume'
+                        ? ('graduated-cylinder' as const)
+                        : activity.kind === 'optical'
+                          ? ('light-source' as const)
+                          : ('ph-paper' as const)
 export const readingQuantity = (activity: BenchReadingActivity) =>
-  activity.kind === 'cell-reading'
-    ? activity.phase === 'isolated'
-      ? ('circuit-state' as const)
-      : activity.phase.endsWith('deposit')
-        ? ('deposit-mass' as const)
-        : ('voltage' as const)
-    : activity.kind === 'complex-reading'
-      ? ('complex-concentration' as const)
-      : activity.kind === 'precipitate'
-        ? ('precipitate-color' as const)
-        : activity.kind === 'gas-pair'
-          ? ('gas-volume' as const)
-          : activity.kind === 'conductivity'
-            ? ('conductivity' as const)
-            : activity.kind === 'flame'
-              ? ('flame-color' as const)
-              : activity.kind === 'phase'
-                ? ('layer-color' as const)
-                : activity.kind === 'temperature'
-                  ? ('temperature' as const)
-                  : activity.kind === 'burette'
-                    ? ('titrant-volume' as const)
-                    : activity.kind === 'volume'
-                      ? ('volume' as const)
-                      : activity.kind === 'optical'
-                        ? ('visibility' as const)
-                        : ('pH' as const)
+  activity.kind === 'assay-reading'
+    ? ('assay-result' as const)
+    : activity.kind === 'cell-reading'
+      ? activity.phase === 'isolated'
+        ? ('circuit-state' as const)
+        : activity.phase.endsWith('deposit')
+          ? ('deposit-mass' as const)
+          : ('voltage' as const)
+      : activity.kind === 'complex-reading'
+        ? ('complex-concentration' as const)
+        : activity.kind === 'precipitate'
+          ? ('precipitate-color' as const)
+          : activity.kind === 'gas-pair'
+            ? ('gas-volume' as const)
+            : activity.kind === 'conductivity'
+              ? ('conductivity' as const)
+              : activity.kind === 'flame'
+                ? ('flame-color' as const)
+                : activity.kind === 'phase'
+                  ? ('layer-color' as const)
+                  : activity.kind === 'temperature'
+                    ? ('temperature' as const)
+                    : activity.kind === 'burette'
+                      ? ('titrant-volume' as const)
+                      : activity.kind === 'volume'
+                        ? ('volume' as const)
+                        : activity.kind === 'optical'
+                          ? ('visibility' as const)
+                          : ('pH' as const)
 
 /** Validate a student's reading against the current engine, never a pre-filled answer. */
 export function checkBenchReading(
@@ -87,6 +92,10 @@ export function checkBenchReading(
   lab: LabState,
 ): string | null {
   const volume = readVolumeMl(chemistry, lab, activity.containerId)
+  if (activity.kind === 'assay-reading')
+    return command.kind === 'assay-reading' && [1, 2].includes(command.value)
+      ? null
+      : 'Choose what you observed in this test.'
   if (activity.kind === 'precipitate')
     return command.kind === 'precipitate-reading' && [0, 1, 2, 3, 4].includes(command.value)
       ? null

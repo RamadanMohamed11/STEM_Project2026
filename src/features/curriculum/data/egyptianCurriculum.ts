@@ -912,17 +912,22 @@ const rawEgyptianExperiments: readonly Experiment[] = [
     slug: 'detection-carbon-hydrogen-organic-matter',
     title: 'Detection of Carbon and Hydrogen in Organic Matter',
     shortDescription:
-      'Heat organic material with black copper(II) oxide to confirm carbon via limewater turbidity and hydrogen via anhydrous copper(II) sulfate.',
+      'Observe two tests for water and carbon dioxide from a known sucrose sample in a prepared virtual apparatus.',
     categoryId: 'chemistry',
     difficulty: 'intermediate',
     estimatedDurationMinutes: 20,
-    status: 'planned',
+    status: 'demo',
     illustration: 'salt-dissolution',
     safety: {
       level: 'medium',
+      hazards: ['hot-surface', 'irritant'],
       requiresSupervision: true,
-      note: 'Strong heating of borosilicate combustion tubes requires clamped test tube holders; point the open mouth away from students.',
-      recommendedPpe: ['Safety goggles', 'Heat-resistant gloves', 'Laboratory coat'],
+      note: 'Use the prepared virtual apparatus. Hot glass and copper-containing reagents require teacher-reviewed handling and waste collection in real work.',
+      recommendedPpe: [
+        'Chemical splash goggles',
+        'Laboratory coat',
+        'Teacher-selected protection for any real apparatus',
+      ],
     },
   },
 

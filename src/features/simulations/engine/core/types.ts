@@ -188,7 +188,12 @@ export interface ChemistryDefinition {
     ka2: number
   }
 
-  gasOutlets?: readonly { id: string; from: string; to: string }[]
+  gasOutlets?: readonly {
+    id: string
+    from: string
+    to: string
+    passThroughSpecies?: readonly string[]
+  }[]
   gasApparatus?: import('./gasApparatus.ts').GasApparatusDefinition
   /** Opt-in mass ledger for gas escaping through an open vessel or approved hood path. */
   trackReleasedGas?: boolean

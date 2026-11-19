@@ -7,6 +7,7 @@ import { BuretteActivity } from './TitrationActivity'
 import { OpticalActivity } from './OpticalActivity'
 import { ModelReading } from './ModelReading'
 import { CellReading } from './ElectrochemicalActivity'
+import { OrganicAssayReading } from './OrganicAssayActivity'
 import { useState } from 'react'
 import type { BenchAdapterSession } from '../state/benchAdapterSession'
 import type { BenchReadingActivity as Activity } from '../lib/benchAdapter'
@@ -24,6 +25,8 @@ export function BenchReadingActivity({
   activity: Activity
   disabled: boolean
 }) {
+  if (activity.kind === 'assay-reading')
+    return <OrganicAssayReading session={session} activity={activity} disabled={disabled} />
   if (activity.kind === 'cell-reading')
     return <CellReading session={session} activity={activity} disabled={disabled} />
   if (activity.kind === 'complex-reading') {

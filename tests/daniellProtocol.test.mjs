@@ -44,6 +44,7 @@ test('Daniell cell needs both paths, reverses meter polarity and conserves mass 
     assert.equal(session.operateCell('bridge'), true)
     const voltage = session.cellState().voltage
     assert.ok(Math.abs(voltage - 1.1) < 0.001)
+    assert.equal(session.operateCell('power'), false)
     react()
     assert.equal(session.cellState().depositMg, 0)
     assert.equal(record(1.1), true)

@@ -129,7 +129,27 @@ def electrolysis(page):
     return 3, "Your Electrolysis Observations"
 
 
-FLOWS = {18: equilibrium, 19: daniell, 20: electrolysis}
+def organic_assay(page):
+    expect(page.get_by_role("button", name="Start Virtual Heater", exact=True)).to_be_disabled()
+    button(page, "Pour")
+    progress(page, 1, 3)
+    button(page, "Connect Test Path")
+    button(page, "Start Virtual Heater")
+    expect(page.get_by_text("Dry water test: Blue region. Limewater: Cloudy.", exact=True)).to_be_visible()
+    expect(page.get_by_role("button", name="Isolate Test Path", exact=True)).to_be_disabled()
+    button(page, "Switch Heater Off")
+    restored(page)
+    expect(page.get_by_text("Heater off. Tube is cool. Test path connected.", exact=True)).to_be_visible()
+    button(page, "Isolate Test Path")
+    page.get_by_label("Dry Water Test Observation", exact=True).select_option(label="Turned blue")
+    button(page, "Record Test Observation")
+    progress(page, 2, 3)
+    page.get_by_label("Limewater Observation", exact=True).select_option(label="Turned cloudy")
+    button(page, "Record Test Observation")
+    return 3, "Your Evidence for Carbon and Hydrogen"
+
+
+FLOWS = {18: equilibrium, 19: daniell, 20: electrolysis, 21: organic_assay}
 
 
 def main():

@@ -577,28 +577,26 @@ export const electrolysisLearning: ExperimentLearningContent = {
 export const organicDetectionLearning: ExperimentLearningContent = {
   reviewStatus: 'draft',
   about: [
-    'Demonstrate that carbon and hydrogen are the fundamental constituents of all organic matter by heating a test substance with black copper(II) oxide.',
-    'Oxidation converts organic carbon into carbon dioxide and organic hydrogen into water vapor.',
-    'Evolved vapors are passed over white anhydrous copper(II) sulfate (which turns blue) and through clear limewater (which turns turbid), confirming hydrogen and carbon.',
+    'Warm a known sucrose sample in a protected virtual model. The model includes copper(II) oxide as the oxidizer.',
+    'Water from the sample changes dry copper sulfate from white toward blue. Carbon dioxide then passes into limewater and forms a white cloud.',
+    'Record each test after stopping the heater, allowing the tube to cool and isolating the path.',
   ],
   objectives: [
     {
-      id: 'org-apparatus',
-      text: 'Assemble a hard-glass combustion tube connected to condensation and absorption vessels.',
+      id: 'organic-detection-1',
+      text: 'Explain why the water test comes before the wet limewater test.',
     },
     {
-      id: 'org-detection-c',
-      text: 'Confirm the presence of carbon through carbon dioxide formation and limewater turbidity.',
+      id: 'organic-detection-2',
+      text: 'Match the changes to the products that caused them.',
     },
     {
-      id: 'org-detection-h',
-      text: 'Confirm the presence of hydrogen through water vapor condensation and copper sulfate hydration.',
-    },
-    {
-      id: 'org-equations',
-      text: 'Write balanced equations for the oxidation of organic constituents by copper(II) oxide.',
+      id: 'organic-detection-3',
+      text: 'Use both observations to explain what the tests support about the chosen sample.',
     },
   ],
+  modelNote:
+    'This qualitative virtual model uses dry sucrose as a known carbon and hydrogen source. It represents partial oxidation with finite CuO, a separate dry water test and a wet carbon dioxide test. Heater time, temperature and color changes are illustrative. It assumes no outside moisture or carbon dioxide. It does not establish the identity of unknown matter or prove all organic compounds contain hydrogen.',
 }
 
 /** 22. Laboratory Preparation and Properties of Ethene Gas (Grade 3 Term 2) */

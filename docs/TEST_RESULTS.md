@@ -383,3 +383,30 @@ All new labs retain one Canvas, real workflow completion, versioned per-experime
 Both salt runs were isolated from other browser/heavy checks. Source manifests report **no changes during either run**, zero page errors, successful owned-server cleanup and port **5175 released**. Only process-local public Supabase variables were blanked to keep the checks independent of a backend; no environment file changed. The original software-renderer failure is not erased by the successful separate run.
 
 Scientific approximations, limited test coverage, practical safety and teacher-review requirements are documented in [LAB_14_CATALYST.md](LAB_14_CATALYST.md), [LAB_15_CHLORIDE.md](LAB_15_CHLORIDE.md), [LAB_16_CATIONS.md](LAB_16_CATIONS.md), [LAB_17_CARBONATE.md](LAB_17_CARBONATE.md) and [KNOWN_ISSUES.md](KNOWN_ISSUES.md). Existing SSR Three CommonJS, runtime Three.Clock/Rapier initialization deprecations and Vite large-bundle advisories were not suppressed. No academic approval, verified Ministry curriculum placement, practical certification, new experiment beyond LAB-17 or production release is claimed.
+
+## LAB-18–21 — 19 November 2026
+
+The validated local registry supports **21 of 23** experiments. The new IDs are `exp-equilibrium-018`, `exp-daniell-cell-019`, `exp-electrolysis-020` and `exp-organic-detection-021`. LAB-22 and LAB-23 remain planned. This work is local and the experiment content remains draft.
+
+| Check | Final result | Evidence |
+| --- | --- | --- |
+| TypeScript | Passed | `artifacts/lab18-21-release-typecheck.log` |
+| ESLint | Passed with only generated `artifacts/` and `output/` excluded | `artifacts/lab18-21-release-lint.log` |
+| Production build | Passed, Vite **1.76 s**. Existing large-chunk advisory | `artifacts/lab18-21-release-build.log` |
+| Full Node suite | **616/616 passed**, zero failures, skips or cancellations, **299.39 s** | `artifacts/lab18-21-release-tests.log` |
+| Real Chrome, LAB-18–21 | **16 checks passed**, 1440 and 375 px, zero page errors | `artifacts/lab18-browser-cylinder-final.log`, `artifacts/lab19-browser-final.log`, `artifacts/lab20-browser-final.log`, `artifacts/lab21-browser-final.log` |
+| Shared gas routing regression, LAB-14 | **6 checks passed**, both viewport widths, zero page errors | `artifacts/lab18-21-catalyst-regression.log` |
+
+The initial full Node run passed 615/616. It caught one tools/content contract failure in the new equilibrium guide. The follow-up uses an actual graduated cylinder for dilution, expands the recorded conclusions and gives the copper solution a complete appearance description. The final full run includes those changes. Typecheck, formatting and lint were rerun on the changed source. Existing Three.js/Rapier deprecation and Vite bundle advisories remain.
+
+The browser suite uses the student controls and waits for a projected 3D label after loading. LAB-18 records the initial, iron-addition and dilution concentrations. LAB-19 records both meter signs, a lifted bridge and the deposit under load. LAB-20 checks the extraction interlock, locked leads during power and distinct cathode deposits. LAB-21 verifies connected heating, an interlock while hot, cooling after restoration, isolation and both observations. Each lab covers details entry, one Canvas, no document overflow, actual results, refresh, Back/Forward and reset. Screenshots are under `output/playwright/lab{18,19,20,21}-{completed,results}-{1440,375}.png`.
+
+The local changes reuse the bench and stable IDs. See [LAB_18_EQUILIBRIUM.md](LAB_18_EQUILIBRIUM.md), [LAB_19_DANIELL.md](LAB_19_DANIELL.md), [LAB_20_CHLORIDE_ELECTROLYSIS.md](LAB_20_CHLORIDE_ELECTROLYSIS.md), [LAB_21_ORGANIC_ASSAY.md](LAB_21_ORGANIC_ASSAY.md) and [KNOWN_ISSUES.md](KNOWN_ISSUES.md) for the model choices and limitations. Cropped mobile checks use Chrome emulation.
+
+### Salt browser regression
+
+The unmodified `tests/browserSmartTransfers.py` helper ran all cases through `artifacts/run_salt_native_lab18_21.py`. The wrapper only changes the Chrome launch arguments to use its default WebGL renderer and saves a separate report. The actual renderer was ANGLE Intel UHD / Direct3D11.
+
+**415/415 passed**, no cases skipped, exit 0, **210.888 s**. The run passed all 45 selection/click/grab/cancellation checks, completed the 100 mL / 5 g experiment twice, and passed all 16 reset/stale-tick checks. There were zero page errors, no source changes during the run and port 5175 was released. The previous SwiftShader failures remain in the earlier report and SwiftShader was not rerun for this batch.
+
+Evidence: `artifacts/lab18-21-salt-native.log` and `artifacts/lab18-21-salt-native-summary.json`.

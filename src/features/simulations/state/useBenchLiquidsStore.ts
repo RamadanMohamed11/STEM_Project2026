@@ -675,6 +675,15 @@ export const useBenchLiquidsStore = create<BenchLiquidsState>()((set, get) => ({
       const container = definition.containers.find((entry) => entry.id === id)
       if (container?.capacity.unit === 'g') continue // Heated solid tools are not dry liquid vessels.
       if (
+        definition.gasOutlets?.some(
+          (outlet) =>
+            outlet.from === id &&
+            outlet.passThroughSpecies &&
+            connectedGasOutlets.includes(outlet.id),
+        )
+      )
+        continue
+      if (
         definition.gasApparatus?.generatorId === id &&
         next.gasApparatus?.extracting &&
         next.gasApparatus.phase === 'collecting'

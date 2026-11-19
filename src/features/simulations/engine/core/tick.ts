@@ -367,6 +367,10 @@ export function simulateTick(
   const events: LabEvent[] = []
   const containerIds = definition.containers.map((container) => container.id)
   let next = updateTemperatures(definition, state, dtSeconds, conditions)
+  // Products from the previous tick pass through the dry test to the wet receiver.
+  // This runs before the indicator reactions and the final vent accounting.
+  if (definition.gasOutlets?.some((outlet) => outlet.passThroughSpecies))
+    next = collectOutletGas(definition, next, conditions.connectedGasOutlets ?? [], events, true)
 
   for (const process of definition.processes)
     if (process.kind === 'partition') {

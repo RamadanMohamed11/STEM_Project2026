@@ -40,6 +40,7 @@ export function EquipmentRenderer({
   entry: EquipmentRegistryEntry
   benchSession?: BenchAdapterSession
 }) {
+  const heatedAssayTube = benchSession?.adapter.organicAssay?.generatorId === entry.id
   const cellSession =
     benchSession?.adapter.electrochemical?.instrumentId === entry.id ? benchSession : undefined
   const instrumentDisplay = useSyncExternalStore(
@@ -272,10 +273,13 @@ export function EquipmentRenderer({
           <group ref={pivot} position={[0, PIVOT_HEIGHT, 0]}>
             <group position={[0, -PIVOT_HEIGHT, 0]}>
               <group
+                position={heatedAssayTube ? [-0.5, 0.52, 0] : undefined}
                 rotation={
-                  benchSession?.adapter.ammonia?.collectorId === entry.id
-                    ? [Math.PI, 0, 0]
-                    : undefined
+                  heatedAssayTube
+                    ? [0, 0, -Math.PI / 2]
+                    : benchSession?.adapter.ammonia?.collectorId === entry.id
+                      ? [Math.PI, 0, 0]
+                      : undefined
                 }
               >
                 <EquipmentModel

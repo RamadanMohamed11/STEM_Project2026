@@ -268,6 +268,7 @@ function validMeasurements(log: LabSessionSnapshot['measurements']) {
   )
     return false
   const instrumentQuantity = {
+    'assay-view': 'assay-result',
     voltmeter: 'voltage',
     'circuit-view': 'circuit-state',
     'deposit-display': 'deposit-mass',
@@ -302,6 +303,7 @@ function validMeasurements(log: LabSessionSnapshot['measurements']) {
         Object.hasOwn(QUANTITY_UNITS, r.quantity) &&
         r.unit === QUANTITY_UNITS[r.quantity as keyof typeof QUANTITY_UNITS] &&
         number(r.value, -1e9, 1e9) &&
+        (r.quantity !== 'assay-result' || [1, 2].includes(r.value)) &&
         (r.quantity !== 'circuit-state' || r.value === 0) &&
         (r.quantity !== 'deposit-mass' || r.value >= 0) &&
         (r.quantity !== 'voltage' || Math.abs(r.value) <= 3) &&

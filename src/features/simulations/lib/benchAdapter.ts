@@ -17,6 +17,7 @@ import { mapGasOutlets } from '../engine/core/gasCollection.ts'
 import { mapElectrochemicalCell } from '../engine/core/electrochemistry.ts'
 
 export type BenchReadingActivity =
+  | { kind: 'assay-reading'; containerId: string; test: 'water' | 'carbon' }
   | {
       kind: 'cell-reading'
       containerId: string
@@ -55,6 +56,15 @@ export interface CalorimetryTrial {
 
 /** Immutable configuration only. Live chemistry stays in useBenchLiquidsStore. */
 export interface BenchAdapterDefinition {
+  organicAssay?: {
+    generatorId: string
+    dryerId: string
+    receiverId: string
+    stockId: string
+    supportId: string
+    moistureId: string
+    carbonateId: string
+  }
   electrochemical?: { instrumentId: string; minimumDepositMg: number }
   equilibrium?: { vesselId: string; ruleId: string }
   precipitation?: {
@@ -248,6 +258,7 @@ export function validateBenchAdapter(adapter: BenchAdapterDefinition): string[] 
   if (
     [
       adapter.equilibrium,
+      adapter.organicAssay,
       adapter.electrochemical,
       adapter.optics,
       adapter.titration,
@@ -264,6 +275,27 @@ export function validateBenchAdapter(adapter: BenchAdapterDefinition): string[] 
     ].filter(Boolean).length > 1
   )
     issues.push('Use one reviewed protocol per adapter.')
+  if (adapter.organicAssay) {
+    const a = adapter.organicAssay
+    const ids = [a.generatorId, a.dryerId, a.receiverId, a.stockId]
+    const outlets = physicalCore.chemistry.gasOutlets
+    if (
+      !ids.every(hasContainer) ||
+      new Set(ids).size !== 4 ||
+      !initialLayout.placedIds.includes(a.supportId) ||
+      !core.chemistry.trackReleasedGas ||
+      outlets?.length !== 2 ||
+      outlets[0].from !== a.generatorId ||
+      outlets[0].to !== a.dryerId ||
+      outlets[1].from !== a.dryerId ||
+      outlets[1].to !== a.receiverId ||
+      !outlets.every((o) => o.passThroughSpecies) ||
+      ![a.moistureId, a.carbonateId].every((id) =>
+        core.chemistry.substances.some((s) => s.id === id && s.state === 'solid'),
+      )
+    )
+      issues.push('Invalid connected gas test setup.')
+  }
   if (adapter.electrochemical) {
     const cell = physicalCore.chemistry.electrochemicalCell
     if (
@@ -558,6 +590,7 @@ export function validateBenchAdapter(adapter: BenchAdapterDefinition): string[] 
                 adapter.sodium ||
                 adapter.ammonia ||
                 adapter.kinetics ||
+                adapter.organicAssay ||
                 adapter.electrochemical ||
                 adapter.precipitation)
             ) &&
@@ -567,6 +600,7 @@ export function validateBenchAdapter(adapter: BenchAdapterDefinition): string[] 
               (adapter.sodium ||
                 adapter.ammonia ||
                 adapter.kinetics ||
+                adapter.organicAssay ||
                 adapter.titration?.carbonateStandardM)
             ),
         ))
@@ -595,6 +629,7 @@ export function validateBenchAdapter(adapter: BenchAdapterDefinition): string[] 
             adapter.sodium ||
             adapter.ammonia ||
             adapter.kinetics ||
+            adapter.organicAssay ||
             adapter.electrochemical ||
             adapter.precipitation)
         ) &&
@@ -603,6 +638,7 @@ export function validateBenchAdapter(adapter: BenchAdapterDefinition): string[] 
           (adapter.sodium ||
             adapter.ammonia ||
             adapter.kinetics ||
+            adapter.organicAssay ||
             adapter.electrochemical ||
             adapter.titration?.carbonateStandardM)
         ),
@@ -681,6 +717,11 @@ export function validateBenchAdapter(adapter: BenchAdapterDefinition): string[] 
       issues.push(`Invalid indicator: ${stepId}`)
     if (
       (activity.kind === 'optical' && !adapter.optics) ||
+      (activity.kind === 'assay-reading' &&
+        activity.containerId !==
+          (activity.test === 'water'
+            ? adapter.organicAssay?.dryerId
+            : adapter.organicAssay?.receiverId)) ||
       (activity.kind === 'cell-reading' &&
         (!adapter.electrochemical ||
           activity.phase.endsWith('-deposit') !==
