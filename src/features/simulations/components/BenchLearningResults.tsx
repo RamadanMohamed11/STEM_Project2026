@@ -15,6 +15,8 @@ export function BenchLearningResults({ session }: { session: BenchAdapterSession
   const normal = session.stepReading('positive')
   const reversed = session.stepReading('negative')
   const deposit = session.stepReading('deposit')
+  const rightDeposit = session.stepReading('right-deposit')
+  const leftDeposit = session.stepReading('left-deposit')
   const equilibriumReadings = session.adapter.equilibrium
     ? ['initial', 'added-iron', 'diluted'].map((id) => session.stepReading('read-' + id))
     : []
@@ -31,6 +33,24 @@ export function BenchLearningResults({ session }: { session: BenchAdapterSession
     : null
   return (
     <>
+      {session.adapter.electrochemical && leftDeposit && rightDeposit && (
+        <section className="space-y-2">
+          <h2 className="text-xl font-semibold">Your Electrolysis Observations</h2>
+          <p>
+            Right cathode: {rightDeposit.value.toFixed(2)} mg of copper. Left cathode after
+            swapping: {leftDeposit.value.toFixed(2)} mg of copper.
+          </p>
+          <p>
+            Cu²⁺(aq) + 2e⁻ → Cu(s) at the negative electrode. 2Cl⁻(aq) → Cl₂(g) + 2e⁻ at the
+            positive electrode.
+          </p>
+          <p>
+            Copper builds up on whichever electrode is negative. The model accounts for chlorine in
+            its virtual extraction record. Actual products depend on electrode material and solution
+            conditions.
+          </p>
+        </section>
+      )}
       {session.adapter.electrochemical && normal && reversed && deposit && (
         <section className="space-y-2">
           <h2 className="text-xl font-semibold">Your Daniell Cell Readings</h2>

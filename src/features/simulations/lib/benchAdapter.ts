@@ -20,7 +20,7 @@ export type BenchReadingActivity =
   | {
       kind: 'cell-reading'
       containerId: string
-      phase: 'positive' | 'negative' | 'isolated' | 'deposit'
+      phase: 'positive' | 'negative' | 'isolated' | 'deposit' | 'left-deposit' | 'right-deposit'
     }
   | { kind: 'complex-reading'; containerId: string }
   | {
@@ -268,7 +268,9 @@ export function validateBenchAdapter(adapter: BenchAdapterDefinition): string[] 
     const cell = physicalCore.chemistry.electrochemicalCell
     if (
       !cell ||
-      ![cell.zincId, cell.copperId, cell.bridgeId].every(hasContainer) ||
+      !(
+        cell.kind === 'daniell' ? [cell.zincId, cell.copperId, cell.bridgeId] : [cell.vesselId]
+      ).every(hasContainer) ||
       !positive(adapter.electrochemical.minimumDepositMg) ||
       !initialLayout.placedIds.includes(adapter.electrochemical.instrumentId)
     )
@@ -601,6 +603,7 @@ export function validateBenchAdapter(adapter: BenchAdapterDefinition): string[] 
           (adapter.sodium ||
             adapter.ammonia ||
             adapter.kinetics ||
+            adapter.electrochemical ||
             adapter.titration?.carbonateStandardM)
         ),
     )
@@ -678,7 +681,10 @@ export function validateBenchAdapter(adapter: BenchAdapterDefinition): string[] 
       issues.push(`Invalid indicator: ${stepId}`)
     if (
       (activity.kind === 'optical' && !adapter.optics) ||
-      (activity.kind === 'cell-reading' && !adapter.electrochemical) ||
+      (activity.kind === 'cell-reading' &&
+        (!adapter.electrochemical ||
+          activity.phase.endsWith('-deposit') !==
+            (core.chemistry.electrochemicalCell?.kind === 'chloride'))) ||
       (activity.kind === 'complex-reading' &&
         activity.containerId !== adapter.equilibrium?.vesselId) ||
       (activity.kind === 'burette' &&

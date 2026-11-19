@@ -29,6 +29,10 @@ def gate(page):
         page.get_by_role("checkbox").check()
         button(page, "Continue to Laboratory")
     page.locator("canvas").wait_for(timeout=60_000)
+    page.wait_for_function(
+        "Array.from(document.querySelectorAll('[data-scene-label]')).some(el => el.style.visibility === 'visible')",
+        timeout=30_000,
+    )
 
 
 def restored(page):
@@ -97,7 +101,35 @@ def daniell(page):
     return 5, "Your Daniell Cell Readings"
 
 
-FLOWS = {18: equilibrium, 19: daniell}
+def electrolysis(page):
+    button(page, "Pour")
+    progress(page, 1, 3)
+    button(page, "Lower Electrodes")
+    button(page, "Connect Leads")
+    expect(page.get_by_role("button", name="Switch DC On", exact=True)).to_be_disabled()
+    button(page, "Enable Virtual Extraction")
+    for index in range(2):
+        if index:
+            button(page, "Swap DC Leads")
+        button(page, "Switch DC On")
+        display = re.compile(r"Calculated copper deposit: ([\d.]+) mg")
+        page.wait_for_function(
+            r"""() => Array.from(document.querySelectorAll('p')).some(p => {
+              const m = p.textContent.match(/Calculated copper deposit: ([\d.]+) mg/)
+              return m && Number(m[1]) >= 0.12
+            })"""
+        )
+        expect(page.get_by_role("button", name="Swap DC Leads", exact=True)).to_be_disabled()
+        button(page, "Switch DC Off")
+        if index:
+            restored(page)
+        number_reading(page, "Copper Deposit (mg)", display)
+        if not index:
+            progress(page, 2, 3)
+    return 3, "Your Electrolysis Observations"
+
+
+FLOWS = {18: equilibrium, 19: daniell, 20: electrolysis}
 
 
 def main():

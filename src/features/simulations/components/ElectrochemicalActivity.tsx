@@ -6,9 +6,12 @@ import { ModelReading } from './ModelReading'
 export function ElectrochemicalControls({ session }: { session: BenchAdapterSession }) {
   const cell = session.cellState()
   if (!cell) return null
+  const electrolysis = cell.kind === 'chloride'
   return (
     <section aria-label="Cell controls" className="my-3 space-y-2">
-      <h2 className="font-semibold">Daniell Cell</h2>
+      <h2 className="font-semibold">
+        {electrolysis ? 'Virtual Electrolysis Cell' : 'Daniell Cell'}
+      </h2>
       <div className="flex flex-wrap gap-2">
         <button
           className={control}
@@ -22,7 +25,13 @@ export function ElectrochemicalControls({ session }: { session: BenchAdapterSess
           disabled={!cell.assembled || cell.running}
           onClick={() => session.operateCell('bridge')}
         >
-          {cell.bridgeSeated ? 'Lift Salt Bridge' : 'Seat Salt Bridge'}
+          {electrolysis
+            ? cell.bridgeSeated
+              ? 'Disable Virtual Extraction'
+              : 'Enable Virtual Extraction'
+            : cell.bridgeSeated
+              ? 'Lift Salt Bridge'
+              : 'Seat Salt Bridge'}
         </button>
         <button
           className={control}
@@ -36,26 +45,42 @@ export function ElectrochemicalControls({ session }: { session: BenchAdapterSess
           disabled={!cell.leadsConnected || cell.running}
           onClick={() => session.operateCell('swap')}
         >
-          Swap Meter Leads
+          {electrolysis ? 'Swap DC Leads' : 'Swap Meter Leads'}
         </button>
         <button
           className={control}
           disabled={!cell.ready && !cell.running}
           onClick={() => session.operateCell('power')}
         >
-          {cell.running ? 'Switch Load Off' : 'Switch Load On'}
+          {electrolysis
+            ? cell.running
+              ? 'Switch DC Off'
+              : 'Switch DC On'
+            : cell.running
+              ? 'Switch Load Off'
+              : 'Switch Load On'}
         </button>
       </div>
       <p>
         {cell.leadsConnected
-          ? `Red lead: ${cell.swapped ? 'zinc' : 'copper'}. Black lead: ${cell.swapped ? 'copper' : 'zinc'}.`
-          : 'Meter leads disconnected.'}
+          ? electrolysis
+            ? `Positive anode: ${cell.swapped ? 'right' : 'left'}. Negative cathode: ${cell.swapped ? 'left' : 'right'}.`
+            : `Red lead: ${cell.swapped ? 'zinc' : 'copper'}. Black lead: ${cell.swapped ? 'copper' : 'zinc'}.`
+          : 'Leads disconnected.'}
       </p>
       <p>
-        {cell.running
-          ? `Loaded model current: ${cell.currentMa.toFixed(1)} mA. Copper deposit: ${cell.depositMg.toFixed(2)} mg.`
-          : 'Load off. The ideal meter draws no current.'}
+        {electrolysis
+          ? `Left copper: ${cell.leftMg.toFixed(2)} mg. Right copper: ${cell.rightMg.toFixed(2)} mg. Model chlorine sent to extraction: ${cell.extractedMg.toFixed(2)} mg.`
+          : cell.running
+            ? `Loaded model current: ${cell.currentMa.toFixed(1)} mA. Copper deposit: ${cell.depositMg.toFixed(2)} mg.`
+            : 'Load off. The ideal meter draws no current.'}
       </p>
+      {electrolysis && (
+        <p className="text-xs text-white/80">
+          Virtual demonstration. Chlorine is toxic. The model sends all gas to virtual extraction
+          and uses a fixed charge rate.
+        </p>
+      )}
       <p className="text-xs text-white/80">
         After a refresh, reconnect the virtual circuit. Recorded readings and material amounts stay
         in this tab.
@@ -91,13 +116,19 @@ export function CellReading({
         </button>
       </div>
     )
-  const deposit = phase === 'deposit'
+  const deposit = phase.endsWith('deposit')
+  const mass =
+    phase === 'left-deposit'
+      ? cell.leftMg
+      : phase === 'right-deposit'
+        ? cell.rightMg
+        : cell.depositMg
   return (
     <ModelReading
       label={deposit ? 'Copper Deposit (mg)' : 'Signed Voltage (V)'}
       display={
         deposit
-          ? `Calculated copper deposit: ${cell.depositMg.toFixed(2)} mg.`
+          ? `Calculated copper deposit: ${mass.toFixed(2)} mg.`
           : cell.voltage === null
             ? 'Meter: no stable reading.'
             : `Open-circuit meter: ${cell.voltage.toFixed(3)} V.`
@@ -106,7 +137,7 @@ export function CellReading({
         disabled ||
         cell.running ||
         (deposit
-          ? cell.depositMg < session.adapter.electrochemical!.minimumDepositMg
+          ? mass < session.adapter.electrochemical!.minimumDepositMg
           : cell.voltage === null || (phase === 'negative') !== cell.swapped)
       }
       onRecord={(value) => session.recordReading({ kind: 'cell-reading', value })}

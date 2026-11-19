@@ -26,7 +26,7 @@ export const readingInstrument = (activity: BenchReadingActivity) =>
   activity.kind === 'cell-reading'
     ? activity.phase === 'isolated'
       ? ('circuit-view' as const)
-      : activity.phase === 'deposit'
+      : activity.phase.endsWith('deposit')
         ? ('deposit-display' as const)
         : ('voltmeter' as const)
     : activity.kind === 'complex-reading'
@@ -54,7 +54,7 @@ export const readingQuantity = (activity: BenchReadingActivity) =>
   activity.kind === 'cell-reading'
     ? activity.phase === 'isolated'
       ? ('circuit-state' as const)
-      : activity.phase === 'deposit'
+      : activity.phase.endsWith('deposit')
         ? ('deposit-mass' as const)
         : ('voltage' as const)
     : activity.kind === 'complex-reading'
@@ -114,7 +114,7 @@ export function checkBenchReading(
   if (activity.kind === 'cell-reading') {
     if (command.kind !== 'cell-reading') return 'Record the circuit reading for this step.'
     if (activity.phase === 'isolated') return command.value === 0 ? null : 'Check the circuit.'
-    const scale = activity.phase === 'deposit' ? 100 : 1000
+    const scale = activity.phase.endsWith('deposit') ? 100 : 1000
     return Math.abs(command.value * scale - Math.round(command.value * scale)) < 1e-6
       ? null
       : 'Copy the reading as shown.'

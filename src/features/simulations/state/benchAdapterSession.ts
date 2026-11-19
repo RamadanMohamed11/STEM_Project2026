@@ -11,7 +11,13 @@ import { useLabReadinessStore } from '../../safety/state/useLabReadinessStore.ts
 import { gasPressureKpa, freshGasApparatus } from '../engine/core/gasApparatus.ts'
 import { withContents } from '../engine/core/state.ts'
 import { binaryEquilibrium } from '../engine/core/equilibrium.ts'
-import { daniellPotential, loadedDaniellCurrent } from '../engine/core/electrochemistry.ts'
+import {
+  chlorideReactantMoles,
+  chlorineGasId,
+  daniellPotential,
+  loadedDaniellCurrent,
+  type ElectricalDrive,
+} from '../engine/core/electrochemistry.ts'
 import {
   getBenchCore,
   validateBenchAdapter,
@@ -221,7 +227,7 @@ export function decodeBenchAdapterSession(
           if (!row) return true
           if (activity.phase === 'positive') return row.value <= 0
           if (activity.phase === 'negative') return row.value >= 0
-          if (activity.phase === 'deposit')
+          if (activity.phase.endsWith('deposit'))
             return row.value < (adapter.electrochemical?.minimumDepositMg ?? Infinity) - 0.0051
         }
         if (activity?.kind === 'gas-pair') {
@@ -538,37 +544,56 @@ export function createBenchAdapterSession(
       if (!cell || !adapter.electrochemical || !matches()) return null
       const b = bench.getState()
       const s = scene.getState()
-      const assembled = [
-        cell.zincId,
-        cell.copperId,
-        cell.bridgeId,
-        adapter.electrochemical.instrumentId,
-      ].every((id) => s.placedIds.includes(id) && s.draggingId !== id && s.pressedId !== id)
-      const potential = daniellPotential(core.chemistry, b.lab, cell)
+      const containers =
+        cell.kind === 'daniell' ? [cell.zincId, cell.copperId, cell.bridgeId] : [cell.vesselId]
+      const assembled = [...containers, adapter.electrochemical.instrumentId].every(
+        (id) => s.placedIds.includes(id) && s.draggingId !== id && s.pressedId !== id,
+      )
+      const potential =
+        cell.kind === 'daniell' ? daniellPotential(core.chemistry, b.lab, cell) : null
+      const reagentsReady =
+        cell.kind === 'daniell'
+          ? potential !== null
+          : readVolumeMl(core.chemistry, b.lab, cell.vesselId) > 0 &&
+            chlorideReactantMoles(b.lab, cell.vesselId) > 0
       const ready =
         assembled &&
         !b.pour &&
         cellControls.immersed &&
         cellControls.leadsConnected &&
         cellControls.bridgeSeated &&
-        potential !== null
+        reagentsReady
       return {
         ...cellControls,
+        kind: cell.kind,
         assembled,
         ready,
-        voltage: ready ? potential * (cellControls.swapped ? -1 : 1) : null,
-        currentMa: ready && cellControls.running ? loadedDaniellCurrent(potential) * 1000 : 0,
-        depositMg: session.substanceAmount(cell.copperId, 'copper-deposit') * 1000,
+        voltage: ready && potential !== null ? potential * (cellControls.swapped ? -1 : 1) : null,
+        currentMa:
+          ready && cellControls.running && potential !== null
+            ? loadedDaniellCurrent(potential) * 1000
+            : 0,
+        depositMg:
+          cell.kind === 'daniell'
+            ? session.substanceAmount(cell.copperId, 'copper-deposit') * 1000
+            : 0,
+        leftMg:
+          cell.kind === 'chloride'
+            ? session.substanceAmount(cell.vesselId, 'copper-deposit-left') * 1000
+            : 0,
+        rightMg:
+          cell.kind === 'chloride'
+            ? session.substanceAmount(cell.vesselId, 'copper-deposit-right') * 1000
+            : 0,
+        extractedMg: (b.lab.releasedGasG?.[chlorineGasId] ?? 0) * 1000,
       }
     },
-    electricalDrive(): 'load' | undefined {
+    electricalDrive(): ElectricalDrive | undefined {
       const cell = session.cellState()
-      return cell?.running &&
-        cell.ready &&
-        cell.currentMa > 0 &&
-        useLabReadinessStore.getState().goggles
-        ? 'load'
-        : undefined
+      if (!cell?.running || !cell.ready || !useLabReadinessStore.getState().goggles)
+        return undefined
+      if (cell.kind === 'chloride') return cell.swapped ? 'left-cathode' : 'right-cathode'
+      return cell.currentMa > 0 ? 'load' : undefined
     },
     operateCell(control: CellControl) {
       const state = session.cellState()
@@ -578,7 +603,10 @@ export function createBenchAdapterSession(
           !state.running &&
           (!state.ready || completed() || !useLabReadinessStore.getState().goggles)
         ) {
-          message = 'Connect the cell and put on safety goggles before using the load.'
+          message =
+            state.kind === 'chloride'
+              ? 'Enable virtual extraction, connect the cell and put on safety goggles.'
+              : 'Connect the cell and put on safety goggles before using the load.'
           publish()
           return false
         }
@@ -1391,15 +1419,22 @@ export function createBenchAdapterSession(
       if (activity.kind === 'cell-reading') {
         const state = session.cellState()
         const phase = activity.phase
-        const expected =
-          phase === 'isolated' ? 0 : phase === 'deposit' ? state?.depositMg : state?.voltage
+        const readings = {
+          isolated: 0,
+          deposit: state?.depositMg,
+          'left-deposit': state?.leftMg,
+          'right-deposit': state?.rightMg,
+          positive: state?.voltage,
+          negative: state?.voltage,
+        }
+        const expected = readings[phase]
         if (
           !state?.assembled ||
           state.running ||
           command.kind !== 'cell-reading' ||
           expected === null ||
           expected === undefined ||
-          Math.abs(expected - command.value) > (phase === 'deposit' ? 0.0051 : 0.00051) ||
+          Math.abs(expected - command.value) > (phase.endsWith('deposit') ? 0.0051 : 0.00051) ||
           (phase === 'positive' && expected <= 0) ||
           (phase === 'negative' && expected >= 0) ||
           (phase === 'isolated' && (!state.immersed || !state.leadsConnected || state.bridgeSeated))
@@ -1802,6 +1837,13 @@ export function createBenchAdapterSession(
         }),
         log.subscribe((s, p) => {
           if (s.rows !== p.rows || s.tare !== p.tare || s.stopwatch !== p.stopwatch) changed()
+        }),
+        useLabReadinessStore.subscribe((s, p) => {
+          if (adapter.electrochemical && !s.goggles && p.goggles && cellControls.running) {
+            cellControls.running = false
+            message = 'Power stopped when the safety goggles were removed.'
+            publish()
+          }
         }),
       ]
       publish()

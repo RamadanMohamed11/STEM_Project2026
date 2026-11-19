@@ -387,7 +387,8 @@ export function simulateTick(
   for (const rule of definition.reactions)
     next = applyReaction(definition, next, rule, dtSeconds, conditions, containerIds, events)
 
-  if (conditions.electricalDrive) next = stepElectrochemicalCell(definition, next, dtSeconds)
+  if (conditions.electricalDrive)
+    next = stepElectrochemicalCell(definition, next, dtSeconds, conditions.electricalDrive)
   next = collectOutletGas(definition, next, conditions.connectedGasOutlets ?? [], events)
   next = stepGasApparatus(definition, next, dtSeconds, events)
   next = releaseGases(definition, next, events)

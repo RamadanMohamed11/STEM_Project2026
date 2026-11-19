@@ -297,12 +297,12 @@ export function validateChemistryDefinition(input: unknown): DefinitionIssue[] {
   const outletIds = new Set<string>()
   if (chemistry.electrochemicalCell !== undefined) {
     const cell = chemistry.electrochemicalCell
-    if (
-      !isRecord(cell) ||
-      cell.kind !== 'daniell' ||
-      new Set([cell.zincId, cell.copperId, cell.bridgeId]).size !== 3 ||
-      ![cell.zincId, cell.copperId, cell.bridgeId].every((id) => containerIds.has(id)) ||
-      ![
+    const validDaniell =
+      isRecord(cell) &&
+      cell.kind === 'daniell' &&
+      new Set([cell.zincId, cell.copperId, cell.bridgeId]).size === 3 &&
+      [cell.zincId, cell.copperId, cell.bridgeId].every((id) => containerIds.has(id)) &&
+      [
         'zinc-ion',
         'copper-ion',
         'zinc-metal',
@@ -310,11 +310,20 @@ export function validateChemistryDefinition(input: unknown): DefinitionIssue[] {
         'potassium-ion',
         'nitrate-ion',
       ].every((id) => substanceIds.has(id))
-    )
-      add(
-        'electrochemicalCell',
-        'A Daniell cell requires distinct half-cells, a bridge and finite electrode and ion inventories.',
-      )
+    const validChloride =
+      isRecord(cell) &&
+      cell.kind === 'chloride' &&
+      containerIds.has(cell.vesselId) &&
+      chemistry.trackReleasedGas === true &&
+      [
+        'copper-ion',
+        'chloride-ion',
+        'copper-deposit-left',
+        'copper-deposit-right',
+        'chlorine-to-extraction',
+      ].every((id) => substanceIds.has(id))
+    if (!validDaniell && !validChloride)
+      add('electrochemicalCell', 'Use a complete and compatible electrochemical cell definition.')
   }
   if (chemistry.gasOutlets !== undefined && !Array.isArray(chemistry.gasOutlets))
     add('gasOutlets', 'Must be an array.')

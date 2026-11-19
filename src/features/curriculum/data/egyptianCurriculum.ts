@@ -887,17 +887,22 @@ const rawEgyptianExperiments: readonly Experiment[] = [
     slug: 'electrolysis-copper-chloride-solution',
     title: 'Electrolysis of Copper(II) Chloride Solution',
     shortDescription:
-      'Electrolyze aqueous copper(II) chloride using carbon electrodes to observe copper metal deposition at the cathode and chlorine gas evolution at the anode.',
+      'Use a virtual copper(II) chloride cell to see how reversing DC polarity moves the copper deposit to the other electrode.',
     categoryId: 'chemistry',
     difficulty: 'advanced',
     estimatedDurationMinutes: 25,
-    status: 'planned',
+    status: 'demo',
     illustration: 'liquid-volume',
     safety: {
-      level: 'medium',
+      level: 'high',
+      hazards: ['toxic-gas', 'irritant'],
       requiresSupervision: true,
-      note: 'Toxic chlorine gas is liberated at the anode during electrolysis. Run the apparatus in a fume hood and disconnect current immediately when done.',
-      recommendedPpe: ['Chemical splash goggles', 'Nitrile gloves', 'Fume hood ventilation'],
+      note: 'Virtual demonstration only. Chlorine is toxic to breathe. This model requires virtual extraction and goggles, and keeps every gas amount in the extraction record.',
+      recommendedPpe: [
+        'Chemical splash goggles',
+        'Laboratory coat',
+        'Teacher-controlled ventilation for practical work',
+      ],
     },
   },
 

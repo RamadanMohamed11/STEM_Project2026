@@ -177,6 +177,7 @@ const REGISTERED_SIMULATIONS: readonly RegisteredSimulationDescriptor[] = [
     'exp-volumetric-titration-017',
     'exp-equilibrium-018',
     'exp-daniell-cell-019',
+    'exp-electrolysis-020',
   ].map((id) => ({
     simulationId: id,
     experimentId: id,

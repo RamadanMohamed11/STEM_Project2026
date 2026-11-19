@@ -106,6 +106,7 @@ test('playable experiments match registered simulations while unbuilt experiment
     'exp-volumetric-titration-017',
     'exp-equilibrium-018',
     'exp-daniell-cell-019',
+    'exp-electrolysis-020',
   ])
 
   for (const exp of egyptianExperiments) {

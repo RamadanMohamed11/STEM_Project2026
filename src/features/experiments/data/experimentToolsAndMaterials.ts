@@ -1956,42 +1956,45 @@ export const daniellCellToolsAndMaterials: ExperimentToolsAndMaterialsData = {
 export const electrolysisToolsAndMaterials: ExperimentToolsAndMaterialsData = {
   experimentId: 'exp-electrolysis-020',
   reviewStatus: 'draft',
+  measurementDisclaimer:
+    'A fixed virtual charge rate drives one selected chloride model. Actual products depend on electrode material, solution conditions and competing reactions. The model omits oxygen evolution, redissolution and electrode wear. It provides no real operating settings or gas collection. Teacher review is required.',
   tools: [
-    resolveToolItem('electrolytic-cell', {
-      name: 'Electrolytic Cell Tank & Power Supply',
-      purpose: 'Supplies direct electric current to drive non-spontaneous redox decomposition.',
-      specification: 'Variable DC Power Unit (0–6 V, 2 A) with Analog Ammeter',
+    resolveToolItem('beaker-100', {
+      purpose: 'Hold the prepared virtual electrolyte in the model cell.',
     }),
-    resolveToolItem('digital-balance', {
-      name: 'Analytical Balance',
-      purpose: 'Measures exact mass increase of deposited copper.',
-      specification: '0.001 g Analytical Balance',
+    resolveToolItem('carbon-electrodes', {
+      purpose: 'Provide two graphite electrode surfaces in the model.',
+    }),
+    resolveToolItem('dc-power-supply', {
+      purpose: "Control the model's direction and power state.",
+    }),
+    resolveToolItem('connecting-wires', {
+      purpose: 'Show which side is positive and which is negative.',
     }),
   ],
   materials: [
     {
-      id: 'copper-sulfate-electrolyte',
-      name: 'Copper(II) Sulfate Electrolyte',
-      formula: 'CuSO₄',
+      id: 'virtual-copper-chloride',
+      name: 'Prepared Virtual Copper(II) Chloride',
+      formula: 'CuCl₂(aq)',
       visual: 'water',
-      physicalAppearance: 'Deep blue aqueous solution with dilute sulfuric acid (1.0 M)',
+      physicalAppearance: 'Blue-green model solution',
       role: 'Reagent',
-      purpose: 'Source of Cu²⁺ ions reduced onto the cathode.',
-      stockQuantity: { amount: 300, unit: 'mL', label: 'Bath Solution' },
-      requiredQuantity: { amount: 150, unit: 'mL', label: 'Cell Volume' },
-      safetyNotes: ['Acidified copper sulfate is corrosive; wear protective gloves.'],
-    },
-    {
-      id: 'copper-cathode',
-      name: 'Copper Cathode Strip',
-      formula: 'Cu',
-      visual: 'spatula',
-      physicalAppearance: 'Pre-weighed clean copper metal foil',
-      role: 'Reagent',
-      purpose: 'Negative electrode where copper ions receive electrons and deposit.',
-      stockQuantity: { amount: 5, unit: 'strips', label: 'Electrodes' },
-      requiredQuantity: { amount: 1, unit: 'strip', label: 'Working Cathode' },
-      safetyNotes: ['Rinse with propanone and dry before final weighing.'],
+      purpose: 'Supply the ions already prepared in the virtual cell.',
+      stockQuantity: {
+        amount: 20,
+        unit: 'mL',
+        label: 'Virtual Model Input',
+      },
+      requiredQuantity: {
+        amount: 20,
+        unit: 'mL',
+        label: 'Virtual Model Input',
+      },
+      safetyNotes: [
+        'Virtual demonstration only. Chlorine is toxic to breathe. This model requires virtual extraction and goggles, and keeps every gas amount in the extraction record.',
+      ],
+      hazards: ['toxic-gas', 'irritant'],
     },
   ],
 }

@@ -551,24 +551,26 @@ export const daniellCellLearning: ExperimentLearningContent = {
 export const electrolysisLearning: ExperimentLearningContent = {
   reviewStatus: 'draft',
   about: [
-    'Investigate non-spontaneous electrolytic decomposition by passing direct electric current through aqueous copper(II) sulfate using inert carbon electrodes.',
-    'Electrical energy drives reduction of Cu²⁺ ions to metallic copper at the cathode, while water oxidizes at the anode to liberate oxygen gas.',
-    'Students analyze the relationship between electrical charge passed and mass of deposited copper in accordance with Faraday’s laws of electrolysis.',
+    'Explore a prepared virtual copper(II) chloride cell with two graphite electrodes.',
+    'Copper deposits on the negative electrode. The model sends chlorine formed at the positive electrode straight to virtual extraction.',
+    'Switch off and swap the leads. Record the deposit on each side and compare the results.',
   ],
   objectives: [
     {
-      id: 'elec-cell',
-      text: 'Construct an electrolytic cell with DC power source, ammeter, and electrodes.',
+      id: 'electrolysis-1',
+      text: 'Identify the positive anode and negative cathode in this DC cell.',
     },
     {
-      id: 'elec-electrodes',
-      text: 'Distinguish anode (oxidation) and cathode (reduction) reactions in an electrolytic system.',
+      id: 'electrolysis-2',
+      text: 'Explain why the copper deposit changes sides when the leads are swapped.',
     },
     {
-      id: 'elec-faraday',
-      text: 'State and apply Faraday’s first law relating deposit mass to electrical current and time.',
+      id: 'electrolysis-3',
+      text: 'Use the half-equations to connect copper deposition and chlorine formation to the transfer of electrons.',
     },
   ],
+  modelNote:
+    'A fixed virtual charge rate drives one selected chloride model. Actual products depend on electrode material, solution conditions and competing reactions. The model omits oxygen evolution, redissolution and electrode wear. It provides no real operating settings or gas collection. Teacher review is required.',
 }
 
 /** 21. Qualitative Detection of Carbon and Hydrogen in Organic Compounds (Grade 3 Term 2) */

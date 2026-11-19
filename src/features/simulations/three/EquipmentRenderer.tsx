@@ -47,6 +47,7 @@ export function EquipmentRenderer({
     () => {
       const cell = cellSession?.cellState()
       if (!cell) return undefined
+      if (cell.kind === 'chloride') return cell.running ? 'DC ON' : 'DC OFF'
       if (cell.running) return `${cell.currentMa.toFixed(1)} mA`
       return cell.voltage === null ? '— V' : `${cell.voltage.toFixed(3)} V`
     },
@@ -308,7 +309,7 @@ export function EquipmentRenderer({
                   }
                   balanceReading={balanceReading}
                   instrumentDisplay={
-                    instrumentDisplay === undefined ? undefined : [instrumentDisplay]
+                    instrumentDisplay === undefined ? undefined : [instrumentDisplay, 'MODEL']
                   }
                   remainingSaltG={remainingSaltG}
                   pouring={pouring}

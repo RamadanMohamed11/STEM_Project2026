@@ -1918,114 +1918,59 @@ export const daniellCellLearningStages = createSyllabusLearningStages({
 export const electrolysisLearningStages = createSyllabusLearningStages({
   experimentId: 'exp-electrolysis-020',
   experimentTitle: 'Electrolysis of Copper(II) Chloride Solution',
-  reactionClassificationNote:
-    'Non-spontaneous electrochemical decomposition: external electrical energy drives endothermic redox reactions: CuCl₂(aq) → Cu(s) + Cl₂(g)↑ (cathodic reduction of Cu²⁺ and anodic oxidation of Cl⁻), ΔG° > 0.',
+  reactionClassificationNote: 'Cathode: Cu²⁺(aq) + 2e⁻ → Cu(s). Anode: 2Cl⁻(aq) → Cl₂(g) + 2e⁻.',
   stage1: {
-    subtitle: 'Electrolytic U-tube cell, DC power supply, carbon graphite electrodes, and wires',
-    summary:
-      'Set up a glass U-tube electrolytic cell, variable DC power supply (6–12 V), two inert graphite electrodes held in rubber bungs, connecting wires, and starch-iodide test paper.',
-    steps: [
-      'Secure the glass U-tube cell vertically in a clamp stand inside a fume hood.',
-      'Insert graphite rods into rubber stoppers with central holes so electrode tips extend 4 cm into the cell arms.',
-      'Connect alligator leads from the DC power supply to the electrodes (black to negative cathode, red to positive anode).',
-    ],
-    scientificExplanation:
-      'Graphite is chemically inert and electrically conductive, allowing electron transfer without reacting with corrosive chlorine gas evolved at the anode.',
+    subtitle: 'Inspect the Virtual Cell',
+    summary: 'Identify both graphite electrodes, the model power control and virtual extraction.',
+    steps: ['Identify both graphite electrodes, the model power control and virtual extraction.'],
+    scientificExplanation: 'Power can run only when the virtual setup is complete.',
     highlights: [
-      'Electrolytic Cell — U-tube separates cathodic and anodic products.',
-      'DC Power Supply — Provides electrical energy to drive non-spontaneous reactions.',
-      'Inert Graphite Electrodes — Resist chemical attack by chlorine gas.',
+      'Identify both graphite electrodes, the model power control and virtual extraction.',
     ],
-    relatedInventoryIds: [
-      'electrolytic-cell',
-      'dc-power-supply',
-      'carbon-electrodes',
-      'connecting-wires',
-    ],
+    relatedInventoryIds: ['beaker-100', 'carbon-electrodes', 'dc-power-supply', 'connecting-wires'],
   },
   stage2: {
-    subtitle: 'Aqueous copper(II) chloride electrolyte and moist starch-iodide paper',
-    summary:
-      'Use 0.5 M copper(II) chloride solution (blue-green aqueous electrolyte) and strips of moist starch-iodide paper for chlorine gas detection.',
-    steps: [
-      'Pour 0.5 M CuCl₂ solution into the U-tube until liquid level reaches 2 cm below the arm rims.',
-      'Confirm that the solution is clear and blue-green.',
-      'Moisten a strip of potassium iodide-starch paper with distilled water and hold near the anode bung.',
-    ],
+    subtitle: 'Check the Prepared Sample',
+    summary: 'Use the copper(II) chloride sample supplied in the virtual lab.',
+    steps: ['Use the copper(II) chloride sample supplied in the virtual lab.'],
     scientificExplanation:
-      'CuCl₂ dissociates completely into hydrated Cu²⁺ cations and Cl⁻ anions. Water molecules are also present (H⁺ and OH⁻ from H₂O autoionization), but Cu²⁺ and Cl⁻ discharge preferentially due to lower discharge potentials.',
-    highlights: [
-      'Electrolyte: 0.5 M CuCl₂ (blue-green, contains Cu²⁺ and Cl⁻ ions).',
-      'Test Paper: Moist starch-iodide paper (detects chlorine by turning blue-black).',
-      'Fume Hood Requirement: Mandatory due to hazardous chlorine gas evolution.',
-    ],
-    relatedInventoryIds: ['copper-ii-chloride-solution', 'starch-iodide-paper', 'distilled-water'],
-    processClassification: 'chemical-reaction',
-    processBadgeLabel: 'Electrolytic System',
+      'For this selected model, copper ions and chloride ions take part in the electrode reactions.',
+    highlights: ['Use the copper(II) chloride sample supplied in the virtual lab.'],
+    relatedInventoryIds: ['beaker-100', 'carbon-electrodes', 'dc-power-supply', 'connecting-wires'],
   },
   stage3: {
-    subtitle: 'Applying DC voltage, observing electrode reactions, and gas testing',
-    summary:
-      'Apply 6 V DC across electrodes; observe rapid gas bubbling at the positive anode and reddish-brown metal deposition at the negative cathode; test anode gas with starch-iodide paper.',
+    subtitle: 'Compare Both Polarities',
+    summary: 'Follow the virtual controls to lower and connect the electrodes.',
     steps: [
-      'Switch on the DC power supply and adjust potential to 6.0 V.',
-      'Observe the negative electrode (cathode): gas does not evolve; a reddish-brown coating forms on the graphite surface.',
-      'Observe the positive electrode (anode): vigorous effervescence of tiny gas bubbles occurs; a choking bleach odor is detected.',
-      'Hold moist starch-iodide paper above the anode outlet; observe the paper turn dark blue-black.',
-      'After 5 minutes, turn off power supply, disconnect electrodes, and inspect the deposited copper layer.',
+      'Follow the virtual controls to lower and connect the electrodes.',
+      'Run the model, switch off and record the right deposit.',
+      'Swap the leads with power off. Repeat the observation for the left side.',
     ],
     scientificExplanation:
-      'At the cathode, Cu²⁺ has a higher reduction potential (+0.34 V) than H⁺ (-0.83 V in neutral water), so copper deposits preferentially. At the anode, high chloride concentration results in Cl⁻ oxidation (+1.36 V) over water oxidation (+1.23 V with high overpotential).',
+      'The negative electrode is the cathode. Swapping the leads switches which side is negative.',
     highlights: [
-      'Step 1: Apply 6 V DC across graphite electrodes.',
-      'Step 2: Observe reddish-brown copper metal plating the cathode.',
-      'Step 3: Observe chlorine gas bubbling vigorously at the anode.',
-      'Step 4: Confirm chlorine using moist starch-iodide paper (turns blue-black).',
+      'Follow the virtual controls to lower and connect the electrodes.',
+      'Run the model, switch off and record the right deposit.',
     ],
-    relatedInventoryIds: ['electrolytic-cell', 'dc-power-supply', 'carbon-electrodes'],
+    relatedInventoryIds: ['beaker-100', 'carbon-electrodes', 'dc-power-supply', 'connecting-wires'],
   },
   stage4: {
-    subtitle: 'Recording cathodic deposit, anodic gas characteristics, and electrolyte fading',
-    summary:
-      'Record physical evidence of non-spontaneous electrochemical decomposition and verify Faraday’s principles.',
-    steps: [
-      'Record Cathode (-): Graphite surface becomes heavily coated with salmon-pink / reddish-brown metallic copper metal: Cu²⁺ + 2e⁻ → Cu(s).',
-      'Record Anode (+): Continuous evolution of greenish-yellow gas with pungent, suffocating odor; bleaches blue litmus and turns starch-iodide paper blue-black: 2Cl⁻ → Cl₂(g) + 2e⁻.',
-      'Record Electrolyte: The intense blue-green color of the solution gradually fades as Cu²⁺ ions are removed from solution.',
-    ],
+    subtitle: 'Read the Outcome',
+    summary: 'Compare the recorded deposit on each side and the virtual extraction record.',
+    steps: ['Compare the recorded deposit on each side and the virtual extraction record.'],
     scientificExplanation:
-      'Chlorine oxidizes iodide in the test paper: Cl₂ + 2I⁻ → 2Cl⁻ + I₂. Liberated elemental iodine complexes with amylose helical coils in starch to produce an intense blue-black starch-polyiodide complex.',
-    highlights: [
-      'Cathodic Product: Reddish-brown metallic copper (Cu↓).',
-      'Anodic Product: Toxic, choking chlorine gas (Cl₂↑).',
-      'Diagnostic Test: Starch-iodide paper turns blue-black (confirms Cl₂).',
-      'Solution Color: Blue-green fades as Cu²⁺ concentration decreases.',
-    ],
-    relatedInventoryIds: ['electrolytic-cell', 'carbon-electrodes', 'starch-iodide-paper'],
-    processClassification: 'measurement-technique',
-    processBadgeLabel: 'Electrolysis Data',
+      'For each copper ion reduced, two chloride ions supply two electrons and form one chlorine molecule in this model.',
+    highlights: ['Compare the recorded deposit on each side and the virtual extraction record.'],
+    relatedInventoryIds: ['beaker-100', 'carbon-electrodes', 'dc-power-supply', 'connecting-wires'],
   },
   stage5: {
-    subtitle: 'Electrochemical decomposition equations and energy transformation',
-    summary:
-      'Electrolysis converts electrical energy into chemical energy to decompose copper(II) chloride into elemental copper and chlorine gas, proving electrolytic cell principles.',
-    steps: [
-      'Write cathode reduction half-reaction: Cu²⁺(aq) + 2e⁻ → Cu(s) (reduction at negative pole).',
-      'Write anode oxidation half-reaction: 2Cl⁻(aq) → Cl₂(g)↑ + 2e⁻ (oxidation at positive pole).',
-      'Write overall decomposition equation: CuCl₂(aq) → Cu(s) + Cl₂(g)↑.',
-      'Conclude that electrical energy forces electrons from anode to cathode against spontaneous potential.',
-    ],
+    subtitle: 'Explain the Half-equations',
+    summary: 'Identify reduction at the cathode and oxidation at the anode.',
+    steps: ['Identify reduction at the cathode and oxidation at the anode.'],
     scientificExplanation:
-      'In electrolytic cells, the anode is positive (connected to the positive power supply terminal) where oxidation occurs, and the cathode is negative where reduction occurs. This is the opposite of galvanic cell polarity conventions.',
-    highlights: [
-      'Cathode Reaction: Cu²⁺(aq) + 2e⁻ → Cu(s) (negative electrode, reduction).',
-      'Anode Reaction: 2Cl⁻(aq) → Cl₂(g)↑ + 2e⁻ (positive electrode, oxidation).',
-      'Overall Equation: CuCl₂(aq) → Cu(s) + Cl₂(g)↑.',
-      'Safety: Highly toxic chlorine gas; perform exclusively in an operating fume hood.',
-    ],
-    relatedInventoryIds: ['electrolytic-cell', 'copper-ii-chloride-solution', 'carbon-electrodes'],
-    processClassification: 'chemical-reaction',
-    processBadgeLabel: 'Electrolysis Proved',
+      'The external source supplies electrical work. Product selection in a real cell depends on the conditions. The model shows only the selected chloride pathway.',
+    highlights: ['Identify reduction at the cathode and oxidation at the anode.'],
+    relatedInventoryIds: ['beaker-100', 'carbon-electrodes', 'dc-power-supply', 'connecting-wires'],
   },
 })
 

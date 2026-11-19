@@ -7,6 +7,12 @@ export interface DaniellCellDefinition {
   copperId: string
   bridgeId: string
 }
+export interface ChlorideCellDefinition {
+  kind: 'chloride'
+  vesselId: string
+}
+export type ElectrochemicalCellDefinition = DaniellCellDefinition | ChlorideCellDefinition
+export type ElectricalDrive = 'load' | 'left-cathode' | 'right-cathode'
 
 export const zincMolarMass = 65.38
 export const copperMolarMass = 63.546
@@ -16,7 +22,11 @@ const faradayCPerMol = 96485
 const loadResistanceOhm = 10
 const internalResistanceOhm = 5
 
-export function mapElectrochemicalCell(cell: DaniellCellDefinition, id: (id: string) => string) {
+export function mapElectrochemicalCell(
+  cell: ElectrochemicalCellDefinition,
+  id: (id: string) => string,
+) {
+  if (cell.kind === 'chloride') return { ...cell, vesselId: id(cell.vesselId) }
   return {
     ...cell,
     zincId: id(cell.zincId),
@@ -47,9 +57,13 @@ export function stepElectrochemicalCell(
   definition: ChemistryDefinition,
   lab: LabState,
   seconds: number,
+  drive: ElectricalDrive,
 ) {
   const cell = definition.electrochemicalCell
-  if (!cell || !lab.containers[cell.bridgeId]) return lab
+  if (!cell) return lab
+  if (cell.kind === 'chloride')
+    return drive === 'load' ? lab : stepChlorideCell(lab, cell, seconds, drive)
+  if (drive !== 'load' || !lab.containers[cell.bridgeId]) return lab
   const emf = daniellPotential(definition, lab, cell)
   if (emf === null) return lab
   const { zincId, copperId, bridgeId } = cell
@@ -76,4 +90,41 @@ export function stepElectrochemicalCell(
     'potassium-ion': potassium,
   })
   return withContents(reduced, bridgeId, { 'potassium-ion': -potassium, 'nitrate-ion': -nitrate })
+}
+
+const chlorineAtomicMass = 35.45
+export const chlorineGasId = 'chlorine-to-extraction'
+const virtualMolesPerSecond = 0.000001
+
+export function chlorideReactantMoles(lab: LabState, id: string) {
+  return Math.min(
+    amountOf(lab, id, 'copper-ion') / copperMolarMass,
+    amountOf(lab, id, 'chloride-ion') / (2 * chlorineAtomicMass),
+  )
+}
+
+function stepChlorideCell(
+  lab: LabState,
+  { vesselId }: ChlorideCellDefinition,
+  seconds: number,
+  drive: Exclude<ElectricalDrive, 'load'>,
+) {
+  const moles = Math.min(virtualMolesPerSecond * seconds, chlorideReactantMoles(lab, vesselId))
+  if (!(moles > 0)) return lab
+  const copper = moles * copperMolarMass
+  const chlorine = moles * 2 * chlorineAtomicMass
+  const side = drive === 'left-cathode' ? 'left' : 'right'
+  const next = withContents(lab, vesselId, {
+    'copper-ion': -copper,
+    'chloride-ion': -chlorine,
+    [`copper-deposit-${side}`]: copper,
+  })
+  return {
+    ...next,
+    releasedGasG: {
+      ...next.releasedGasG,
+      // This model routes all generated gas directly to virtual extraction. No collection control.
+      [chlorineGasId]: (next.releasedGasG?.[chlorineGasId] ?? 0) + chlorine,
+    },
+  }
 }
