@@ -47,6 +47,7 @@ export function LaboratoryCanvas({
 } = {}) {
   return (
     <section
+      data-lab-tour="bench"
       aria-labelledby="3d-workspace-title"
       aria-describedby={descriptionId}
       className="relative size-full min-h-0 min-w-0 overflow-hidden bg-[#e8f1fa]"

@@ -4,11 +4,13 @@ import { AlertCircle, ChevronDown, LogIn, RotateCcw, Send, Sparkles, Square } fr
 import { routePaths } from '@/app/paths'
 import { Button } from '@/components/ui/Button'
 import { useAuth } from '@/features/auth/authContext'
-import { AI_TUTOR_CLIENT_LIMITS, type TutorChatMessage } from '../lib/aiTutorClient'
+import { AI_TUTOR_CLIENT_LIMITS, tutorMessages, type TutorChatMessage } from '../lib/aiTutorClient'
 import { askTutor } from '../lib/tutorSession'
+import { STEP_HELP_QUESTION } from '../lib/tutorContext'
 
 interface ChatEntry extends TutorChatMessage {
   id: number
+  stepHint?: { stage?: string; labState?: string }
   streaming?: boolean
   stopped?: boolean
 }
@@ -22,6 +24,7 @@ export interface AiTutorPanelProps {
   stage?: string
   /** Called at send time so the latest lab state is used. */
   getLabState?: () => string | undefined
+  stepHelp?: { title: string; instruction: string }
   suggestions: readonly string[]
   /** `page`: collapsible card. `overlay`: always expanded, for the lab side panel. */
   variant?: 'page' | 'overlay'
@@ -35,6 +38,7 @@ export function AiTutorPanel({
   experimentTitle,
   stage,
   getLabState,
+  stepHelp,
   suggestions,
   variant = 'page',
   defaultOpen = false,
@@ -61,6 +65,7 @@ export function AiTutorPanel({
   }, [messages])
 
   async function ask(history: ChatEntry[]) {
+    if (abortRef.current) return
     const replyId = nextId++
     setMessages([...history, { id: replyId, role: 'assistant', content: '', streaming: true }])
     setBusy(true)
@@ -70,11 +75,13 @@ export function AiTutorPanel({
     abortRef.current = controller
 
     let replyText = ''
+    const lastQuestion = history.at(-1)
+    const stepHint = lastQuestion?.stepHint
     const outcome = await askTutor({
       experimentId,
-      stage,
-      labState: getLabState?.(),
-      messages: history,
+      stage: stepHint ? stepHint.stage : stage,
+      labState: stepHint ? stepHint.labState : getLabState?.(),
+      messages: stepHint ? [{ role: 'user', content: STEP_HELP_QUESTION }] : history,
       signal: controller.signal,
       onDelta: (text) => {
         replyText += text
@@ -82,7 +89,7 @@ export function AiTutorPanel({
           current.map((m) => (m.id === replyId ? { ...m, content: m.content + text } : m)),
         )
       },
-    })
+    }).catch(() => ({ kind: 'error' as const, message: tutorMessages.unavailable }))
 
     abortRef.current = null
     setBusy(false)
@@ -108,6 +115,19 @@ export function AiTutorPanel({
     if (!content || busy) return
     setDraft('')
     void ask([...messages, { id: nextId++, role: 'user', content }])
+  }
+
+  function askForStepHint() {
+    if (!stepHelp || busy || abortRef.current) return
+    void ask([
+      ...messages,
+      {
+        id: nextId++,
+        role: 'user',
+        content: `Help with: ${stepHelp.title}`,
+        stepHint: { stage, labState: getLabState?.() },
+      },
+    ])
   }
 
   function retry() {
@@ -351,6 +371,20 @@ export function AiTutorPanel({
         hidden={!expanded}
         className={variant === 'overlay' ? 'flex min-h-0 flex-1 flex-col gap-3' : 'mt-4 space-y-3'}
       >
+        {stepHelp && (
+          <section
+            aria-label="Help with this step"
+            className="shrink-0 rounded-lg border border-line bg-surface-muted px-3 py-2 text-sm"
+          >
+            <h3 className="font-semibold text-navy">{stepHelp.title}</h3>
+            <p className="mt-1 text-ink">{stepHelp.instruction}</p>
+            {auth.status === 'authenticated' && (
+              <Button size="sm" className="mt-2 min-h-11" disabled={busy} onClick={askForStepHint}>
+                Ask for a hint
+              </Button>
+            )}
+          </section>
+        )}
         {body}
         <p className="border-t border-line pt-2.5 text-[11px] leading-relaxed text-slate">
           AI answers can be wrong — check with your teacher.

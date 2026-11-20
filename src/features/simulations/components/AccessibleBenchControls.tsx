@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useState, type Ref } from 'react'
 import { useLabSceneStore } from '../state/useLabSceneStore'
 import {
   describeBench,
@@ -19,7 +19,7 @@ export function BenchDescription() {
   )
 }
 
-export function AccessibleBenchControls() {
+export function AccessibleBenchControls({ panelRef }: { panelRef?: Ref<HTMLDetailsElement> }) {
   const ids = useLabSceneStore((s) => s.placedIds)
   const selected = useLabSceneStore((s) => s.selectedIds)
   const positions = useLabSceneStore((s) => s.positions)
@@ -78,6 +78,8 @@ export function AccessibleBenchControls() {
   return (
     <>
       <details
+        ref={panelRef}
+        id="bench-controls-panel"
         onToggle={(event) => {
           if (!event.currentTarget.open) setStirring(false)
         }}
@@ -95,8 +97,8 @@ export function AccessibleBenchControls() {
           Bench controls
         </summary>
         <p className="mb-3 text-xs">
-          Use Tab and Space to select up to two items. Existing transfer, heating and measurement
-          controls use this selection.
+          Select up to two items with Tab and Space or by tapping. To stir, select Stirring rod and
+          Beaker, then choose Start stirring.
         </p>
         <fieldset className="mb-3">
           <legend>Camera</legend>

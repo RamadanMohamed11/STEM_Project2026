@@ -5,9 +5,11 @@ import { useThree } from '@react-three/fiber'
 import { useLabSceneStore } from '@/features/simulations/state/useLabSceneStore'
 import { useSaltSimulationStore } from '../state/useSaltSimulationStore'
 import { DEFAULT_CAMERA_TARGET, LAB_CAMERA_FOV, cameraPositionForAspect } from './sceneConfig'
+import { LAB_CAMERA_ADJUSTED } from '../lib/labTour'
 
 export function LaboratoryCamera() {
   const controlsRef = useRef<React.ComponentRef<typeof OrbitControls>>(null)
+  const orbitStart = useRef<Vector3 | null>(null)
   const cameraResetKey = useLabSceneStore((state) => state.cameraResetKey)
   const dragging = useLabSceneStore(
     (state) => state.draggingId !== null || state.pressedId !== null,
@@ -58,6 +60,7 @@ export function LaboratoryCamera() {
       const controls = controlsRef.current
       if (!controls?.enabled) return
       const command = (event as CustomEvent<unknown>).detail
+      const previousPosition = controls.object.position.clone()
       const offset = controls.object.position.clone().sub(controls.target)
       if (command === 'left' || command === 'right')
         offset.applyAxisAngle(new Vector3(0, 1, 0), command === 'left' ? 0.15 : -0.15)
@@ -66,6 +69,8 @@ export function LaboratoryCamera() {
       else return
       controls.object.position.copy(controls.target).add(offset)
       controls.update()
+      if (previousPosition.distanceTo(controls.object.position) > 0.06)
+        window.dispatchEvent(new Event(LAB_CAMERA_ADJUSTED))
     }
     window.addEventListener('lab-camera-command', handleCommand)
     return () => window.removeEventListener('lab-camera-command', handleCommand)
@@ -123,7 +128,20 @@ export function LaboratoryCamera() {
         maxPolarAngle={1.36}
         minAzimuthAngle={-1.5}
         maxAzimuthAngle={1.5}
-        onChange={constrainTarget}
+        onStart={() => {
+          orbitStart.current = controlsRef.current?.object.position.clone() ?? null
+        }}
+        onChange={() => {
+          constrainTarget()
+          const position = controlsRef.current?.object.position
+          if (position && orbitStart.current && orbitStart.current.distanceTo(position) > 0.06) {
+            orbitStart.current = null
+            window.dispatchEvent(new Event(LAB_CAMERA_ADJUSTED))
+          }
+        }}
+        onEnd={() => {
+          orbitStart.current = null
+        }}
       />
     </>
   )

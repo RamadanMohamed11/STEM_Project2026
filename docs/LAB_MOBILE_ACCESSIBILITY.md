@@ -12,6 +12,10 @@
 - `usePageVisibility` suspends both laboratory and molecular-view Canvas frame loops while hidden; laboratory physics receives the matching paused flag. Existing quantity/transfer controllers keep their visibility cleanup. Resuming does not restart the experiment.
 - `ScenePerformance` is development-only and reports actual R3F frames over two-second windows, draw calls and effective DPR. Hidden intervals are excluded. Existing adaptive DPR and instanced particle geometry are retained; no unmeasured geometry/LOD rewrite was added.
 
+## Lab tour
+
+The optional tour highlights the live Inventory and placement controls, then the 3D workbench for camera practice. The tip leaves the highlighted controls clickable and focuses them for keyboard users. The title appears immediately when reduced motion is enabled. Skip and replay leave the current experiment step in place.
+
 ## Verification and pending acceptance
 
 Automated evidence is recorded in `docs/TEST_RESULTS.md` and ignored `artifacts/l12-*` logs. Tests cover validated movement and undo, rejected missing/incompatible holders, no empty-mass measurement, instance-aware descriptions, visibility subscription cleanup, and a non-pointer salt flow through real transfers, loaded weighing, timed mixing and final inspection. These are model/DOM-render checks, not proof of native keyboard or touch usability.

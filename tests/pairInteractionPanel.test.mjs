@@ -17,7 +17,7 @@ test('contextual object interaction and selection-first guidance render from dom
       { useLabSceneStore: scene },
       { useSaltSimulationStore: science },
       { saltExperimentDefinition: definition },
-      { acknowledgeLabSafety },
+      { acknowledgeLabSafety, handlePhysicalInteraction },
     ] = await Promise.all([
       vite.ssrLoadModule('/src/features/simulations/components/PairInteractionPanel.tsx'),
       vite.ssrLoadModule('/src/features/simulations/components/ContextualInstruction.tsx'),
@@ -225,7 +225,11 @@ test('contextual object interaction and selection-first guidance render from dom
         () => {
           reset()
           const instruction = () =>
-            render(ContextualInstruction, { inventoryOpen: false, presentation: { inventory: [] } })
+            render(ContextualInstruction, {
+              inventoryOpen: false,
+              presentation: { inventory: [] },
+              onOpenBenchControls() {},
+            })
           assert.match(instruction(), /Confirm safety/)
           assert.match(instruction(), /Read the laboratory safety rules/)
           assert.doesNotMatch(render(LaboratoryInteractionCoach), /TILT|tilt/i)
@@ -240,7 +244,34 @@ test('contextual object interaction and selection-first guidance render from dom
           saltStage()
           assert.match(instruction(), /sodium chloride jar and spatula/)
           assert.doesNotMatch(instruction(), /TILT|tilt/i)
+          scene.setState({
+            placedIds: definition.availableInventory.filter((id) => id !== 'weighing-boat'),
+          })
+          assert.match(instruction(), /Use Inventory to add Weighing boat to the bench\./)
+          choose('sodium-chloride', 'spatula')
+          assert.match(render(), /Use Inventory to add Weighing boat to the bench\./)
+          scene.setState({ placedIds: definition.availableInventory })
+          assert.doesNotMatch(render(), /Use Inventory to add/)
+          complete('sodium-chloride', 'spatula', 5, 'NaCl', 'g')
+          complete('spatula', 'weighing-boat', 5, 'NaCl', 'g')
+          assert.equal(
+            handlePhysicalInteraction({
+              actorId: 'weighing-boat',
+              targetId: 'digital-balance',
+              gesture: 'release',
+            }),
+            true,
+          )
+          complete('weighing-boat', 'beaker', 5, 'NaCl', 'g')
+          assert.match(instruction(), /Open bench controls to stir/)
+          scene.setState({
+            placedIds: definition.availableInventory.filter((id) => id !== 'stirring-rod'),
+          })
+          assert.match(instruction(), /Open Inventory and add the Stirring rod/)
+          assert.doesNotMatch(instruction(), /Open bench controls to stir/)
+          scene.setState({ placedIds: definition.availableInventory })
           scene.setState({ draggingId: 'stirring-rod' })
+          assert.doesNotMatch(instruction(), /Open bench controls to stir/)
           assert.match(render(LaboratoryInteractionCoach), /draw complete circles/)
         },
       )

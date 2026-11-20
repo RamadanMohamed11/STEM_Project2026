@@ -14,7 +14,11 @@ import {
   toStageLabel,
   tutorMessages,
 } from '../src/features/ai/lib/aiTutorClient.ts'
-import { getSuggestedQuestions, summarizeLabState } from '../src/features/ai/lib/tutorContext.ts'
+import {
+  getSuggestedQuestions,
+  STEP_HELP_QUESTION,
+  summarizeLabState,
+} from '../src/features/ai/lib/tutorContext.ts'
 import { validateTutorRequest } from '../supabase/functions/ai-tutor/core.ts'
 
 const ev = (event) => `data: ${JSON.stringify(event)}\n\n`
@@ -226,6 +230,39 @@ test('lab state summary is short, readable and skips empty values', () => {
   )
 })
 
+test('step-help context keeps recent evidence ahead of long equipment lists and pauses guidance in Free mode', () => {
+  const state = {
+    stepTitle: 'Read the Meniscus',
+    stepInstruction: 'Set the viewing angle to eye level.',
+    statusNote: 'The cylinder is ready.',
+    stepNumber: 2,
+    totalSteps: 3,
+    completed: false,
+    placedEquipment: Array.from({ length: 40 }, (_, i) => `Test instrument ${i}`),
+    recordedReadings: ['Balance: 5.00 g'],
+    visibleReadings: ['Beaker: 0.0 mL'],
+    liquids: {},
+    substances: {},
+    measurements: {},
+  }
+  const guided = summarizeLabState({ ...state, mode: 'guided' })
+  assert.ok(guided.length <= AI_TUTOR_CLIENT_LIMITS.maxLabStateChars)
+  assert.match(guided, /^Step 2 of 3: Read the Meniscus\./)
+  assert.match(guided, /Current instruction: Set the viewing angle to eye level\./)
+  assert.match(guided, /Bench feedback: The cylinder is ready\./)
+  assert.match(guided, /Recently recorded: Balance: 5.00 g/)
+  assert.match(guided, /On-screen readings: Beaker: 0.0 mL/)
+  const free = summarizeLabState({ ...state, mode: 'free' })
+  assert.match(free, /^Free mode\. Guided steps are paused\./)
+  assert.doesNotMatch(free, /Read the Meniscus|Current instruction/)
+  const body = validateTutorRequest({
+    experimentId: 'exp-volume-002',
+    labState: guided,
+    messages: [{ role: 'user', content: STEP_HELP_QUESTION }],
+  })
+  assert.equal(body.ok, true)
+})
+
 test('experiment details renders the collapsible AI tutor panel', async () => {
   const vite = await createServer({
     server: { middlewareMode: true, hmr: false },
@@ -261,14 +298,14 @@ test('signed-in students see suggestions, a labelled input and send control', as
     )
     const { AuthContext } = await vite.ssrLoadModule('/src/features/auth/authContext.ts')
     const state = { status: 'authenticated', user: { id: 'u1', email: 's@example.test' } }
-    const render = (props) =>
+    const render = (props, authState = state) =>
       renderToStaticMarkup(
         React.createElement(
           MemoryRouter,
           null,
           React.createElement(
             AuthContext.Provider,
-            { value: { auth: {}, state } },
+            { value: { auth: {}, state: authState } },
             React.createElement(AiTutorPanel, {
               experimentId: 'exp-salt-water-001',
               experimentTitle: 'Dissolving Salt in Water',
@@ -288,6 +325,14 @@ test('signed-in students see suggestions, a labelled input and send control', as
     const page = await render({ variant: 'page' })
     assert.match(page, /aria-expanded="false"/)
     assert.match(page, /hidden=""/)
+    const stepHelp = { title: 'Read the Meniscus', instruction: 'Use eye level.' }
+    const guided = await render({ variant: 'overlay', stepHelp })
+    assert.match(guided, /Read the Meniscus/)
+    assert.match(guided, /Ask for a hint/)
+    const unavailable = await render({ variant: 'overlay', stepHelp }, { status: 'unavailable' })
+    assert.match(unavailable, /Use eye level\./)
+    assert.match(unavailable, /The AI tutor is not available/)
+    assert.doesNotMatch(unavailable, /Ask for a hint/)
   } finally {
     await vite.close()
   }

@@ -3,6 +3,8 @@ import { useLayoutEffect, useState, useSyncExternalStore, type ReactNode } from 
 import { Link } from 'react-router'
 import { LaboratoryCanvas } from './LaboratoryCanvas'
 import { LabOptionsMenu } from './LabOptionsMenu'
+import { LabTour } from './LabTour'
+import { Compass } from 'lucide-react'
 import { LabModeToggle, GogglesToggle, SafetyAlertToast } from './LabSafetyPanels'
 import { BenchLiquidsController } from '../three/BenchLiquidsController'
 import { useLabSafetyStore } from '../state/useLabSafetyStore'
@@ -31,10 +33,36 @@ import { BenchReadingActivity } from './BenchReadingActivity'
 import { useMeasurementLogStore } from '../state/useMeasurementLogStore'
 import { formatReading } from '../lib/measurementLog'
 import type { BenchAdapterDefinition } from '../lib/benchAdapter'
+import { LabTutorOverlay } from '@/features/ai/components/LabTutorOverlay'
+import { getSuggestedQuestions, summarizeLabState } from '@/features/ai/lib/tutorContext'
+import { getRecentTutorReadings } from '../lib/labTutorContext'
+import { useLabSceneStore } from '../state/useLabSceneStore'
+import { resolveEquipment } from '../three/sceneConfig'
 
 const serverRevision = () => 0
 const controlClass =
   'min-h-11 rounded-lg border border-white/30 bg-[#152b41] px-3 text-sm text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white disabled:opacity-40'
+
+function visibleBenchReadings(
+  readings: ReturnType<BenchAdapterSession['readings']>,
+  activity: ReturnType<BenchAdapterSession['activity']>,
+) {
+  return readings.filter(
+    (reading) =>
+      !['volume', 'burette'].includes(activity?.kind ?? '') || reading.id !== activity?.containerId,
+  )
+}
+
+function benchReadingText(
+  reading: ReturnType<BenchAdapterSession['readings']>[number],
+  flame: boolean,
+) {
+  return reading.unit === 'g'
+    ? `${reading.massG.toFixed(flame ? 3 : 2)} g`
+    : `${reading.volumeMl.toFixed(1)} mL`
+}
+
+const resumeHint = 'The bench no longer matches the saved step. Reset the experiment to continue.'
 
 /** Restore the original salt lease before any salt clocks/controllers mount. */
 export function SaltLaboratoryBoundary({ children }: { children: ReactNode }) {
@@ -146,9 +174,50 @@ function ActiveBenchLaboratory({
   const update = (patch: Partial<{ from: string; to: string; amount: string }>) =>
     setCustom({ from, to, amount, ...patch })
   const [optionsOpen, setOptionsOpen] = useState(false)
+  const [tutorOpen, setTutorOpen] = useState(false)
+  const [tourReplay, setTourReplay] = useState(0)
+  const tourAvailable = !development && !status.completed
+  const replayTour = () => {
+    setTutorOpen(false)
+    setTourReplay((replays) => replays + 1)
+  }
+  const tutorStep = !development && mode === 'guided' && !status.completed ? step : undefined
+  const getTutorLabState = () => {
+    if (!session.isActive()) return undefined
+    const current = session.status()
+    const currentStep = session.core.guidedSteps?.[current.stepIndex]
+    const currentReadings = session.readings()
+    const placed = useLabSceneStore.getState().placedIds
+    const activePour = useBenchLiquidsStore.getState().pour
+    return summarizeLabState({
+      mode: useLabSafetyStore.getState().mode,
+      stepTitle: currentStep?.title,
+      stepInstruction: current.resumeIssue ? resumeHint : currentStep?.instruction,
+      statusNote: activePour
+        ? 'A transfer is in progress. Wait for it to finish.'
+        : current.message,
+      stepNumber: Math.min(current.stepIndex + 1, current.totalSteps),
+      totalSteps: current.totalSteps,
+      completed: current.completed,
+      placedEquipment: placed.map(
+        (id) =>
+          currentReadings.find((reading) => reading.id === id)?.label ??
+          resolveEquipment(id)?.label ??
+          id,
+      ),
+      liquids: {},
+      substances: {},
+      measurements: {},
+      recordedReadings: getRecentTutorReadings(current.experimentId),
+      visibleReadings: visibleBenchReadings(currentReadings, session.activity())
+        .filter((reading) => placed.includes(reading.id))
+        .map((reading) => `${reading.label} ${benchReadingText(reading, !!session.adapter.flame)}`),
+    })
+  }
   return (
     <div
       data-lab-workspace
+      tabIndex={-1}
       className="relative flex h-dvh w-full flex-col overflow-hidden bg-[#0d1b2a] text-white"
       aria-label="Immersive laboratory workspace"
     >
@@ -162,6 +231,11 @@ function ActiveBenchLaboratory({
         <div className="hidden gap-2 sm:flex">
           <LabModeToggle />
           <GogglesToggle />
+          {tourAvailable && (
+            <button type="button" className={controlClass} onClick={replayTour}>
+              Replay tour
+            </button>
+          )}
         </div>
         <LabOptionsMenu
           open={optionsOpen}
@@ -172,7 +246,18 @@ function ActiveBenchLaboratory({
               <GogglesToggle />
             </div>
           }
-          actions={[]}
+          actions={
+            tourAvailable
+              ? [
+                  {
+                    id: 'tour',
+                    label: 'Replay tour',
+                    icon: <Compass size={18} aria-hidden="true" />,
+                    onSelect: replayTour,
+                  },
+                ]
+              : []
+          }
         />
       </header>
       {development && (
@@ -188,6 +273,12 @@ function ActiveBenchLaboratory({
           </button>
         </div>
       )}
+      <LabTour
+        key={tourReplay}
+        replay={tourReplay > 0}
+        available={tourAvailable}
+        suspended={optionsOpen || tutorOpen}
+      />
       <div className="relative min-h-0 flex-1">
         <p id="adapter-bench-description" className="sr-only">
           {readings
@@ -222,29 +313,30 @@ function ActiveBenchLaboratory({
         )}
         {status.resumeIssue && (
           <p role="alert" className="mt-2">
-            The bench no longer matches the saved step. Reset the experiment to continue.
+            {resumeHint}
           </p>
         )}
+        {tutorStep && (
+          <button
+            type="button"
+            className={controlClass + ' mt-2'}
+            aria-controls="lab-ai-tutor"
+            onClick={() => setTutorOpen(true)}
+          >
+            Help with this step
+          </button>
+        )}
         <dl className="my-2 flex flex-wrap gap-x-5 gap-y-1">
-          {readings
-            .filter(
-              (r) =>
-                !['volume', 'burette'].includes(activity?.kind ?? '') ||
-                r.id !== activity?.containerId,
-            )
-            .map((r) => (
-              <div key={r.id}>
-                <dt>{r.label}</dt>
-                <dd>
-                  <output aria-label={`${r.label} ${r.unit === 'g' ? 'mass' : 'volume'}`}>
-                    {r.unit === 'g'
-                      ? r.massG.toFixed(session?.adapter.flame ? 3 : 2)
-                      : r.volumeMl.toFixed(1)}{' '}
-                    {r.unit}
-                  </output>
-                </dd>
-              </div>
-            ))}
+          {visibleBenchReadings(readings, activity).map((r) => (
+            <div key={r.id}>
+              <dt>{r.label}</dt>
+              <dd>
+                <output aria-label={`${r.label} ${r.unit === 'g' ? 'mass' : 'volume'}`}>
+                  {benchReadingText(r, !!session.adapter.flame)}
+                </output>
+              </dd>
+            </div>
+          ))}
         </dl>
         {session.adapter.calorimetry && <CalorimetryControls session={session} />}
         {session.adapter.conductivity && <ConductivityControls session={session} />}
@@ -365,6 +457,23 @@ function ActiveBenchLaboratory({
           )}
         </nav>
       </section>
+      {!development && (
+        <LabTutorOverlay
+          open={tutorOpen}
+          onClose={() => setTutorOpen(false)}
+          experimentId={session.core.experimentId}
+          experimentTitle={session.core.title}
+          stage={tutorStep?.title}
+          suggestions={getSuggestedQuestions({ surface: 'lab', completed: status.completed })}
+          stepHelp={
+            tutorStep && {
+              title: tutorStep.title,
+              instruction: status.resumeIssue ? resumeHint : tutorStep.instruction,
+            }
+          }
+          getLabState={getTutorLabState}
+        />
+      )}
     </div>
   )
 }

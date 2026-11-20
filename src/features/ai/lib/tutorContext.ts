@@ -51,8 +51,11 @@ export function getSuggestedQuestions(context: TutorSurface): readonly string[] 
 }
 
 export interface LabStateInput {
+  mode?: 'guided' | 'free'
   stageTitle?: string
   stepTitle?: string
+  stepInstruction?: string
+  statusNote?: string
   stepNumber: number
   totalSteps: number
   completed: boolean
@@ -60,7 +63,12 @@ export interface LabStateInput {
   liquids: Readonly<Record<string, number>>
   substances: Readonly<Record<string, number>>
   measurements: Readonly<Record<string, number | null>>
+  recordedReadings?: readonly string[]
+  visibleReadings?: readonly string[]
 }
+
+export const STEP_HELP_QUESTION =
+  'What should I check in this step? Give me one hint based on my virtual lab setup and readings, and explain why it helps. Tell me if something is missing. Help me check my work without giving away an unrecorded measurement.'
 
 function humanize(key: string) {
   return key
@@ -81,14 +89,25 @@ export function summarizeLabState(input: LabStateInput) {
   parts.push(
     input.completed
       ? 'Experiment completed.'
-      : `Step ${input.stepNumber} of ${input.totalSteps}${input.stepTitle ? `: ${input.stepTitle}` : ''}.`,
+      : input.mode === 'free'
+        ? 'Free mode. Guided steps are paused.'
+        : `Step ${input.stepNumber} of ${input.totalSteps}${input.stepTitle ? `: ${input.stepTitle}` : ''}.`,
   )
-  if (input.stageTitle && !input.completed) parts.push(`Stage: ${input.stageTitle}.`)
+  if (!input.completed && input.mode !== 'free') {
+    if (input.stageTitle) parts.push(`Stage: ${input.stageTitle}.`)
+    if (input.stepInstruction)
+      parts.push(`Current instruction: ${oneLine(input.stepInstruction, 260)}`)
+  }
+  if (input.statusNote) parts.push(`Bench feedback: ${oneLine(input.statusNote, 180)}`)
+  if (input.recordedReadings?.length)
+    parts.push(`Recently recorded: ${oneLine(input.recordedReadings.join('; '), 170)}.`)
   parts.push(
     input.placedEquipment.length
-      ? `On the bench: ${input.placedEquipment.join(', ')}.`
+      ? `On the bench: ${oneLine(input.placedEquipment.join(', '), 190)}.`
       : 'No equipment on the bench yet.',
   )
+  if (input.visibleReadings?.length)
+    parts.push(`On-screen readings: ${oneLine(input.visibleReadings.join('; '), 200)}.`)
   const liquids = Object.entries(input.liquids).filter(([, ml]) => ml > 0)
   if (liquids.length)
     parts.push(`Water: ${liquids.map(([id, ml]) => `${humanize(id)} ${round(ml)} mL`).join(', ')}.`)

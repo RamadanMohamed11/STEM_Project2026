@@ -40,6 +40,7 @@ import { ContextualInstruction } from './ContextualInstruction'
 import { LabInventoryPanel } from './LabInventoryPanel'
 import { AccessibleBenchControls, BenchDescription } from './AccessibleBenchControls'
 import { BenchToolbar } from './BenchToolbar'
+import { LabTour } from './LabTour'
 import { ExperimentGuide } from './ExperimentGuide'
 import { ExperimentResults } from './ExperimentResults'
 import { undissolvedSaltG } from '../engine/saltExperiment'
@@ -52,9 +53,11 @@ import type { SimulationRegistration } from '../lib/simulationRegistry'
 import { getExperimentPaths } from '@/app/paths'
 import type { Experiment } from '@/types/experiment'
 import { LaboratoryHazards } from '@/features/safety/components/LaboratoryHazards'
-import { AiTutorPanel } from '@/features/ai/components/AiTutorPanel'
+import { LabTutorOverlay } from '@/features/ai/components/LabTutorOverlay'
 import { getSuggestedQuestions, summarizeLabState } from '@/features/ai/lib/tutorContext'
 import { getExperimentSessionSnapshot } from '../state/sessionSelectors'
+import { getSaltTransferSetupHint } from '../engine/materialTransfers'
+import { getRecentTutorReadings } from '../lib/labTutorContext'
 
 export function LaboratoryLayout({
   experiment,
@@ -66,6 +69,7 @@ export function LaboratoryLayout({
   const { definition, presentation } = simulation
   const paths = getExperimentPaths(experiment.id)
   const viewportRef = useRef<HTMLDivElement>(null)
+  const benchControlsRef = useRef<HTMLDetailsElement>(null)
   const [inventoryOpen, setInventoryOpen] = useState(false)
   const [optionsOpen, setOptionsOpen] = useState(false)
   const [guideOpen, setGuideOpen] = useState(false)
@@ -73,6 +77,7 @@ export function LaboratoryLayout({
   const [tutorOpen, setTutorOpen] = useState(false)
   const [measurementsExpanded, setMeasurementsExpanded] = useState(false)
   const [fullscreen, setFullscreen] = useState(false)
+  const [tourReplay, setTourReplay] = useState(0)
   const resetRevision = useSaltSimulationStore((state) => state.resetRevision)
   const workflow = useSaltSimulationStore((state) => state.workflow)
   const chemistry = useSaltSimulationStore((state) => state.experiment)
@@ -107,6 +112,16 @@ export function LaboratoryLayout({
   const logCount = useMeasurementLogStore((state) => state.rows.length)
   const mode = useLabSafetyStore((state) => state.mode)
   const guided = mode === 'guided'
+  const showStepActions =
+    !optionsOpen && !inventoryOpen && !guideOpen && !helpOpen && !workflow.completed
+  const showBenchControls = showStepActions && !tutorOpen
+
+  const openBenchControls = () => {
+    const panel = benchControlsRef.current
+    if (!panel) return
+    panel.open = true
+    panel.querySelector('summary')?.focus()
+  }
 
   // Effects are presentation-only. Stopping an animation cannot validate or
   // advance a scientific step: only state-verified semantic events can.
@@ -153,23 +168,50 @@ export function LaboratoryLayout({
   }
 
   const tutorStage = definition.stages[workflow.stageIndex]
+  function getSaltStepInstruction(step: (typeof definition.steps)[number], ids: readonly string[]) {
+    return step.id === 'measure-salt' || step.id === 'add-salt'
+      ? (getSaltTransferSetupHint(step.id, ids) ?? step.description)
+      : step.id === 'stir' && !ids.includes('stirring-rod')
+        ? 'Open Inventory and add the Stirring rod to the bench.'
+        : step.description
+  }
+
+  const tutorStep = guided && !workflow.completed ? definition.steps[workflow.stepIndex] : undefined
+  const toggleTutor = () => {
+    setTutorOpen(!tutorOpen)
+    setGuideOpen(false)
+    setInventoryOpen(false)
+    setHelpOpen(false)
+  }
   // Read lazily at send time so the tutor sees the latest bench state.
   const getTutorLabState = () => {
     const snapshot = getExperimentSessionSnapshot()
+    const step = definition.steps[snapshot.currentStepIndex]
+    const ids = snapshot.equipmentInstances.filter((item) => item.placed).map((item) => item.id)
+    const current = useSaltSimulationStore.getState()
     const titleOf = (id: string) =>
       presentation.inventory.find((item) => item.id === id)?.title ?? id
     return summarizeLabState({
+      mode: useLabSafetyStore.getState().mode,
       stageTitle: definition.stages[snapshot.currentStageIndex]?.title,
-      stepTitle: definition.steps[snapshot.currentStepIndex]?.title,
+      stepTitle: step?.title,
+      stepInstruction: step && getSaltStepInstruction(step, ids),
+      statusNote:
+        current.guidedResumeIssue && useLabSafetyStore.getState().mode === 'guided'
+          ? 'The bench no longer matches the saved step. Reset the experiment to continue.'
+          : current.transfer || current.livePour
+            ? 'A transfer is still in progress. Wait for it to finish before another action.'
+            : snapshot.validation?.stepId === step?.id && !snapshot.validation?.valid
+              ? snapshot.validation?.message
+              : undefined,
       stepNumber: Math.min(snapshot.currentStepIndex + 1, definition.steps.length),
       totalSteps: definition.steps.length,
       completed: snapshot.experimentCompleted,
-      placedEquipment: snapshot.equipmentInstances
-        .filter((item) => item.placed)
-        .map((item) => titleOf(item.id)),
+      placedEquipment: ids.map(titleOf),
       liquids: snapshot.containers,
       substances: snapshot.substances,
       measurements: snapshot.measurements,
+      recordedReadings: getRecentTutorReadings(definition.experimentId),
     })
   }
 
@@ -179,6 +221,7 @@ export function LaboratoryLayout({
       className="relative flex h-dvh w-full flex-col overflow-hidden bg-[#0d1b2a] text-white"
       aria-label="Immersive laboratory workspace"
       data-lab-workspace
+      tabIndex={-1}
     >
       <LaboratoryHazards experiment={experiment} workflow={workflow} />
       <header className="relative z-[25] flex h-[60px] shrink-0 items-center justify-between gap-2 border-b border-white/10 bg-[#0d1b2a] px-3 sm:z-30 sm:px-5">
@@ -258,12 +301,7 @@ export function LaboratoryLayout({
           </button>
           <button
             type="button"
-            onClick={() => {
-              setTutorOpen(!tutorOpen)
-              setGuideOpen(false)
-              setInventoryOpen(false)
-              setHelpOpen(false)
-            }}
+            onClick={toggleTutor}
             title="Ask the AI tutor"
             aria-label="Ask the AI tutor"
             aria-expanded={tutorOpen}
@@ -341,12 +379,7 @@ export function LaboratoryLayout({
                 label: 'Ask the AI tutor',
                 icon: <Sparkles size={18} />,
                 expanded: tutorOpen,
-                onSelect: () => {
-                  setTutorOpen(!tutorOpen)
-                  setGuideOpen(false)
-                  setInventoryOpen(false)
-                  setHelpOpen(false)
-                },
+                onSelect: toggleTutor,
               },
               {
                 id: 'data-log',
@@ -392,6 +425,15 @@ export function LaboratoryLayout({
 
       <GuidedWorkflowNotice onReset={onRestart} />
       <LabSessionRestoredNotice />
+      <LabTour
+        key={tourReplay}
+        replay={tourReplay > 0}
+        available={workflow.safetyAcknowledged && !workflow.completed}
+        suspended={optionsOpen || guideOpen || helpOpen || tutorOpen || transferActive}
+        hasInventory
+        inventoryOpen={inventoryOpen}
+        onCloseInventory={() => setInventoryOpen(false)}
+      />
 
       <div className="relative min-h-0 flex-1">
         <MaterialTransferController />
@@ -422,6 +464,7 @@ export function LaboratoryLayout({
         {!inventoryOpen && (
           <button
             type="button"
+            data-lab-tour="inventory"
             onClick={() => setInventoryOpen(true)}
             className="absolute left-3 top-4 z-20 flex items-center gap-1.5 rounded-xl border border-white/25 bg-[#0d1b2a]/90 px-3 py-2 text-xs font-semibold text-white shadow-lg sm:left-4"
           >
@@ -534,16 +577,13 @@ export function LaboratoryLayout({
             key={resetRevision}
             inventoryOpen={inventoryOpen}
             presentation={presentation}
+            onOpenBenchControls={showBenchControls ? openBenchControls : undefined}
+            onOpenStepHelp={showStepActions ? toggleTutor : undefined}
           />
         )}
         <BenchToolbar />
         <BenchDescription />
-        {!optionsOpen &&
-          !inventoryOpen &&
-          !guideOpen &&
-          !helpOpen &&
-          !tutorOpen &&
-          !workflow.completed && <AccessibleBenchControls />}
+        {showBenchControls && <AccessibleBenchControls panelRef={benchControlsRef} />}
 
         {guideOpen && (
           <aside
@@ -573,41 +613,28 @@ export function LaboratoryLayout({
           </aside>
         )}
 
-        {/* Kept mounted while hidden so the conversation survives closing the panel. */}
-        <aside
-          id="lab-ai-tutor"
-          aria-label="AI tutor"
-          hidden={!tutorOpen}
-          className="absolute inset-y-3 right-3 z-30 w-[min(380px,calc(100vw-24px))] overflow-hidden rounded-xl bg-white text-navy shadow-2xl sm:inset-y-4 sm:right-4"
-        >
-          <div className="flex h-full min-h-0 flex-col">
-            <div className="flex items-center justify-between border-b border-line bg-white px-3 py-2">
-              <span className="text-xs font-bold">AI tutor</span>
-              <button
-                type="button"
-                onClick={() => setTutorOpen(false)}
-                aria-label="Close AI tutor"
-                className="rounded-md p-2 hover:bg-canvas"
-              >
-                <X size={17} />
-              </button>
-            </div>
-            <div className="min-h-0 flex-1">
-              <AiTutorPanel
-                variant="overlay"
-                experimentId={experiment.id}
-                experimentTitle={experiment.title}
-                stage={tutorStage?.title}
-                suggestions={getSuggestedQuestions({
-                  surface: 'lab',
-                  stageId: tutorStage?.id,
-                  completed: workflow.completed,
-                })}
-                getLabState={getTutorLabState}
-              />
-            </div>
-          </div>
-        </aside>
+        <LabTutorOverlay
+          key={resetRevision}
+          open={tutorOpen}
+          onClose={() => setTutorOpen(false)}
+          experimentId={experiment.id}
+          experimentTitle={experiment.title}
+          stage={guided ? tutorStage?.title : undefined}
+          suggestions={getSuggestedQuestions({
+            surface: 'lab',
+            stageId: guided ? tutorStage?.id : undefined,
+            completed: workflow.completed,
+          })}
+          stepHelp={
+            tutorStep && {
+              title: tutorStep.title,
+              instruction: guidedResumeIssue
+                ? 'The bench no longer matches the saved step. Reset the experiment to continue.'
+                : getSaltStepInstruction(tutorStep, placedIds),
+            }
+          }
+          getLabState={getTutorLabState}
+        />
 
         {helpOpen && (
           <div className="absolute left-3 top-16 z-40 w-[min(340px,calc(100vw-24px))] sm:left-4">
@@ -625,6 +652,18 @@ export function LaboratoryLayout({
                   <X size={18} />
                 </button>
               </div>
+              {workflow.safetyAcknowledged && !workflow.completed && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setHelpOpen(false)
+                    setTourReplay((replays) => replays + 1)
+                  }}
+                  className="mt-2 min-h-11 rounded-lg border border-line px-3 text-xs font-semibold hover:bg-canvas focus-visible:outline-teal"
+                >
+                  Replay tour
+                </button>
+              )}
               <ul className="mt-3 space-y-2 text-xs leading-relaxed">
                 <li>
                   <strong>Click, then click a second object:</strong> select a pair. Ctrl / Command

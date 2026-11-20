@@ -10,6 +10,7 @@ import {
   X,
 } from 'lucide-react'
 import { saltExperimentDefinition } from '../data/saltExperimentDefinition'
+import { getSaltTransferSetupHint } from '../engine/materialTransfers'
 import { getContextualSafetyState, type SafetyWarningLevel } from '../lib/contextualSafety'
 import { semanticEventLabels } from '../lib/semanticFeedback'
 import { acknowledgeLabSafety } from '../state/directInteractions'
@@ -29,9 +30,13 @@ const HUD_SAFETY_ICONS: Readonly<Record<SafetyWarningLevel, typeof Info>> = {
 export function ContextualInstruction({
   inventoryOpen,
   presentation,
+  onOpenBenchControls,
+  onOpenStepHelp,
 }: {
   inventoryOpen: boolean
   presentation: LaboratoryPresentation
+  onOpenBenchControls?: () => void
+  onOpenStepHelp?: () => void
 }) {
   const [hintOpen, setHintOpen] = useState(false)
   const [safetyOpen, setSafetyOpen] = useState(false)
@@ -75,14 +80,31 @@ export function ContextualInstruction({
       ? 'Transfer cancelled. Delivered material is retained; wait for equipment to return safely.'
       : `Transferring ${transfer.amount} ${transfer.unit}. Follow progress in Object interaction; wait for safe return before another action.`
 
+  const setupHint =
+    guidance.stepId === 'measure-salt' || guidance.stepId === 'add-salt'
+      ? getSaltTransferSetupHint(guidance.stepId, placedIds)
+      : guidance.stepId === 'stir' && !placedIds.includes('stirring-rod')
+        ? 'Open Inventory and add the Stirring rod to the bench.'
+        : null
+  const showStirringShortcut =
+    guidance.stepId === 'stir' &&
+    placedIds.includes('stirring-rod') &&
+    placedIds.includes('beaker') &&
+    onOpenBenchControls &&
+    !draggingId &&
+    !placement &&
+    !transfer
   const interactionHint = transfer
     ? null
     : placement
       ? guidance.interactionHint
-      : transferStep
-        ? 'Click one object, then a second. In Object interaction, choose the direction and enter an amount; no modifier key is needed.'
-        : guidance.interactionHint
-  const showInteractionHint = Boolean(interactionHint && (selectedInteraction || hintOpen))
+      : (setupHint ??
+        (transferStep
+          ? 'Click one object, then a second. In Object interaction, choose the direction and enter an amount; no modifier key is needed.'
+          : guidance.interactionHint))
+  const showInteractionHint = Boolean(
+    interactionHint && (selectedInteraction || hintOpen || setupHint),
+  )
   const warning =
     validation && !validation.valid && validation.stepId === guidance.stepId
       ? validation.message
@@ -188,6 +210,28 @@ export function ContextualInstruction({
           </div>
         </div>
         <p className="mt-1 text-xs leading-[1.45] font-medium text-white/95">{instruction}</p>
+        <div className="flex flex-wrap gap-x-1">
+          {showStirringShortcut && (
+            <button
+              type="button"
+              aria-controls="bench-controls-panel"
+              onClick={onOpenBenchControls}
+              className="mt-1.5 flex min-h-11 items-center rounded-md px-2 text-xs font-semibold text-[#cde1f2] underline underline-offset-2 hover:bg-white/10 focus-visible:outline-teal-light"
+            >
+              Open bench controls to stir
+            </button>
+          )}
+          {onOpenStepHelp && !workflow.completed && !transfer && !placement && !draggingId && (
+            <button
+              type="button"
+              aria-controls="lab-ai-tutor"
+              onClick={onOpenStepHelp}
+              className="mt-1.5 min-h-11 rounded-md px-2 text-xs font-semibold text-[#cde1f2] underline underline-offset-2 hover:bg-white/10 focus-visible:outline-teal-light"
+            >
+              Help with this step
+            </button>
+          )}
+        </div>
         {safetyOpen && stepPrecaution && (
           <div
             role="status"

@@ -1,0 +1,22 @@
+.lab-tour-cutout {
+  border: 2px solid #76d6cf;
+  border-radius: 10px;
+  box-shadow:
+    0 0 0 3px rgb(118 214 207 / 22%),
+    0 0 0 200vmax rgb(6 18 32 / 70%);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .lab-tour-typed {
+    animation: lab-tour-reveal 340ms steps(16, end) both;
+  }
+}
+
+@keyframes lab-tour-reveal {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}

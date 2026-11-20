@@ -100,6 +100,20 @@ export const transferEquipment: Readonly<Record<string, EquipmentCapability>> = 
   'stirring-rod': { label: 'Stirring rod' },
 }
 
+export function getSaltTransferSetupHint(
+  step: 'measure-salt' | 'add-salt',
+  placedIds: readonly string[],
+): string | null {
+  const required =
+    step === 'add-salt'
+      ? ['weighing-boat', 'beaker', 'digital-balance']
+      : ['sodium-chloride', 'spatula', 'weighing-boat', 'digital-balance']
+  const missing = required.filter((id) => !placedIds.includes(id))
+  if (!missing.length) return null
+  const names = missing.map((id) => transferEquipment[id].label)
+  return `Use Inventory to add ${names.join(', ')} to the bench.`
+}
+
 export function sameTransferChemistry(a: SaltExperimentState, b: SaltExperimentState): boolean {
   return (
     !!a &&
@@ -287,11 +301,8 @@ function resolveRoute(
       reason = adding
         ? 'Weigh the required 5 g on the balance before adding salt.'
         : 'Scoop and deposit salt during the salt measurement step.'
-    const required = adding
-      ? ['weighing-boat', 'beaker', 'digital-balance']
-      : ['sodium-chloride', 'spatula', 'weighing-boat', 'digital-balance']
-    if (guided && !reason && !required.every((id) => placedIds.includes(id)))
-      reason = 'Place the salt jar, spatula, weighing boat and required balance on the bench.'
+    if (guided && !reason)
+      reason = getSaltTransferSetupHint(adding ? 'add-salt' : 'measure-salt', placedIds)
     if (
       !reason &&
       guided &&

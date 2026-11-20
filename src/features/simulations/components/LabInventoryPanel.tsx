@@ -102,8 +102,9 @@ export function LabInventoryPanel({
   return (
     <aside
       aria-label="Lab inventory"
+      data-lab-tour="inventory-panel"
       hidden={!open}
-      className="absolute inset-x-3 bottom-3 z-20 flex max-h-[62dvh] flex-col overflow-hidden rounded-2xl border border-white/25 bg-white/97 text-[#0d1b2a] shadow-2xl backdrop-blur-xl sm:inset-x-auto sm:bottom-4 sm:left-4 sm:top-4 sm:max-h-none sm:w-[min(400px,calc(100vw-32px))]"
+      className="absolute inset-x-3 bottom-3 z-[21] flex max-h-[62dvh] flex-col overflow-hidden rounded-2xl border border-white/25 bg-white/97 text-[#0d1b2a] shadow-2xl backdrop-blur-xl sm:inset-x-auto sm:bottom-4 sm:left-4 sm:top-4 sm:z-20 sm:max-h-none sm:w-[min(400px,calc(100vw-32px))]"
     >
       <header className="flex shrink-0 items-center justify-between border-b border-[#cde1f2] px-3 py-2.5">
         <div>
@@ -261,7 +262,10 @@ export function LabInventoryPanel({
             </div>
           </div>
 
-          <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-2.5 pb-2.5">
+          <div
+            data-lab-tour="inventory-list"
+            className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-2.5 pb-2.5"
+          >
             {visible.length === 0 ? (
               <p className="px-1 py-6 text-center text-xs text-[#3d5a80]">
                 No equipment or chemicals match these filters.
@@ -424,6 +428,7 @@ function InventoryCard({
       {onAdd && usable && (
         <button
           type="button"
+          data-lab-tour={entry.id === 'stirring-rod' ? 'add-tool' : undefined}
           disabled={disabled || !canAdd}
           onClick={() => onAdd(entry.id)}
           aria-label={
