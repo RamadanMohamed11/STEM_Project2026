@@ -10,7 +10,7 @@ import {
 } from './useSaltSimulationStore.ts'
 import { useParticleViewStore } from './useParticleViewStore.ts'
 import { useReactionEffectsStore } from './useReactionEffectsStore.ts'
-import { subscribeLabSessionReset } from './labSessionEvents.ts'
+import { hydrateSaltSession, subscribeLabSessionReset } from './labSessionEvents.ts'
 import {
   LAB_SESSION_VERSION,
   decodeLabSession,
@@ -64,6 +64,10 @@ export function captureLabSession(nowMs = Date.now()): LabSessionSnapshot {
 
 /** Restore durable fields only; store action functions and the workflow engine stay authoritative. */
 export function applyLabSession(snapshot: LabSessionSnapshot) {
+  hydrateSaltSession(() => applySnapshot(snapshot))
+}
+
+function applySnapshot(snapshot: LabSessionSnapshot) {
   const g = snapshot.salt
   const durableSalt = {
     experiment: g.experiment,
@@ -212,7 +216,7 @@ export function createLabSessionPersistence(options: Options) {
       } else {
         remove()
         // A malformed/obsolete slot is never partially hydrated.
-        salt.getState().reset()
+        hydrateSaltSession(() => salt.getState().reset())
         scene.getState().resetEquipment()
         bench.getState().reset()
         safety.setState({ experimentId, mode: 'guided', mistakes: [], alert: null })

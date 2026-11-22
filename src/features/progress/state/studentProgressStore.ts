@@ -1,4 +1,5 @@
-import { useSyncExternalStore } from 'react'
+import { useMemo, useSyncExternalStore } from 'react'
+import { egyptianCurriculum } from '../../curriculum/data/egyptianCurriculum.ts'
 import { mockExperiments as defaultCatalogExperiments } from '../../experiments/data/mockExperiments.ts'
 import type { AssessmentResultRecord } from '../../../types/assessment.ts'
 import type { Experiment } from '../../../types/experiment.ts'
@@ -21,6 +22,11 @@ import {
   resolveSimulation,
 } from '../../simulations/lib/simulationRegistry.ts'
 import { useSaltSimulationStore } from '../../simulations/state/useSaltSimulationStore.ts'
+import {
+  isHydratingSaltSession,
+  subscribeBenchMilestone,
+  subscribeSaltSessionHydrated,
+} from '../../simulations/state/labSessionEvents.ts'
 import {
   createLocalProgressRepository,
   type ProgressStorageAdapter,
@@ -323,6 +329,7 @@ export function applyQuizResultToEnvelope(
 export interface BuildProgressOverviewOptions {
   catalog?: readonly Experiment[]
   liveInMemoryExperimentIds?: ReadonlySet<string>
+  canResumeBench?: (experiment: Experiment) => boolean
   storageHealthy?: boolean
   validationIssues?: readonly ProgressValidationIssue[]
   source?: ProgressSource
@@ -395,7 +402,7 @@ export function buildStudentProgressOverview(
       'Start Experiment'
 
     if (progress.experimentStatus === 'in-progress') {
-      if (liveInMemoryIds.has(experiment.id)) {
+      if (liveInMemoryIds.has(experiment.id) || (generic && options.canResumeBench?.(experiment))) {
         resumeMode = 'continue-live-session'
         primaryActionLabel = 'Continue'
       } else {
@@ -515,6 +522,10 @@ export function getStudentProgressEnvelope(): StudentProgressStoreEnvelope {
   return currentEnvelope
 }
 
+export function getStudentProgressAccountId(): string | null {
+  return account?.userId ?? null
+}
+
 export function getStudentProgressOverview(): StudentProgressOverview {
   if (!cachedOverviewSnapshot) {
     cachedOverviewSnapshot = buildStudentProgressOverview(currentEnvelope, {
@@ -580,11 +591,27 @@ export function subscribeStudentProgress(listener: () => void): () => void {
   }
 }
 
-export function useStudentProgressOverview(): StudentProgressOverview {
-  return useSyncExternalStore(
+export function useStudentProgressOverview(
+  catalog: readonly Experiment[],
+  canResumeBench: (experiment: Experiment) => boolean,
+): StudentProgressOverview {
+  const snapshot = useSyncExternalStore(
     subscribeStudentProgress,
     getStudentProgressOverview,
     getStudentProgressOverview,
+  )
+  return useMemo(
+    () => buildStudentProgressOverview(getStudentProgressEnvelope(), {
+      catalog,
+      canResumeBench,
+      liveInMemoryExperimentIds: getLiveInMemoryExperimentIds(),
+      storageHealthy: snapshot.storageHealthy,
+      validationIssues: snapshot.validationIssues,
+      source: snapshot.source,
+      syncStatus: snapshot.syncStatus,
+      syncMessage: snapshot.syncMessage,
+    }),
+    [catalog, canResumeBench, snapshot],
   )
 }
 
@@ -809,6 +836,27 @@ function captureCurrentSimulationMilestoneTuple(): SimulationMilestoneTuple {
 
 let lastObservedSimMilestone: SimulationMilestoneTuple = captureCurrentSimulationMilestoneTuple()
 
+subscribeSaltSessionHydrated(notifyListeners)
+
+subscribeBenchMilestone(({ core, steps, completed, kind }) => {
+  const experiment = egyptianCurriculum.experiments.find(({ id }) => id === core.experimentId)
+  const registered = resolveBenchSimulation(experiment)
+  // Development checks can share experiment IDs with the production adapter.
+  if (registered?.core.id !== core.id || registered.core.version !== core.version) return
+  recordSimulationMilestoneProgress({
+    experimentId: core.experimentId,
+    experimentTitle: core.title,
+    definitionVersion: core.version,
+    resetRevision: 0,
+    safetyAcknowledged: steps > 0,
+    stepIndex: steps,
+    currentStepId: core.guidedSteps?.[steps]?.id ?? null,
+    currentStepTitle: core.guidedSteps?.[steps - 1]?.title,
+    totalSteps: core.guidedSteps?.length ?? 0,
+    completed,
+  }, { isResetEvent: kind === 'reset' })
+})
+
 useSaltSimulationStore.subscribe((state) => {
   const prev = lastObservedSimMilestone
   const next: SimulationMilestoneTuple = {
@@ -833,6 +881,7 @@ useSaltSimulationStore.subscribe((state) => {
   }
 
   lastObservedSimMilestone = next
+  if (isHydratingSaltSession()) return
 
   const experimentObj = defaultCatalogExperiments.find(
     (item) => item.id === state.activeExperimentId,

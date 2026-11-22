@@ -17,6 +17,8 @@ Each instrument has **Record measurement**, which adds a row: time since the log
 
 ## Data log
 
+From **Experiment Results**, choose **Print Summary** to print or save a PDF using the browser. The summary includes readings and observations from the matching lab session. It shows the current completion status and distinguishes simulation readings from entries in the data log. The option appears after data is available or the experiment is completed.
+
 - The toolbar button (clipboard icon) opens the **Data log** panel. It has:
   - the stopwatch;
   - **Record temperature every 5 s** of a chosen vessel (a thermometer left in while heating);

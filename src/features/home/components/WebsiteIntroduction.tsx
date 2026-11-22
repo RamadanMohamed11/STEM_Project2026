@@ -1,4 +1,5 @@
 import { BookOpenText, FlaskConical, ListChecks } from 'lucide-react'
+import { useScrollReveal } from '@/hooks/useScrollReveal'
 
 const features = [
   {
@@ -19,14 +20,16 @@ const features = [
 ]
 
 export function WebsiteIntroduction() {
+  const featuresRef = useScrollReveal<HTMLUListElement>()
+
   return (
     <section aria-labelledby="intro-heading" className="@container">
       <h2 id="intro-heading" className="text-2xl font-bold tracking-tight text-navy sm:text-3xl">
         What You Can Do
       </h2>
-      <ul className="mt-6 grid gap-6 @min-[40rem]:grid-cols-3 @min-[40rem]:gap-8">
+      <ul ref={featuresRef} className="mt-6 grid gap-6 @min-[40rem]:grid-cols-3 @min-[40rem]:gap-8">
         {features.map(({ title, description, icon: Icon }) => (
-          <li key={title} className="flex items-start gap-3">
+          <li key={title} data-scroll-reveal className="flex items-start gap-3">
             <span className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-teal-soft text-teal-dark">
               <Icon size={22} aria-hidden="true" />
             </span>

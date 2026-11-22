@@ -1,10 +1,11 @@
 import { useAuth } from './authContext'
-import { useNavigate } from 'react-router'
+import { useLocation, useNavigate } from 'react-router'
 import { useRef, useState, type FocusEvent, type FormEvent } from 'react'
 import { Link } from 'react-router'
 import { routePaths } from '@/app/paths'
 import type { LoginErrors, LoginValues } from './types'
 import { validateLogin } from './validation'
+import { getLoginDestination } from './loginDestination'
 
 function readValues(form: HTMLFormElement): LoginValues {
   const data = new FormData(form)
@@ -25,6 +26,7 @@ const fieldClass =
 export function LoginForm() {
   const { auth, state } = useAuth()
   const navigate = useNavigate()
+  const location = useLocation()
   const [pending, setPending] = useState(false)
   const [requestError, setRequestError] = useState('')
   const [errors, setErrors] = useState<LoginErrors>({})
@@ -51,7 +53,7 @@ export function LoginForm() {
     setRequestError('')
     try {
       await auth.signIn(readValues(form))
-      navigate(routePaths.safety, { replace: true })
+      navigate(getLoginDestination(location.state), { replace: true })
     } catch {
       setRequestError(
         state.status === 'unavailable'

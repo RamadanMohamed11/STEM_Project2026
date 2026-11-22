@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import type {
   AssessmentResultRecord,
   ExperimentAssessmentDefinition,
@@ -6,10 +6,8 @@ import type {
 } from '../../../types/assessment.ts'
 import { gradeAssessment } from '../lib/assessmentGrading.ts'
 import { getOrderedAssessmentQuestions } from '../lib/assessmentSelectors.ts'
-import {
-  clearLatestAssessmentResult,
-  setLatestAssessmentResult,
-} from './assessmentResultsStore.ts'
+import { clearLatestAssessmentResult, setLatestAssessmentResult } from './assessmentResultsStore.ts'
+import { clearQuizDraft, readQuizDraft, saveQuizDraft } from './quizDraftStorage.ts'
 
 export interface QuizSessionInternalState {
   attemptId: string
@@ -25,14 +23,11 @@ export interface QuizSessionInternalState {
   submissionError: string | null
 }
 
-export function buildAttemptId(
-  assessment: Pick<ExperimentAssessmentDefinition, 'id' | 'version'> | undefined,
-  attemptNumber: number,
-): string {
-  if (!assessment) {
-    return `attempt-unassigned-${attemptNumber}`
-  }
-  return `attempt-${assessment.id}-v${assessment.version}-${attemptNumber}`
+function createAttemptId(): string {
+  // The attempt number starts over after navigation and cannot identify a saved attempt.
+  const bytes = crypto.getRandomValues(new Uint8Array(16))
+  const id = Array.from(bytes, (byte) => byte.toString(16).padStart(2, '0')).join('')
+  return `attempt-${id}`
 }
 
 export function createInitialQuizSessionState(
@@ -40,7 +35,7 @@ export function createInitialQuizSessionState(
   attemptNumber = 1,
 ): QuizSessionInternalState {
   return {
-    attemptId: buildAttemptId(assessment, attemptNumber),
+    attemptId: createAttemptId(),
     attemptNumber,
     assessmentId: assessment?.id ?? null,
     assessmentVersion: assessment?.version ?? null,
@@ -127,10 +122,6 @@ export function confirmQuizSubmission(
     }
   }
 
-  if (assessment?.experimentId) {
-    setLatestAssessmentResult(assessment.experimentId, outcome.result)
-  }
-
   return {
     ...state,
     status: 'submitted',
@@ -200,9 +191,6 @@ export function retakeQuizSession(
   state: QuizSessionInternalState,
   assessment: ExperimentAssessmentDefinition | undefined,
 ): QuizSessionInternalState {
-  if (assessment?.experimentId) {
-    clearLatestAssessmentResult(assessment.experimentId)
-  }
   return createInitialQuizSessionState(assessment, state.attemptNumber + 1)
 }
 
@@ -243,6 +231,7 @@ export interface QuizState {
 
 export interface UseQuizStateOptions {
   onSubmitted?: (result: AssessmentResultRecord) => void
+  draftKey?: string
 }
 
 /**
@@ -260,9 +249,19 @@ export function useQuizState(
     [assessment],
   )
 
-  const [session, setSession] = useState<QuizSessionInternalState>(() =>
-    createInitialQuizSessionState(assessment, 1),
-  )
+  const draftKey = options?.draftKey
+  const [session, setSession] = useState<QuizSessionInternalState>(() => {
+    const fresh = createInitialQuizSessionState(assessment)
+    const draft = draftKey && assessment && readQuizDraft(draftKey, assessment, questions)
+    return draft ? { ...fresh, ...draft } : fresh
+  })
+  const savedAttemptId = useRef<string | null>(null)
+  const { answers, currentQuestionIndex, status } = session
+
+  useEffect(() => {
+    if (draftKey && assessment && status === 'in-progress')
+      saveQuizDraft(draftKey, assessment, questions, { answers, currentQuestionIndex })
+  }, [answers, assessment, currentQuestionIndex, draftKey, questions, status])
 
   const totalCount = questions.length
   const currentQuestion =
@@ -275,12 +274,10 @@ export function useQuizState(
   }, [questions, session.answers])
 
   const unansweredCount = Math.max(0, totalCount - answeredCount)
-  const progressPercent =
-    totalCount > 0 ? Math.round((answeredCount / totalCount) * 100) : 0
+  const progressPercent = totalCount > 0 ? Math.round((answeredCount / totalCount) * 100) : 0
 
   const isFirstQuestion = session.currentQuestionIndex === 0
-  const isLastQuestion =
-    totalCount > 0 && session.currentQuestionIndex === totalCount - 1
+  const isLastQuestion = totalCount > 0 && session.currentQuestionIndex === totalCount - 1
 
   const selectOption = (questionId: string, optionId: string) => {
     setSession((prev) => selectQuizOption(prev, questionId, optionId))
@@ -359,18 +356,27 @@ export function useQuizState(
     }))
   }
 
-  const requestSubmitQuiz = () => {
-    setSession((prev) => requestQuizSubmission(prev, assessment))
+  const submit = (
+    transition: typeof confirmQuizSubmission,
+    onSubmitted?: UseQuizStateOptions['onSubmitted'],
+  ) => {
+    if (savedAttemptId.current === session.attemptId) return
+
+    const next = transition(session, assessment)
+    setSession(next)
+    const result = next.submittedResult
+    if (result) {
+      savedAttemptId.current = result.attemptId
+      clearQuizDraft(draftKey)
+      setLatestAssessmentResult(result.experimentId, result)
+      onSubmitted?.(result)
+    }
   }
 
+  const requestSubmitQuiz = () => submit(requestQuizSubmission)
+
   const confirmSubmitQuiz = () => {
-    setSession((prev) => {
-      const next = confirmQuizSubmission(prev, assessment)
-      if (next.status === 'submitted' && next.submittedResult && next.submittedResult !== prev.submittedResult) {
-        options?.onSubmitted?.(next.submittedResult)
-      }
-      return next
-    })
+    submit(confirmQuizSubmission, options?.onSubmitted)
   }
 
   const cancelSubmitConfirmation = () => {
@@ -378,7 +384,9 @@ export function useQuizState(
   }
 
   const retakeQuiz = () => {
-    setSession((prev) => retakeQuizSession(prev, assessment))
+    clearQuizDraft(draftKey)
+    if (assessment?.experimentId) clearLatestAssessmentResult(assessment.experimentId)
+    setSession(retakeQuizSession(session, assessment))
   }
 
   return {

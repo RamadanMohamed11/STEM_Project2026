@@ -1,3 +1,4 @@
+import { createSharedRequest } from '../../../lib/supabase/sharedRequest.ts'
 import type {
   CurriculumData,
   Grade,
@@ -261,6 +262,10 @@ export function mapLessonExperimentRow(
  */
 let activeManagedCurriculumState: AdminCurriculumState | null = null
 const listeners = new Set<() => void>()
+const sharePublishedCurriculumLoad = createSharedRequest<
+  SupabaseLikeClient,
+  AdminCurriculumState | null
+>()
 
 export function getActiveManagedCurriculumState(): AdminCurriculumState | null {
   return activeManagedCurriculumState
@@ -511,60 +516,64 @@ export function createSupabaseCurriculumRepository(
       }
     },
 
-    async loadPublishedStudentState() {
-      try {
-        const [gradesRes, termsRes, unitsRes, lessonsRes, linksRes] = await Promise.all([
-          selectTableRows<CurriculumGradeRow>(client, 'curriculum_grades', 'sort_order'),
-          selectTableRows<CurriculumTermRow>(client, 'curriculum_terms', 'sort_order'),
-          selectTableRows<CurriculumUnitRow>(client, 'curriculum_units', 'sort_order'),
-          selectTableRows<CurriculumLessonRow>(client, 'curriculum_lessons', 'sort_order'),
-          selectTableRows<CurriculumLessonExperimentRow>(
-            client,
-            'curriculum_lesson_experiments',
-            'sort_order',
-          ),
-        ])
+    loadPublishedStudentState: () =>
+      sharePublishedCurriculumLoad(client, async () => {
+        const stateAtStart = activeManagedCurriculumState
+        try {
+          const [gradesRes, termsRes, unitsRes, lessonsRes, linksRes] = await Promise.all([
+            selectTableRows<CurriculumGradeRow>(client, 'curriculum_grades', 'sort_order'),
+            selectTableRows<CurriculumTermRow>(client, 'curriculum_terms', 'sort_order'),
+            selectTableRows<CurriculumUnitRow>(client, 'curriculum_units', 'sort_order'),
+            selectTableRows<CurriculumLessonRow>(client, 'curriculum_lessons', 'sort_order'),
+            selectTableRows<CurriculumLessonExperimentRow>(
+              client,
+              'curriculum_lesson_experiments',
+              'sort_order',
+            ),
+          ])
 
-        if (
-          gradesRes.error ||
-          termsRes.error ||
-          unitsRes.error ||
-          lessonsRes.error ||
-          linksRes.error
-        ) {
+          if (
+            gradesRes.error ||
+            termsRes.error ||
+            unitsRes.error ||
+            lessonsRes.error ||
+            linksRes.error
+          ) {
+            return null
+          }
+
+          const units = sortManagedUnits((unitsRes.data ?? []).map(mapUnitRow)).filter(
+            (unit) => unit.publicationStatus === 'published',
+          )
+          if (units.length === 0) {
+            return null
+          }
+
+          const publishedState = createInitialAdminCurriculumState({
+            grades:
+              gradesRes.data && gradesRes.data.length > 0
+                ? gradesRes.data.map(mapGradeRow)
+                : sampleCurriculum.grades,
+            terms:
+              termsRes.data && termsRes.data.length > 0
+                ? termsRes.data.map(mapTermRow)
+                : sampleCurriculum.terms,
+            units,
+            lessons: sortManagedLessons((lessonsRes.data ?? []).map(mapLessonRow)).filter(
+              (lesson) => lesson.publicationStatus === 'published',
+            ),
+            lessonExperiments: (linksRes.data ?? []).map(mapLessonExperimentRow),
+            experiments: sampleCurriculum.experiments,
+          })
+
+          // An admin load or edit may already have published a newer shared snapshot.
+          if (activeManagedCurriculumState === stateAtStart)
+            setActiveManagedCurriculumState(publishedState)
+          return publishedState
+        } catch {
           return null
         }
-
-        const units = sortManagedUnits((unitsRes.data ?? []).map(mapUnitRow)).filter(
-          (unit) => unit.publicationStatus === 'published',
-        )
-        if (units.length === 0) {
-          return null
-        }
-
-        const publishedState = createInitialAdminCurriculumState({
-          grades:
-            gradesRes.data && gradesRes.data.length > 0
-              ? gradesRes.data.map(mapGradeRow)
-              : sampleCurriculum.grades,
-          terms:
-            termsRes.data && termsRes.data.length > 0
-              ? termsRes.data.map(mapTermRow)
-              : sampleCurriculum.terms,
-          units,
-          lessons: sortManagedLessons((lessonsRes.data ?? []).map(mapLessonRow)).filter(
-            (lesson) => lesson.publicationStatus === 'published',
-          ),
-          lessonExperiments: (linksRes.data ?? []).map(mapLessonExperimentRow),
-          experiments: sampleCurriculum.experiments,
-        })
-
-        setActiveManagedCurriculumState(publishedState)
-        return publishedState
-      } catch {
-        return null
-      }
-    },
+      }),
 
     async createUnit(state, input, authState) {
       const validated = createCurriculumUnit(state, input, authState)

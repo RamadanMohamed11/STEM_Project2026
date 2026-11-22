@@ -1,0 +1,198 @@
+.home-preview-indicator {
+  --preview-gap: 0.5rem;
+  position: absolute;
+  inset-block-end: 3px;
+  inset-inline-start: 0;
+  inline-size: calc((100% - 2 * var(--preview-gap)) / 3);
+  transform: translateX(calc(var(--preview-index, 0) * (100% + var(--preview-gap))));
+}
+
+.home-preview-indicator::after {
+  display: block;
+  inline-size: 46%;
+  block-size: 3px;
+  margin-inline: auto;
+  border-radius: 9999px;
+  background: var(--color-teal-light);
+  content: '';
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .site-route-content {
+    animation: site-route-arrival 300ms ease-out;
+  }
+
+  .motion-page-header > div:first-child > * {
+    animation: site-rise 520ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  .motion-page-header > div:first-child > h1 {
+    animation-delay: 55ms;
+  }
+
+  .motion-page-header > div:first-child > h1 + p {
+    animation-delay: 110ms;
+  }
+
+  .home-hero .home-hero-kicker,
+  .home-hero .home-hero-description,
+  .home-hero .home-hero-actions {
+    animation: site-rise 680ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  .home-hero-title {
+    animation: home-title-arrival 780ms cubic-bezier(0.22, 1, 0.36, 1) 75ms both;
+  }
+
+  .home-hero .home-hero-description {
+    animation-delay: 155ms;
+  }
+
+  .home-hero .home-hero-actions {
+    animation-delay: 230ms;
+  }
+
+  .home-hero-media {
+    animation: home-media-arrival 820ms cubic-bezier(0.22, 1, 0.36, 1) 95ms both;
+  }
+
+  .home-preview-image {
+    animation: preview-image-arrival 520ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  .home-preview-shine {
+    background: linear-gradient(
+      110deg,
+      transparent 35%,
+      rgb(194 254 248 / 45%) 50%,
+      transparent 65%
+    );
+    animation: preview-sweep 700ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  .home-preview-indicator {
+    transition: transform 420ms cubic-bezier(0.2, 0.75, 0.23, 1.1);
+  }
+
+  .home-preview-caption,
+  .motion-stage-header {
+    animation: site-rise 430ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  [data-scroll-reveal][data-revealed] {
+    animation: scroll-card-arrival 650ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  @media (min-width: 640px) {
+    [data-scroll-reveal][data-revealed]:nth-child(3n + 2) {
+      animation-delay: 65ms;
+    }
+
+    [data-scroll-reveal][data-revealed]:nth-child(3n + 3) {
+      animation-delay: 130ms;
+    }
+  }
+
+  .home-hero-actions:focus-within,
+  [data-scroll-reveal][data-revealed]:focus-within {
+    animation: none;
+  }
+
+  @supports (interpolate-size: allow-keywords) and selector(details::details-content) {
+    .motion-unit {
+      interpolate-size: allow-keywords;
+    }
+
+    .motion-unit::details-content {
+      block-size: 0;
+      overflow: clip;
+      opacity: 0;
+      transition:
+        block-size 360ms cubic-bezier(0.22, 1, 0.36, 1),
+        opacity 230ms ease-out,
+        content-visibility 360ms allow-discrete;
+    }
+
+    .motion-unit[open]::details-content {
+      block-size: auto;
+      opacity: 1;
+    }
+  }
+}
+
+@keyframes site-route-arrival {
+  from {
+    opacity: 0.78;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes site-rise {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes home-title-arrival {
+  from {
+    opacity: 0;
+    clip-path: inset(0 0 70% 0);
+    transform: translateY(24px);
+  }
+  to {
+    opacity: 1;
+    clip-path: inset(0);
+    transform: none;
+  }
+}
+
+@keyframes home-media-arrival {
+  from {
+    opacity: 0.25;
+    transform: translateX(24px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes preview-image-arrival {
+  from {
+    opacity: 0.55;
+    transform: scale(1.055);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes preview-sweep {
+  from {
+    opacity: 0.7;
+    transform: translateX(-95%);
+  }
+  to {
+    opacity: 0;
+    transform: translateX(95%);
+  }
+}
+
+@keyframes scroll-card-arrival {
+  from {
+    opacity: 0.38;
+    transform: translateY(28px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}

@@ -1,4 +1,4 @@
-import { useId, useState, type KeyboardEvent } from 'react'
+import { useId, useState, type CSSProperties, type KeyboardEvent } from 'react'
 import { FlaskConical, Gauge, Layers3 } from 'lucide-react'
 import { labPreviews, type LabPreviewId } from '@/features/home/data/labPreviews'
 
@@ -37,7 +37,7 @@ export function ChemistryHeroBanner() {
   return (
     <figure
       aria-label="3D lab preview"
-      className="flex h-full flex-col justify-center gap-4 bg-gradient-to-br from-navy to-teal p-4 text-white sm:p-6 lg:p-5 xl:p-6"
+      className="home-hero-media flex h-full flex-col justify-center gap-4 bg-gradient-to-br from-navy to-teal p-4 text-white sm:p-6 lg:p-5 xl:p-6"
     >
       <div className="flex items-center justify-between gap-3 text-xs">
         <p className="font-semibold tracking-wide">Inside the Virtual Lab</p>
@@ -68,13 +68,20 @@ export function ChemistryHeroBanner() {
               alt={preview.alt}
               decoding="async"
               fetchPriority={preview.id === 'lab' ? 'high' : 'auto'}
-              className="h-full w-full object-cover animate-section-enter"
+              className={`h-full w-full object-cover ${loading ? '' : 'home-preview-image'}`}
               onError={() =>
                 setFailedImages((ids) => (ids.includes(preview.id) ? ids : [...ids, preview.id]))
               }
               onLoad={() =>
                 setLoadedImages((ids) => (ids.includes(preview.id) ? ids : [...ids, preview.id]))
               }
+            />
+          )}
+          {!loading && !unavailable && (
+            <span
+              key={`light-${preview.id}`}
+              aria-hidden="true"
+              className="home-preview-shine pointer-events-none absolute inset-0"
             />
           )}
           {loading && (
@@ -92,8 +99,10 @@ export function ChemistryHeroBanner() {
         role="group"
         aria-label="Choose a lab preview"
         onKeyDown={movePreview}
-        className="grid grid-cols-3 gap-2"
+        className="relative grid grid-cols-3 gap-2"
+        style={{ '--preview-index': labPreviews.indexOf(preview) } as CSSProperties}
       >
+        <span aria-hidden="true" className="home-preview-indicator pointer-events-none z-20" />
         {labPreviews.map((item) => {
           const Icon = previewIcons[item.id]
           const selected = selectedId === item.id
@@ -104,7 +113,7 @@ export function ChemistryHeroBanner() {
               aria-pressed={selected}
               aria-controls={panelId}
               onClick={() => setSelectedId(item.id)}
-              className={`flex min-h-14 min-w-0 flex-col items-center justify-center gap-1 rounded-lg border px-1 py-2 text-xs font-semibold transition-colors focus-visible:outline-3 focus-visible:outline-teal-light focus-visible:outline-offset-2 ${selected ? 'border-white bg-white text-navy' : 'border-white/50 bg-white/5 text-white hover:bg-white/15'}`}
+              className={`relative z-10 flex min-h-14 min-w-0 flex-col items-center justify-center gap-1 rounded-lg border px-1 py-2 text-xs font-semibold transition-colors focus-visible:outline-3 focus-visible:outline-teal-light focus-visible:outline-offset-2 ${selected ? 'border-white bg-white text-navy' : 'border-white/50 bg-white/5 text-white hover:bg-white/15'}`}
             >
               <Icon size={17} aria-hidden="true" />
               {item.label}
@@ -115,7 +124,9 @@ export function ChemistryHeroBanner() {
 
       <figcaption className="text-xs leading-relaxed text-white/85">
         <span aria-live="polite" aria-atomic="true" className="block min-h-10">
-          {unavailable ? 'This preview image could not be loaded.' : preview.caption}
+          <span className="home-preview-caption inline-block" key={preview.id}>
+            {unavailable ? 'This preview image could not be loaded.' : preview.caption}
+          </span>
         </span>
         <span className="mt-1 block text-white/70">Images from the salt-dissolution demo.</span>
       </figcaption>

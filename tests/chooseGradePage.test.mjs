@@ -60,7 +60,8 @@ test('choose grade page renders all three secondary grades with accessible selec
     )
 
     // The shared grade selection works; academic content remains draft.
-    assert.ok(markup.includes('Curriculum preview · Term details coming soon'), 'Preview status pill')
+    assert.match(markup, /Demonstration curriculum/)
+    assert.doesNotMatch(markup, /Term details coming soon/i)
 
     // Radiogroup landmark
     assert.ok(markup.includes('role="radiogroup"'), 'Radiogroup role')

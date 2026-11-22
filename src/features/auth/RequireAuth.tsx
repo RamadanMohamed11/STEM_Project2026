@@ -16,6 +16,12 @@ export function RequireAuth() {
       </AuthFeedback>
     )
   if (state.status !== 'authenticated')
-    return <Navigate to={routePaths.login} state={{ returnTo: location.pathname }} replace />
+    return (
+      <Navigate
+        to={routePaths.login}
+        state={{ returnTo: location.pathname + location.search + location.hash }}
+        replace
+      />
+    )
   return <Outlet />
 }

@@ -13,23 +13,22 @@ export function GradeSelectionGrid({
   selectedGradeId,
   onSelectGrade,
 }: GradeSelectionGridProps) {
+  const selectedIndex = grades.findIndex((grade) => grade.id === selectedGradeId)
+
   function handleKeyDown(event: React.KeyboardEvent<HTMLDivElement>) {
     if (grades.length === 0) return
 
-    const currentIndex = grades.findIndex((g) => g.id === selectedGradeId)
-    let nextIndex = -1
+    const forward = event.key === 'ArrowRight' || event.key === 'ArrowDown'
+    const backward = event.key === 'ArrowLeft' || event.key === 'ArrowUp'
+    if (!forward && !backward) return
+    const radios = Array.from(event.currentTarget.querySelectorAll<HTMLElement>('[role="radio"]'))
+    const currentIndex = radios.findIndex((radio) => radio === event.target)
+    if (currentIndex < 0) return
 
-    if (event.key === 'ArrowRight' || event.key === 'ArrowDown') {
-      event.preventDefault()
-      nextIndex = currentIndex === -1 || currentIndex === grades.length - 1 ? 0 : currentIndex + 1
-    } else if (event.key === 'ArrowLeft' || event.key === 'ArrowUp') {
-      event.preventDefault()
-      nextIndex = currentIndex === -1 || currentIndex === 0 ? grades.length - 1 : currentIndex - 1
-    }
-
-    if (nextIndex >= 0 && nextIndex < grades.length) {
-      onSelectGrade(grades[nextIndex].id)
-    }
+    event.preventDefault()
+    const nextIndex = (currentIndex + (forward ? 1 : -1) + grades.length) % grades.length
+    onSelectGrade(grades[nextIndex].id)
+    radios[nextIndex]?.focus()
   }
 
   return (
@@ -47,6 +46,7 @@ export function GradeSelectionGrid({
           isSelected={selectedGradeId === grade.id}
           onSelect={onSelectGrade}
           index={index}
+          tabIndex={index === Math.max(0, selectedIndex) ? 0 : -1}
         />
       ))}
     </div>

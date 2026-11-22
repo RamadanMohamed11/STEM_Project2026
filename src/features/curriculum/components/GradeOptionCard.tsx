@@ -8,9 +8,17 @@ interface GradeOptionCardProps {
   isSelected: boolean
   onSelect: (gradeId: string) => void
   index?: number
+  tabIndex?: number
 }
 
-export function GradeOptionCard({ grade, detail, isSelected, onSelect, index }: GradeOptionCardProps) {
+export function GradeOptionCard({
+  grade,
+  detail,
+  isSelected,
+  onSelect,
+  index,
+  tabIndex = 0,
+}: GradeOptionCardProps) {
   const Icon = detail?.icon
   const staggerClass = index !== undefined ? `stagger-${(index % 3) + 1}` : ''
 
@@ -18,7 +26,7 @@ export function GradeOptionCard({ grade, detail, isSelected, onSelect, index }: 
     <article
       role="radio"
       aria-checked={isSelected}
-      tabIndex={isSelected ? 0 : 0}
+      tabIndex={tabIndex}
       onClick={() => onSelect(grade.id)}
       onKeyDown={(event) => {
         if (event.key === ' ' || event.key === 'Enter') {
@@ -78,15 +86,16 @@ export function GradeOptionCard({ grade, detail, isSelected, onSelect, index }: 
               className="flex size-6 shrink-0 items-center justify-center rounded-full border-2 border-slate/35 bg-white text-transparent transition-all duration-200 group-hover:border-teal group-hover:scale-105"
               aria-hidden="true"
             >
-              <Circle size={8} className="fill-slate/25 group-hover:fill-teal/30 transition-colors" />
+              <Circle
+                size={8}
+                className="fill-slate/25 group-hover:fill-teal/30 transition-colors"
+              />
             </div>
           )}
         </div>
 
         {/* Grade Title */}
-        <h2 className="mt-5 text-xl font-bold tracking-tight text-navy">
-          {grade.title}
-        </h2>
+        <h2 className="mt-5 text-xl font-bold tracking-tight text-navy">{grade.title}</h2>
 
         {/* Short Description */}
         <p className="mt-2 text-xs leading-relaxed text-ink sm:text-sm">
@@ -126,7 +135,9 @@ export function GradeOptionCard({ grade, detail, isSelected, onSelect, index }: 
         ) : (
           <div className="flex items-center justify-between text-slate group-hover:text-navy">
             <span>Click or press Enter to select</span>
-            <span className="text-[11px] font-medium text-slate group-hover:text-teal">Choose →</span>
+            <span className="text-[11px] font-medium text-slate group-hover:text-teal">
+              Choose →
+            </span>
           </div>
         )}
       </div>

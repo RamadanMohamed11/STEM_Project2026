@@ -413,12 +413,14 @@ test('Supabase and in-memory repositories persist curriculum operations and sync
     // Test Supabase repository with a mock Supabase client
     const insertedUnits = []
     const updatedUnits = []
+    const reads = []
     const mockSupabase = {
       from(table) {
         return {
           select() {
             return {
               async order() {
+                reads.push(table)
                 if (table === 'curriculum_units') {
                   return {
                     data: [
@@ -479,6 +481,28 @@ test('Supabase and in-memory repositories persist curriculum operations and sync
     }
 
     const repo = createSupabaseCurriculumRepository(mockSupabase)
+    const anotherRepo = createSupabaseCurriculumRepository(mockSupabase)
+    const [firstLoad, sharedLoad] = await Promise.all([
+      repo.loadPublishedStudentState(),
+      anotherRepo.loadPublishedStudentState(),
+    ])
+    assert.equal(firstLoad, sharedLoad)
+    assert.equal(firstLoad?.units.length, 1)
+    assert.deepEqual(reads, [
+      'curriculum_grades',
+      'curriculum_terms',
+      'curriculum_units',
+      'curriculum_lessons',
+      'curriculum_lesson_experiments',
+    ])
+
+    const studentRefresh = repo.loadPublishedStudentState()
+    await Promise.resolve() // Let the read capture the previous snapshot.
+    const newerSnapshot = { ...firstLoad }
+    setActiveManagedCurriculumState(newerSnapshot)
+    await studentRefresh
+    assert.equal(getActiveManagedCurriculumState(), newerSnapshot)
+
     const loaded = await repo.loadAdminState(verifiedAdminAuth)
     assert.equal(loaded.ok, true)
     assert.equal(loaded.data.units.length, 1)

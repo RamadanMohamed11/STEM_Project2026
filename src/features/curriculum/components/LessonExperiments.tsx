@@ -63,10 +63,12 @@ export function LessonExperiments({
           <p className="text-sm leading-relaxed text-slate">{context.lesson.description}</p>
         )}
       </header>
-      <p className="rounded-xl border border-line bg-teal-soft p-4 text-sm leading-relaxed text-ink">
-        <strong>Demonstration data.</strong> These lesson links are examples, not the official
-        Egyptian chemistry curriculum. The salt-dissolution demo is a separate, unassigned activity.
-      </p>
+      {data.contentStatus === 'sample' && (
+        <p className="rounded-xl border border-line bg-teal-soft p-4 text-sm leading-relaxed text-ink">
+          <strong>Demonstration data.</strong> These lesson links are for practice. The official
+          curriculum is still under review.
+        </p>
+      )}
       {experiments.length > 0 && (
         <CatalogFilters
           data={catalog}

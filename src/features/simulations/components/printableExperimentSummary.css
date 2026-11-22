@@ -1,0 +1,82 @@
+.experiment-print-summary {
+  display: none;
+}
+
+@media print {
+  @page experiment-summary {
+    margin: 14mm 16mm;
+  }
+
+  html:has(> body > .experiment-print-summary),
+  body:has(> .experiment-print-summary) {
+    min-height: 0;
+    background: white;
+  }
+
+  body:has(> .experiment-print-summary) > :not(.experiment-print-summary) {
+    display: none !important;
+  }
+
+  .experiment-print-summary {
+    display: block;
+    page: experiment-summary;
+    overflow-wrap: anywhere;
+    background: white;
+    color: #101820;
+    font-size: 10pt;
+    line-height: 1.4;
+  }
+
+  .experiment-print-summary header {
+    border-bottom: 1px solid #7a8894;
+    padding-bottom: 3mm;
+    margin-bottom: 4mm;
+  }
+
+  .experiment-print-summary h1 {
+    font-size: 21pt;
+    font-weight: 700;
+  }
+
+  .experiment-print-summary h2 {
+    break-after: avoid;
+    font-size: 13pt;
+    font-weight: 700;
+    margin-bottom: 2mm;
+  }
+
+  .experiment-print-summary section {
+    margin-bottom: 4mm;
+  }
+
+  .experiment-print-summary table {
+    width: 100%;
+    border-collapse: collapse;
+  }
+
+  .experiment-print-summary tr,
+  .experiment-print-summary dl > div {
+    break-inside: avoid;
+  }
+
+  .experiment-print-summary th,
+  .experiment-print-summary td,
+  .experiment-print-summary dl > div {
+    border-bottom: 1px solid #ccd4db;
+    padding: 1mm 2mm;
+    text-align: left;
+  }
+
+  .experiment-print-summary dl > div {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 2mm;
+  }
+
+  .experiment-print-summary ul {
+    list-style: disc;
+    margin-top: 2mm;
+    padding-inline-start: 5mm;
+  }
+}

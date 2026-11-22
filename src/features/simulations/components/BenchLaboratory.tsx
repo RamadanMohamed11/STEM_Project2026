@@ -19,6 +19,7 @@ import {
   type BenchAdapterSession,
 } from '../state/benchAdapterSession'
 import { BenchLearningResults } from './BenchLearningResults'
+import { PrintableExperimentSummary } from './PrintableExperimentSummary'
 import { CalorimetryControls } from './CalorimetryActivity'
 import { ConductivityControls } from './ConductivityActivity'
 import { ElectrochemicalControls } from './ElectrochemicalActivity'
@@ -31,7 +32,7 @@ import { NeutralizationControls, FlameControls, PhaseControls } from './BenchPro
 import { TitrationControls } from './TitrationActivity'
 import { BenchReadingActivity } from './BenchReadingActivity'
 import { useMeasurementLogStore } from '../state/useMeasurementLogStore'
-import { formatReading } from '../lib/measurementLog'
+import { formatReading, type MeasurementRow } from '../lib/measurementLog'
 import type { BenchAdapterDefinition } from '../lib/benchAdapter'
 import { LabTutorOverlay } from '@/features/ai/components/LabTutorOverlay'
 import { getSuggestedQuestions, summarizeLabState } from '@/features/ai/lib/tutorContext'
@@ -40,6 +41,7 @@ import { useLabSceneStore } from '../state/useLabSceneStore'
 import { resolveEquipment } from '../three/sceneConfig'
 
 const serverRevision = () => 0
+const noMeasurementRows: readonly MeasurementRow[] = []
 const controlClass =
   'min-h-11 rounded-lg border border-white/30 bg-[#152b41] px-3 text-sm text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white disabled:opacity-40'
 
@@ -494,28 +496,47 @@ export function BenchAdapterResults({
     serverRevision,
   )
   const status = session?.status()
-  const rows = useMeasurementLogStore((s) => s.rows)
+  const rows = useMeasurementLogStore((state) =>
+    state.experimentId === adapter.core.experimentId ? state.rows : noMeasurementRows,
+  )
+  const completed = session && status?.completed
+  const readings = completed
+    ? session.readings().map((reading) => ({
+        id: reading.id,
+        label: reading.label,
+        value: `${benchReadingText(reading, Boolean(adapter.flame))} · ${reading.temperatureC.toFixed(1)} °C`,
+      }))
+    : []
   return (
     <section className="mx-auto max-w-3xl space-y-5 p-6 text-ink">
-      <h1 className="text-2xl font-semibold">Experiment Results</h1>
-      <p>{adapter.core.title}</p>
-      {status?.completed ? (
+      <header className="flex flex-wrap items-start justify-between gap-3">
+        <div className="space-y-2">
+          <h1 className="text-2xl font-semibold">Experiment Results</h1>
+          <p>{adapter.core.title}</p>
+        </div>
+        {session && (
+          <PrintableExperimentSummary
+            experimentId={adapter.core.experimentId}
+            title={adapter.core.title}
+            completed={Boolean(completed)}
+            readings={readings}
+          >
+            {completed && <BenchLearningResults session={session} />}
+          </PrintableExperimentSummary>
+        )}
+      </header>
+      {completed ? (
         <>
           <h2 className="text-xl font-semibold">Experiment completed — Results</h2>
           <dl className="space-y-3">
-            {session!.readings().map((r) => (
-              <div key={r.id}>
-                <dt>{r.label}</dt>
-                <dd>
-                  {r.unit === 'g'
-                    ? r.massG.toFixed(session?.adapter.flame ? 3 : 2)
-                    : r.volumeMl.toFixed(1)}{' '}
-                  {r.unit} · {r.temperatureC.toFixed(1)} °C
-                </dd>
+            {readings.map((reading) => (
+              <div key={reading.id}>
+                <dt>{reading.label}</dt>
+                <dd>{reading.value}</dd>
               </div>
             ))}
           </dl>
-          <BenchLearningResults session={session!} />
+          <BenchLearningResults session={session} />
           <h2 className="text-xl font-semibold">Your Recorded Readings</h2>
           <ul className="space-y-2">
             {rows.map((r) => (

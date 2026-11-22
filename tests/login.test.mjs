@@ -5,11 +5,28 @@ import { renderToResolvedMarkup as renderToStaticMarkup } from './helpers/render
 import { MemoryRouter } from 'react-router'
 import { createServer } from './helpers/routeTestServer.mjs'
 import { validateLogin } from '../src/features/auth/validation.ts'
+import { getLoginDestination } from '../src/features/auth/loginDestination.ts'
 
 const validCredentials = {
   email: 'student@example.com',
   password: 'valid-password-123',
 }
+
+test('login resumes protected account routes and uses Safety for direct sign-in', () => {
+  assert.equal(getLoginDestination({ returnTo: '/account' }), '/account')
+  assert.equal(
+    getLoginDestination({ returnTo: '/profile?tab=grade#account' }),
+    '/profile?tab=grade#account',
+  )
+  for (const requested of [
+    null,
+    {},
+    ...['//example.com', 'https://example.com', '/admin', '/login'].map((returnTo) => ({
+      returnTo,
+    })),
+  ])
+    assert.equal(getLoginDestination(requested), '/safety')
+})
 
 test('login requires email and password and returns clear error messages', () => {
   const emptyErrors = validateLogin({ email: '', password: '' })

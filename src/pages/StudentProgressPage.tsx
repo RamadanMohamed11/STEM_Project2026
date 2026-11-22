@@ -21,14 +21,32 @@ import { Button } from '@/components/ui/Button'
 import { ButtonLink } from '@/components/ui/ButtonLink'
 import { Card } from '@/components/ui/Card'
 import { StatusPill } from '@/components/ui/StatusPill'
+import { useStudentExperimentCatalog } from '@/features/experiments/state/useStudentExperimentCatalog'
 import {
   clearStudentProgress,
   retryStudentProgressSync,
   useStudentProgressOverview,
 } from '@/features/progress/state/studentProgressStore'
 import { restartExperimentSession } from '@/features/simulations/state/sessionActions'
+import { resolveBenchSimulation } from '@/features/simulations/lib/simulationRegistry'
+import {
+  hasResumableBenchSession,
+  resetBenchAdapterSession,
+} from '@/features/simulations/state/benchAdapterSession'
+import type { Experiment } from '@/types/experiment'
 import type { ExperimentProgressOverviewItem } from '@/types/progress'
 import { usePageTitle } from '@/hooks/usePageTitle'
+
+function canResumeBench(experiment: Experiment): boolean {
+  const adapter = resolveBenchSimulation(experiment)
+  return adapter ? hasResumableBenchSession(adapter) : false
+}
+
+function restartTrackedExperiment(experiment: Experiment) {
+  const adapter = resolveBenchSimulation(experiment)
+  if (adapter) resetBenchAdapterSession(adapter)
+  else restartExperimentSession()
+}
 
 function formatTimestamp(iso: string | null): string {
   if (!iso) return 'No activity recorded yet'
@@ -148,8 +166,7 @@ function ExperimentProgressCard({ item }: { item: ExperimentProgressOverviewItem
           progress.experimentStatus === 'in-progress' &&
           resumeMode === 'restart-required' && (
             <p className="rounded-lg border border-amber-200 bg-amber-50/90 px-3 py-2 text-xs text-amber-950">
-              Saved step progress was loaded from local browser storage, but 3D apparatus positions
-              are held in active tab memory only. Use{' '}
+              Your step progress is saved, but there is no session to resume in this tab. Use{' '}
               <span className="font-semibold">Restart Experiment</span> to begin a clean 3D session
               from Step 1.
             </p>
@@ -180,7 +197,7 @@ function ExperimentProgressCard({ item }: { item: ExperimentProgressOverviewItem
                   to={paths.laboratory}
                   variant="primary"
                   size="sm"
-                  onClick={() => restartExperimentSession()}
+                  onClick={() => restartTrackedExperiment(experiment)}
                 >
                   <RotateCcw className="h-4 w-4" aria-hidden="true" />
                   Restart Experiment
@@ -198,7 +215,7 @@ function ExperimentProgressCard({ item }: { item: ExperimentProgressOverviewItem
                 to={paths.laboratory}
                 variant="primary"
                 size="sm"
-                onClick={() => restartExperimentSession()}
+                onClick={() => restartTrackedExperiment(experiment)}
               >
                 <RotateCcw className="h-4 w-4" aria-hidden="true" />
                 Try Again
@@ -220,7 +237,8 @@ function ExperimentProgressCard({ item }: { item: ExperimentProgressOverviewItem
 
 export function StudentProgressPage() {
   usePageTitle('My Progress')
-  const overview = useStudentProgressOverview()
+  const { catalog } = useStudentExperimentCatalog()
+  const overview = useStudentProgressOverview(catalog.experiments, canResumeBench)
   const hasAnyRecordedProgress =
     overview.startedCount > 0 ||
     overview.completedCount > 0 ||
@@ -395,7 +413,7 @@ export function StudentProgressPage() {
                         </h3>
                       </div>
                       <StatusPill tone="info" dot>
-                        {isLive ? 'Live 3D Session Active' : 'Saved Step Progress'}
+                        {isLive ? '3D Session Available' : 'Saved Step Progress'}
                       </StatusPill>
                     </div>
 
@@ -407,14 +425,13 @@ export function StudentProgressPage() {
 
                     {isLive ? (
                       <p className="text-xs text-ink-secondary">
-                        Your 3D laboratory workbench is still active in this browser tab. You can
-                        continue right where you left off.
+                        Continue your 3D laboratory session in this tab.
                       </p>
                     ) : (
                       <p className="rounded-lg border border-amber-200 bg-amber-50/90 px-3 py-2 text-xs text-amber-950">
                         You completed {item.progress.completedStepCount} of{' '}
-                        {item.progress.totalStepCount} steps earlier, but refreshing the page clears
-                        in-memory 3D equipment positions. Use{' '}
+                        {item.progress.totalStepCount} steps earlier, but there is no session to
+                        resume in this tab. Use{' '}
                         <span className="font-semibold">Restart Experiment</span> to begin a fresh
                         3D laboratory session honestly.
                       </p>
@@ -434,7 +451,7 @@ export function StudentProgressPage() {
                           to={paths.laboratory}
                           variant="primary"
                           size="sm"
-                          onClick={() => restartExperimentSession()}
+                          onClick={() => restartTrackedExperiment(item.experiment)}
                         >
                           <RotateCcw className="h-4 w-4" aria-hidden="true" />
                           Restart Experiment
@@ -514,7 +531,7 @@ export function StudentProgressPage() {
                         to={paths.laboratory}
                         variant="primary"
                         size="sm"
-                        onClick={() => restartExperimentSession()}
+                        onClick={() => restartTrackedExperiment(item.experiment)}
                       >
                         <RotateCcw className="h-4 w-4" aria-hidden="true" />
                         Try Again

@@ -114,6 +114,7 @@ test('QuizQuestionCard renders accessible fieldset, radio inputs, selection stat
   assert.match(unansweredHtml, /Unanswered/)
   assert.match(unansweredHtml, /disabled=""/) // Previous button is disabled on first question
   assert.match(unansweredHtml, />Next</)
+  assert.equal((unansweredHtml.match(/>Review Answers<\/span>/g) ?? []).length, 1)
 
   // Answered state on last question
   const answeredHtml = await renderWithRouter(
@@ -136,7 +137,8 @@ test('QuizQuestionCard renders accessible fieldset, radio inputs, selection stat
   assert.match(answeredHtml, /Answered/)
   assert.match(answeredHtml, /Clear/) // Clear button is visible when answered
   assert.match(answeredHtml, /checked=""/) // Selected radio is checked
-  assert.match(answeredHtml, />Review Answers<\/span>/) // Next changes to Review Answers on last question
+  assert.equal((answeredHtml.match(/>Review Answers<\/span>/g) ?? []).length, 1)
+  assert.doesNotMatch(answeredHtml, />Next<\/span>/)
   assert.doesNotMatch(answeredHtml, /disabled=""/) // Previous button is not disabled
 })
 

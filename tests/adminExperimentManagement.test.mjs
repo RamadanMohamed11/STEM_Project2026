@@ -266,12 +266,16 @@ test('Supabase and in-memory repositories persist changes and control public cat
 
     const insertedRows = []
     const updatedRows = []
+    const reads = []
+    let failReads = true
     const mockClient = {
       from(table) {
         return {
           select() {
             return {
               async order() {
+                reads.push(table)
+                if (failReads) return { data: null, error: { message: 'Temporary failure' } }
                 if (table === 'experiment_categories') {
                   return {
                     data: [
@@ -345,6 +349,28 @@ test('Supabase and in-memory repositories persist changes and control public cat
     }
 
     const repo = createSupabaseExperimentRepository(mockClient)
+    const secondRepo = createSupabaseExperimentRepository(mockClient)
+    assert.deepEqual(
+      await Promise.all([repo.loadPublishedStudentState(), secondRepo.loadPublishedStudentState()]),
+      [null, null],
+    )
+    assert.deepEqual(reads, ['experiment_categories', 'experiments'])
+    assert.equal(getActiveManagedExperimentState(), null)
+
+    failReads = false
+    const [firstLoad, sharedLoad] = await Promise.all([
+      repo.loadPublishedStudentState(),
+      secondRepo.loadPublishedStudentState(),
+    ])
+    assert.equal(firstLoad, sharedLoad)
+    assert.equal(firstLoad?.experiments.length, 1)
+    assert.deepEqual(reads, [
+      'experiment_categories',
+      'experiments',
+      'experiment_categories',
+      'experiments',
+    ])
+
     const loaded = await repo.loadAdminState(verifiedAdminAuth)
     assert.equal(loaded.ok, true)
     assert.equal(loaded.data.experiments.length, 1)

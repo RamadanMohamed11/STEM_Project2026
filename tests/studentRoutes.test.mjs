@@ -26,6 +26,7 @@ test('student journey pages support direct entry without accounts, selections or
       ['/login', 'Login', '/safety'],
       ['/grades', 'Choose Your Grade', '/terms'],
       ['/terms', 'Choose Your Term', '/experiments'],
+      ['/favorites', 'Favorite Experiments', '/experiments'],
       [paths.details, 'Dissolving Salt in Water', paths.laboratory],
       [paths.quiz, 'Experiment Quiz', paths.results],
       [paths.results, 'Quiz Results', paths.quiz],
@@ -33,7 +34,8 @@ test('student journey pages support direct entry without accounts, selections or
       const markup = await render(path)
       assert.ok(markup.includes(heading), path)
       assert.ok(markup.includes(`href="${nextPath}"`), `${path} next link`)
-      if (path === '/terms') assert.match(markup, /Demonstration curriculum/)
+      if (path === '/grades' || path === '/terms') assert.match(markup, /Demonstration curriculum/)
+      else if (path === '/favorites') assert.match(markup, /No Favorites Yet/)
       else if (path === paths.details) assert.match(markup, /What You Will Learn/)
       else if (path === '/signup') assert.match(markup, /Account creation is unavailable right now/)
       else assert.match(markup, /[Cc]oming soon/)
@@ -57,6 +59,7 @@ test('student journey pages support direct entry without accounts, selections or
     assert.match(await render('/safety'), /href="\/grades"/)
     assert.match(await render('/'), /href="\/signup"/)
     const catalog = await render('/experiments')
+    assert.ok(catalog.includes('href="/favorites"'), 'catalog links to favorite experiments')
     for (const experimentId of [id, 'exp-volume-002', 'exp-ph-003']) {
       assert.ok(catalog.includes(`href="${getExperimentPaths(experimentId).details}"`))
     }
@@ -84,6 +87,7 @@ test('navigation highlights the experiment area for details, quizzes and results
     ['/grades', 'grades', 'Choose Your Grade'],
     ['/terms/', 'terms', 'Choose Your Term'],
     ['/experiments', 'experiments', 'Experiments'],
+    ['/favorites', 'experiments', 'Favorite Experiments'],
     ['/experiments/exp-salt-water-001', 'experiments', 'Experiment Details'],
     ['/experiments/exp-salt-water-001/quiz', 'experiments', 'Experiment Quiz'],
     ['/experiments/exp-salt-water-001/quiz/results/', 'experiments', 'Quiz Results'],

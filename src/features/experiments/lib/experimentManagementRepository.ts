@@ -1,3 +1,4 @@
+import { createSharedRequest } from '../../../lib/supabase/sharedRequest.ts'
 import type {
   ExperimentCategory,
   ExperimentDifficulty,
@@ -132,6 +133,10 @@ export function mapExperimentRow(row: ExperimentRow): ManagedExperiment {
 
 let activeManagedExperimentState: AdminExperimentState | null = null
 const listeners = new Set<() => void>()
+const sharePublishedExperimentLoad = createSharedRequest<
+  SupabaseLikeClient,
+  AdminExperimentState | null
+>()
 
 export function getActiveManagedExperimentState(): AdminExperimentState | null {
   return activeManagedExperimentState
@@ -304,33 +309,37 @@ export function createSupabaseExperimentRepository(
       }
     },
 
-    async loadPublishedStudentState() {
-      try {
-        const [catRes, expRes] = await Promise.all([
-          selectRows<ExperimentCategoryRow>(client, 'experiment_categories', 'sort_order'),
-          selectRows<ExperimentRow>(client, 'experiments', 'sort_order'),
-        ])
+    loadPublishedStudentState: () =>
+      sharePublishedExperimentLoad(client, async () => {
+        const stateAtStart = activeManagedExperimentState
+        try {
+          const [catRes, expRes] = await Promise.all([
+            selectRows<ExperimentCategoryRow>(client, 'experiment_categories', 'sort_order'),
+            selectRows<ExperimentRow>(client, 'experiments', 'sort_order'),
+          ])
 
-        if (catRes.error || expRes.error || !expRes.data || expRes.data.length === 0) {
+          if (catRes.error || expRes.error || !expRes.data || expRes.data.length === 0) {
+            return null
+          }
+
+          const publishedState = createInitialAdminExperimentState({
+            categories:
+              catRes.data && catRes.data.length > 0
+                ? catRes.data.map(mapExperimentCategoryRow)
+                : mockCategories,
+            experiments: sortManagedExperiments(expRes.data.map(mapExperimentRow)).filter(
+              (exp) => exp.publicationStatus === 'published',
+            ),
+          })
+
+          // An admin load or edit may already have published a newer shared snapshot.
+          if (activeManagedExperimentState === stateAtStart)
+            setActiveManagedExperimentState(publishedState)
+          return publishedState
+        } catch {
           return null
         }
-
-        const publishedState = createInitialAdminExperimentState({
-          categories:
-            catRes.data && catRes.data.length > 0
-              ? catRes.data.map(mapExperimentCategoryRow)
-              : mockCategories,
-          experiments: sortManagedExperiments(expRes.data.map(mapExperimentRow)).filter(
-            (exp) => exp.publicationStatus === 'published',
-          ),
-        })
-
-        setActiveManagedExperimentState(publishedState)
-        return publishedState
-      } catch {
-        return null
-      }
-    },
+      }),
 
     async createExperiment(state, input, authState) {
       const validated = createManagedExperiment(state, input, authState)

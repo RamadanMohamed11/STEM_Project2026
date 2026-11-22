@@ -27,7 +27,7 @@ export function UnitBrowser({
           <details
             key={unit.id}
             open={unit.id === openUnitId || undefined}
-            className={`group overflow-hidden rounded-xl border border-line bg-white shadow-xs transition-all duration-300 hover:border-teal/30 hover:shadow-md animate-card-reveal ${staggerClass}`}
+            className={`motion-unit group overflow-hidden rounded-xl border border-line bg-white shadow-xs transition-all duration-300 hover:border-teal/30 hover:shadow-md animate-card-reveal ${staggerClass}`}
           >
           <summary className="flex min-h-16 cursor-pointer list-none items-center justify-between gap-4 p-5 focus-visible:outline-teal sm:p-6 [&::-webkit-details-marker]:hidden">
             <div>

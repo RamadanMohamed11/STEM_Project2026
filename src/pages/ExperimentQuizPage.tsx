@@ -8,27 +8,48 @@ import { QuizReviewScreen } from '@/features/assessments/components/QuizReviewSc
 import { QuizUnavailable } from '@/features/assessments/components/QuizUnavailable'
 import { getAssessmentForExperiment } from '@/features/assessments/lib/assessmentSelectors'
 import { useQuizState } from '@/features/assessments/state/useQuizState'
+import { getQuizDraftKey } from '@/features/assessments/state/quizDraftStorage'
+import { useAuth } from '@/features/auth/authContext'
 import { useStudentAssessmentCatalog } from '@/features/assessments/state/useStudentAssessmentCatalog'
 import { useStudentExperimentCatalog } from '@/features/experiments/state/useStudentExperimentCatalog'
 import { usePageTitle } from '@/hooks/usePageTitle'
 import type { Experiment } from '@/types/experiment'
+import type { ExperimentAssessmentDefinition } from '@/types/assessment'
 
 export function ExperimentQuizPage() {
   const experiment = useOutletContext<Experiment>()
-  const navigate = useNavigate()
-  const paths = getExperimentPaths(experiment.id)
   usePageTitle(`${experiment.title} — Quiz`)
 
-  const { assessments } = useStudentAssessmentCatalog()
+  const { state: auth } = useAuth()
+  const { assessments, source } = useStudentAssessmentCatalog()
   const { catalog } = useStudentExperimentCatalog()
   const knownExperimentIds = catalog.experiments.map((exp) => exp.id)
 
-  const assessment = getAssessmentForExperiment(
-    experiment.id,
-    assessments,
-    knownExperimentIds,
+  const assessment = getAssessmentForExperiment(experiment.id, assessments, knownExperimentIds)
+  const draftKey = getQuizDraftKey(auth, experiment.id, source)
+  return (
+    <ExperimentQuiz
+      key={JSON.stringify([draftKey, assessment?.id, assessment?.version])}
+      experiment={experiment}
+      assessment={assessment}
+      draftKey={draftKey}
+    />
   )
+}
+
+function ExperimentQuiz({
+  experiment,
+  assessment,
+  draftKey,
+}: {
+  experiment: Experiment
+  assessment: ExperimentAssessmentDefinition | undefined
+  draftKey: string | undefined
+}) {
+  const navigate = useNavigate()
+  const paths = getExperimentPaths(experiment.id)
   const quizState = useQuizState(assessment, {
+    draftKey,
     onSubmitted: (result) => {
       navigate(paths.results, { state: { result } })
     },

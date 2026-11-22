@@ -10,6 +10,11 @@ import { saltDissolutionAssessment } from '../src/features/assessments/data/salt
 import { gradeAssessment } from '../src/features/assessments/lib/assessmentGrading.ts'
 import { setLatestAssessmentResult } from '../src/features/assessments/state/assessmentResultsStore.ts'
 import {
+  confirmQuizSubmission,
+  createInitialQuizSessionState,
+  selectQuizOption,
+} from '../src/features/assessments/state/useQuizState.ts'
+import {
   createLocalProgressRepository,
   STUDENT_PROGRESS_STORAGE_KEY,
 } from '../src/features/progress/lib/progressRepository.ts'
@@ -31,6 +36,12 @@ import {
 } from '../src/features/progress/state/studentProgressStore.ts'
 import { useLabSceneStore } from '../src/features/simulations/state/useLabSceneStore.ts'
 import { useSaltSimulationStore } from '../src/features/simulations/state/useSaltSimulationStore.ts'
+import { egyptianCurriculum } from '../src/features/curriculum/data/egyptianCurriculum.ts'
+import { volumeBenchAdapter } from '../src/features/simulations/data/volumeBenchAdapter.ts'
+import {
+  hydrateSaltSession,
+  publishBenchMilestone,
+} from '../src/features/simulations/state/labSessionEvents.ts'
 
 function createMemoryStorageAdapter(initialValue = null) {
   const store = new Map()
@@ -293,6 +304,59 @@ test('live simulation store subscription records validated steps and ignores uns
   assert.ok(postRefreshSaltItem)
   assert.equal(postRefreshSaltItem.resumeMode, 'restart-required')
   assert.equal(postRefreshSaltItem.primaryActionLabel, 'Restart Experiment')
+})
+
+test('the current catalog and validated bench milestones survive progress storage reload', () => {
+  const repo = createLocalProgressRepository({ storage: createMemoryStorageAdapter() })
+  configureStudentProgressRepository(repo)
+  const core = volumeBenchAdapter.core
+  publishBenchMilestone({
+    core: { ...core, id: 'dev-only' },
+    steps: 1,
+    completed: false,
+    kind: 'validated',
+  })
+  assert.equal(getStudentProgressEnvelope().experiments[core.experimentId], undefined)
+
+  publishBenchMilestone({ core, steps: 1, completed: false, kind: 'validated' })
+  const afterStep = repo.load().envelope
+  const overview = buildStudentProgressOverview(afterStep, {
+    catalog: egyptianCurriculum.experiments,
+    canResumeBench: (experiment) => experiment.id === core.experimentId,
+  })
+  assert.equal(overview.executableCount, 22)
+  assert.equal(overview.plannedCount, 1)
+  assert.equal(overview.continueLearningItems[0].progress.completedStepCount, 1)
+  assert.equal(overview.continueLearningItems[0].resumeMode, 'continue-live-session')
+  publishBenchMilestone({ core, steps: 3, completed: true, kind: 'validated' })
+  assert.equal(repo.load().envelope.experiments[core.experimentId].experimentCompleted, true)
+  publishBenchMilestone({ core, steps: 0, completed: false, kind: 'reset' })
+  assert.equal(repo.load().envelope.experiments[core.experimentId].experimentStatus, 'not-started')
+  assert.equal(getStudentProgressEnvelope().recentActivities[0].type, 'experiment-restarted')
+})
+
+test('restoring salt state does not add restart or validation activity', () => {
+  const store = useSaltSimulationStore
+  store.getState().reset()
+  configureStudentProgressRepository(
+    createLocalProgressRepository({ storage: createMemoryStorageAdapter() }),
+  )
+  assert.equal(
+    store.getState().emit({
+      type: 'SAFETY_ACKNOWLEDGED',
+      ppeIds: ['safety-goggles', 'lab-coat', 'nitrile-gloves'],
+    }),
+    true,
+  )
+  const before = getStudentProgressEnvelope()
+  const workflow = store.getState().workflow
+  hydrateSaltSession(() => {
+    store.getState().reset()
+    store.setState({ workflow })
+  })
+  assert.equal(getStudentProgressEnvelope(), before)
+  store.getState().reset()
+  assert.equal(getStudentProgressEnvelope().recentActivities[0].type, 'experiment-restarted')
 })
 
 test('quiz result tracking and persistence across reloads', () => {
@@ -628,4 +692,40 @@ test('pure envelope transition helpers remain deterministic and isolated', () =>
   assert.equal(quizStep.changed, true)
   assert.equal(quizStep.envelope.experiments['exp-salt-water-001'].latestQuizResult?.score, 3)
   assert.equal(quizStep.envelope.experiments['exp-salt-water-001'].latestQuizResult?.percentage, 50)
+})
+
+test('a new quiz session records a later attempt after reopening, without logging a retry twice', () => {
+  const assessment = saltDissolutionAssessment
+  const repository = createLocalProgressRepository({ storage: createMemoryStorageAdapter() })
+  const firstSession = createInitialQuizSessionState(assessment)
+  const first = confirmQuizSubmission(firstSession, assessment, '2026-11-22T09:00:00.000Z')
+  const firstProgress = applyQuizResultToEnvelope(
+    createEmptyProgressEnvelope(),
+    first.submittedResult,
+  )
+  repository.save(firstProgress.envelope)
+
+  const reopenedSession = createInitialQuizSessionState(assessment)
+  assert.equal(reopenedSession.attemptNumber, firstSession.attemptNumber)
+  assert.notEqual(reopenedSession.attemptId, firstSession.attemptId)
+  const [firstQuestion] = assessment.questions
+  const answered = selectQuizOption(
+    reopenedSession,
+    firstQuestion.id,
+    firstQuestion.correctOptionId,
+  )
+  const second = confirmQuizSubmission(answered, assessment, '2026-11-22T09:01:00.000Z')
+  const secondProgress = applyQuizResultToEnvelope(
+    repository.load().envelope,
+    second.submittedResult,
+  )
+  assert.equal(secondProgress.changed, true)
+
+  const saved = secondProgress.envelope.experiments[assessment.experimentId].latestQuizResult
+  assert.equal(saved.score, 1)
+  assert.equal(saved.attemptId, reopenedSession.attemptId)
+  assert.equal(secondProgress.envelope.recentActivities.length, 2)
+  const duplicate = applyQuizResultToEnvelope(secondProgress.envelope, second.submittedResult)
+  assert.equal(duplicate.changed, false)
+  assert.equal(duplicate.envelope, secondProgress.envelope)
 })

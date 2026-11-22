@@ -3,6 +3,7 @@ import { Link } from 'react-router'
 import { getExperimentPaths } from '@/app/paths'
 import { StatusPill } from '@/components/ui/StatusPill'
 import { ExperimentIllustration } from '@/features/experiments/components/ExperimentIllustration'
+import { ExperimentFavoriteButton } from './ExperimentFavoriteButton'
 import {
   experimentDifficultyLabels,
   experimentStatusLabels,
@@ -21,15 +22,14 @@ interface ExperimentCardProps {
 
 export function ExperimentCard({ experiment, category, index, returnTo }: ExperimentCardProps) {
   const available = canStartExperiment(experiment)
-  const staggerClass = `stagger-${(index % 6) + 1}`
 
   return (
     <article
       aria-label={experiment.title}
-      className={`group flex min-w-0 flex-col overflow-hidden rounded-xl border border-line bg-white shadow-card transition-all duration-300 ease-out hover:-translate-y-1.5 hover:border-teal/40 hover:shadow-xl animate-card-reveal ${staggerClass}`}
+      className="group flex min-w-0 flex-col overflow-hidden rounded-xl border border-line bg-white shadow-card transition-all duration-300 ease-out motion-safe:hover:-translate-y-1.5 hover:border-teal/40 hover:shadow-xl"
     >
       <div className="relative h-43 overflow-hidden border-b border-line bg-[#e8f1fa] sm:h-46">
-        <div className="h-full w-full transition-transform duration-500 ease-out group-hover:scale-105">
+        <div className="h-full w-full motion-safe:transition-transform motion-safe:duration-500 motion-safe:ease-out motion-safe:group-hover:scale-105">
           <ExperimentIllustration illustration={experiment.illustration} />
         </div>
         <div className="absolute inset-x-4 top-4 flex items-start justify-between gap-3">
@@ -46,11 +46,14 @@ export function ExperimentCard({ experiment, category, index, returnTo }: Experi
       </div>
 
       <div className="flex flex-1 flex-col p-5 sm:p-6">
-        <div className="mb-3 flex flex-wrap items-center gap-2">
-          <StatusPill tone={available ? 'ready' : 'warning'}>
-            {available ? experimentStatusLabels.demo : 'Coming Soon'}
-          </StatusPill>
-          <span className="text-xs text-ink/65">Illustrative content</span>
+        <div className="mb-3 flex items-center justify-between gap-2">
+          <div className="flex flex-wrap items-center gap-2">
+            <StatusPill tone={available ? 'ready' : 'warning'}>
+              {available ? experimentStatusLabels.demo : 'Coming Soon'}
+            </StatusPill>
+            <span className="text-xs text-ink/65">Illustrative content</span>
+          </div>
+          <ExperimentFavoriteButton experimentId={experiment.id} experimentTitle={experiment.title} />
         </div>
         <h3 className="text-xl font-semibold tracking-tight text-navy transition-colors duration-200 group-hover:text-teal-dark">
           {experiment.title}

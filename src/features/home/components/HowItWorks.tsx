@@ -2,6 +2,7 @@ import { ArrowRight, ArrowUpRight } from 'lucide-react'
 import { Link } from 'react-router'
 import { routePaths } from '@/app/paths'
 import { StatusPill, type StatusTone } from '@/components/ui/StatusPill'
+import { useScrollReveal } from '@/hooks/useScrollReveal'
 
 interface JourneyStep {
   step: string
@@ -84,8 +85,10 @@ const journeySteps: JourneyStep[] = [
 ]
 
 export function HowItWorks() {
+  const stepsRef = useScrollReveal<HTMLOListElement>()
+
   return (
-    <section aria-labelledby="how-it-works-heading" className="animate-section-enter">
+    <section aria-labelledby="how-it-works-heading">
       <div className="mb-6 flex flex-col justify-between gap-3 sm:flex-row sm:items-end">
         <div>
           <p className="mb-2 text-xs font-bold uppercase tracking-[0.16em] text-teal">
@@ -104,60 +107,58 @@ export function HowItWorks() {
         </p>
       </div>
 
-      <ol className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-        {journeySteps.map((step, index) => {
-          const staggerClass = `stagger-${(index % 6) + 1}`
-          return (
-            <li
-              key={step.step}
-              className={`group relative flex flex-col justify-between overflow-hidden rounded-xl border border-line bg-white p-5 shadow-card transition-all duration-200 ease-out motion-safe:hover:-translate-y-0.5 hover:border-teal/40 hover:shadow-lg focus-within:border-teal focus-within:shadow-lg sm:p-6 animate-card-reveal ${staggerClass}`}
-            >
-              {/* Subtle top accent gradient line on hover */}
-              <div className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-teal-light via-teal to-teal-dark opacity-0 transition-opacity duration-300 group-hover:opacity-100" />
+      <ol ref={stepsRef} className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+        {journeySteps.map((step) => (
+          <li
+            key={step.step}
+            data-scroll-reveal
+            className="group relative flex flex-col justify-between overflow-hidden rounded-xl border border-line bg-white p-5 shadow-card transition-all duration-200 ease-out motion-safe:hover:-translate-y-0.5 hover:border-teal/40 hover:shadow-lg focus-within:border-teal focus-within:shadow-lg sm:p-6"
+          >
+            {/* Subtle top accent gradient line on hover */}
+            <div className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-teal-light via-teal to-teal-dark opacity-0 transition-opacity duration-300 group-hover:opacity-100" />
 
-              <div>
-                <div className="flex items-center justify-between gap-2">
-                  <span className="flex size-9 items-center justify-center rounded-lg bg-teal-soft font-mono text-sm font-bold text-teal-dark shadow-xs transition-all duration-300 group-hover:scale-110 group-hover:bg-teal group-hover:text-white">
-                    {step.step}
-                  </span>
-                  <StatusPill tone={step.statusTone} dot>
-                    {step.status}
-                  </StatusPill>
-                </div>
-
-                <h3 className="mt-4 text-base font-bold text-navy transition-colors duration-200 group-hover:text-teal-dark sm:text-lg">
-                  {step.title}
-                </h3>
-
-                <p className="mt-2 text-xs leading-relaxed text-ink/75 sm:text-sm">
-                  {step.description}
-                </p>
+            <div>
+              <div className="flex items-center justify-between gap-2">
+                <span className="flex size-9 items-center justify-center rounded-lg bg-teal-soft font-mono text-sm font-bold text-teal-dark shadow-xs transition-all duration-300 group-hover:scale-110 group-hover:bg-teal group-hover:text-white">
+                  {step.step}
+                </span>
+                <StatusPill tone={step.statusTone} dot>
+                  {step.status}
+                </StatusPill>
               </div>
 
-              <div className="mt-5 border-t border-line/70 pt-3">
-                <Link
-                  to={step.route}
-                  className="inline-flex min-h-11 w-full items-center justify-between gap-1.5 rounded-md text-sm font-semibold text-teal-dark transition-colors hover:underline focus-visible:outline-2 focus-visible:outline-teal focus-visible:outline-offset-2"
-                >
-                  <span>{step.actionLabel}</span>
-                  {step.isAvailable ? (
-                    <ArrowRight
-                      size={15}
-                      aria-hidden="true"
-                      className="transition-transform duration-200 group-hover:translate-x-1"
-                    />
-                  ) : (
-                    <ArrowUpRight
-                      size={15}
-                      aria-hidden="true"
-                      className="transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
-                    />
-                  )}
-                </Link>
-              </div>
-            </li>
-          )
-        })}
+              <h3 className="mt-4 text-base font-bold text-navy transition-colors duration-200 group-hover:text-teal-dark sm:text-lg">
+                {step.title}
+              </h3>
+
+              <p className="mt-2 text-xs leading-relaxed text-ink/75 sm:text-sm">
+                {step.description}
+              </p>
+            </div>
+
+            <div className="mt-5 border-t border-line/70 pt-3">
+              <Link
+                to={step.route}
+                className="inline-flex min-h-11 w-full items-center justify-between gap-1.5 rounded-md text-sm font-semibold text-teal-dark transition-colors hover:underline focus-visible:outline-2 focus-visible:outline-teal focus-visible:outline-offset-2"
+              >
+                <span>{step.actionLabel}</span>
+                {step.isAvailable ? (
+                  <ArrowRight
+                    size={15}
+                    aria-hidden="true"
+                    className="transition-transform duration-200 group-hover:translate-x-1"
+                  />
+                ) : (
+                  <ArrowUpRight
+                    size={15}
+                    aria-hidden="true"
+                    className="transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+                  />
+                )}
+              </Link>
+            </div>
+          </li>
+        ))}
       </ol>
     </section>
   )

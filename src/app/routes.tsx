@@ -68,6 +68,11 @@ const ExperimentQuizPage = lazy(() =>
 const ExperimentsPage = lazy(() =>
   import('@/pages/ExperimentsPage').then((module) => ({ default: module.ExperimentsPage })),
 )
+const FavoriteExperimentsPage = lazy(() =>
+  import('@/pages/FavoriteExperimentsPage').then((module) => ({
+    default: module.FavoriteExperimentsPage,
+  })),
+)
 const LoginPage = lazy(() =>
   import('@/pages/LoginPage').then((module) => ({ default: module.LoginPage })),
 )
@@ -143,6 +148,7 @@ export function AppRoutes() {
             <Route path={routePaths.curriculum} element={<CurriculumPage />} />
             <Route path={routePaths.curriculumLesson} element={<CurriculumLessonPage />} />
             <Route path={routePaths.experiments} element={<ExperimentsPage />} />
+            <Route path={routePaths.favorites} element={<FavoriteExperimentsPage />} />
             <Route path={routePaths.progress} element={<StudentProgressPage />} />
             <Route path={routePaths.laboratory} element={<VirtualLabPage />} />
             <Route path={routePaths.experimentDetails} element={<ExperimentRouteLayout />}>

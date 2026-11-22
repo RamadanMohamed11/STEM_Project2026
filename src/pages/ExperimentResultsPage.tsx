@@ -12,6 +12,7 @@ import { getContextualSafetyState } from '@/features/simulations/lib/contextualS
 import { getExperimentResultsSummary } from '@/features/simulations/lib/resultsSummary'
 import { restartExperimentSession } from '@/features/simulations/state/sessionActions'
 import { RecordedMeasurements } from '@/features/simulations/components/MeasurementLog'
+import { PrintableExperimentSummary } from '@/features/simulations/components/PrintableExperimentSummary'
 import { MistakesSummary } from '@/features/simulations/components/LabSafetyPanels'
 import { sessionLifetimeMessage } from '@/features/simulations/state/simulationSession'
 import { useSimulationSession } from '@/features/simulations/state/useSimulationSession'
@@ -82,6 +83,19 @@ export function ExperimentResultsPage() {
           <h1 className="text-3xl font-semibold text-navy">Experiment Results</h1>
           <p className="text-base font-medium text-slate">{experiment.title}</p>
         </div>
+        {session.simulation && session.phase !== 'incompatible' && (
+          <PrintableExperimentSummary
+            experimentId={experiment.id}
+            title={experiment.title}
+            completed={summary.availability === 'completed'}
+            readings={summary.measurements.filter((measurement) => measurement.recorded)}
+            observations={
+              summary.simulatedObservations.recorded
+                ? summary.simulatedObservations.details
+                : undefined
+            }
+          />
+        )}
       </header>
 
       {session.simulation && session.completed ? (

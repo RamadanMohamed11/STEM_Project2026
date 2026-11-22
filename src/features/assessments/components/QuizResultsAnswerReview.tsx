@@ -35,7 +35,8 @@ export function QuizResultsAnswerReview({ feedbackItems }: QuizResultsAnswerRevi
     <section
       id="answer-review"
       aria-labelledby="review-answers-section-title"
-      className="space-y-5 rounded-2xl border border-line bg-white p-5 shadow-card sm:p-7"
+      tabIndex={-1}
+      className="scroll-mt-24 space-y-5 rounded-2xl border border-line bg-white p-5 shadow-card focus-visible:outline-teal sm:p-7"
     >
       <div className="flex flex-col justify-between gap-4 border-b border-line pb-4 sm:flex-row sm:items-center">
         <div>

@@ -12,6 +12,8 @@ import {
 } from '../src/features/experiments/lib/catalogSelectors.ts'
 import {
   catalogSearchParams,
+  clearCatalogFilters,
+  hasExplicitCatalogView,
   readCatalogFilters,
   resolveResultsReturn,
 } from '../src/features/experiments/lib/catalogUrlState.ts'
@@ -26,6 +28,31 @@ const scope = {
   lessonId: 'sample-lesson-1-1',
 }
 const ids = (items) => items.map((item) => item.id)
+
+test('explicit Catalog View survives filtering, clearing and validated return links', () => {
+  const academicScope = { gradeId: scope.gradeId, termId: scope.termId }
+  const filters = { ...scope, search: 'volume', status: 'demo' }
+  const params = catalogSearchParams(filters, true)
+  assert.equal(hasExplicitCatalogView('/experiments', params), true)
+  assert.equal(hasExplicitCatalogView('/curriculum/lessons/sample-lesson-1-1', params), false)
+  assert.equal(
+    hasExplicitCatalogView('/experiments', new URLSearchParams('view=catalog&view=other')),
+    false,
+  )
+  assert.deepEqual(readCatalogFilters(params, catalog), { filters, invalid: false })
+
+  const cleared = clearCatalogFilters(filters, catalog, true)
+  assert.deepEqual(cleared, { ...initialCatalogFilters, ...academicScope })
+  assert.deepEqual(clearCatalogFilters(filters, catalog, false), initialCatalogFilters)
+  assert.deepEqual(
+    clearCatalogFilters({ ...filters, termId: 'unknown-term' }, catalog, true),
+    initialCatalogFilters,
+  )
+  for (const current of [filters, cleared]) {
+    const path = `/experiments?${catalogSearchParams(current, true)}`
+    assert.equal(resolveResultsReturn(path, 'exp-volume-002', catalog), path)
+  }
+})
 
 test('one catalog filter engine combines text, category, availability and real academic associations', () => {
   const before = JSON.stringify(catalog)

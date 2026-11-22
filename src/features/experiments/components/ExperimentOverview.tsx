@@ -2,6 +2,7 @@ import { routePaths } from '@/app/paths'
 import { ButtonLink } from '@/components/ui/ButtonLink'
 import { StatusPill } from '@/components/ui/StatusPill'
 import { ExperimentIllustration } from './ExperimentIllustration'
+import { ExperimentFavoriteButton } from './ExperimentFavoriteButton'
 import { experimentDifficultyLabels } from '../data/catalogDisplay'
 import { canStartExperiment } from '@/features/simulations/lib/experimentReadiness'
 import { SimulationJourneyActions } from '@/features/simulations/components/SimulationJourneyActions'
@@ -73,6 +74,16 @@ export function ExperimentOverview({
         </nav>
       )}
       <SimulationJourneyActions experiment={experiment} />
+      <div className="flex flex-wrap gap-2">
+        <ExperimentFavoriteButton
+          experimentId={experiment.id}
+          experimentTitle={experiment.title}
+          showLabel
+        />
+        <ButtonLink to={routePaths.favorites} variant="secondary">
+          View Favorites
+        </ButtonLink>
+      </div>
       {!laboratoryAvailable && (
         <p className="text-sm leading-relaxed text-slate">
           This experiment is planned. Its 3D lab is not available yet.

@@ -68,7 +68,7 @@ export function ChooseGradePage() {
             STEM Virtual Lab · Curriculum
           </p>
           <StatusPill tone="info" dot>
-            Curriculum preview · Term details coming soon
+            Demonstration curriculum
           </StatusPill>
         </div>
 

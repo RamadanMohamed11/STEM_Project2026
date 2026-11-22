@@ -61,7 +61,7 @@ export function AppShell() {
         <Header menuOpen={menuOpen} onMenuOpen={() => setMenuOpen(true)} />
         <main id="main-content" tabIndex={-1} className="min-w-0 flex-1">
           <PageContainer>
-            <div key={pathname} className="animate-page-enter">
+            <div key={pathname} className="site-route-content">
               <Outlet />
             </div>
           </PageContainer>

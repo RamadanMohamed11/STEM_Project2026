@@ -37,6 +37,7 @@ import { useLabSafetyStore as safety } from './useLabSafetyStore.ts'
 import { useMeasurementLogStore as log, stopwatchSeconds } from './useMeasurementLogStore.ts'
 import { useParticleViewStore } from './useParticleViewStore.ts'
 import { useReactionEffectsStore } from './useReactionEffectsStore.ts'
+import { publishBenchMilestone } from './labSessionEvents.ts'
 import {
   labSessionPersistence,
   captureLabSession,
@@ -316,7 +317,22 @@ export function createBenchAdapterSession(
   const listeners = new Set<() => void>()
   let paperTest: { id: string; contents: string } | null = null
   let revision = 0
+  let reportedSteps = 0
+  let reportedCompletion = false
   const publish = () => {
+    if (matches()) {
+      const newlyCompleted = !reportedCompletion && completed()
+      if (evidence.length > reportedSteps || newlyCompleted) {
+        reportedSteps = evidence.length
+        reportedCompletion ||= newlyCompleted
+        publishBenchMilestone({
+          core,
+          steps: reportedSteps,
+          completed: reportedCompletion,
+          kind: 'validated',
+        })
+      }
+    }
     revision++
     for (const listener of listeners) listener()
   }
@@ -1847,6 +1863,7 @@ export function createBenchAdapterSession(
     },
     getRevision: () => revision,
     isActive: matches,
+    hasCheckpoint: () => Boolean(checkpoint?.evidence.length && !checkpoint.resumeIssue),
     status: () => ({
       experimentId: core.experimentId,
       definitionId: core.id,
@@ -1887,6 +1904,8 @@ export function createBenchAdapterSession(
       }
       start(saved)
       restored = Boolean(saved)
+      reportedSteps = evidence.length
+      reportedCompletion = completed()
       const onHidden = () => {
         if (document.hidden) {
           suspend()
@@ -2222,6 +2241,7 @@ export function createBenchAdapterSession(
       checkpoint = null
       // Reattach subscriptions through the same lifecycle; no restored slot remains.
       session.activate()
+      publishBenchMilestone({ core, steps: 0, completed: false, kind: 'reset' })
     },
     dismissRestore() {
       restored = false
@@ -2260,10 +2280,48 @@ export const subscribeActiveBenchAdapter = (listener: () => void) => {
 export const getActiveBenchRevision = () => activeRevision
 export const hasActiveBenchAdapter = () => current !== null
 
+function benchAdapterKey(adapter: BenchAdapterDefinition) {
+  return `${adapter.core.experimentId}:${adapter.core.id}:${adapter.core.version}`
+}
+
+export function hasResumableBenchSession(adapter: BenchAdapterDefinition): boolean {
+  const session = sessions.get(benchAdapterKey(adapter))
+  if (session?.isActive()) {
+    const status = session.status()
+    return status.stepIndex > 0 && !status.resumeIssue
+  }
+  if (session?.hasCheckpoint()) return true
+  try {
+    const saved = decodeBenchAdapterSession(
+      storage()?.getItem(labSessionKey(adapter.core.experimentId)) ?? null,
+      adapter,
+    )
+    return Boolean(saved?.evidence.length && !saved.resumeIssue)
+  } catch {
+    return false
+  }
+}
+
+export function resetBenchAdapterSession(adapter: BenchAdapterDefinition) {
+  const key = benchAdapterKey(adapter)
+  const session = sessions.get(key)
+  if (session?.isActive()) {
+    session.reset()
+    return
+  }
+  sessions.delete(key)
+  try {
+    storage()?.removeItem(labSessionKey(adapter.core.experimentId))
+  } catch {
+    /* memory-only */
+  }
+  publishBenchMilestone({ core: adapter.core, steps: 0, completed: false, kind: 'reset' })
+}
+
 export function activateBenchAdapter(adapter: BenchAdapterDefinition) {
   const issues = validateBenchAdapter(adapter)
   if (issues.length) throw new Error(`Unsupported laboratory adapter: ${issues.join(' ')}`)
-  const key = `${adapter.core.experimentId}:${adapter.core.id}:${adapter.core.version}`
+  const key = benchAdapterKey(adapter)
   let session = sessions.get(key)
   if (current === session && session?.isActive()) return session
   current?.deactivate()

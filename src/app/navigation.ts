@@ -55,6 +55,7 @@ export function getActiveNavigationId(pathname: string) {
   if (matchPath(routePaths.laboratory, path)) return 'lab'
   if (
     [
+      routePaths.favorites,
       routePaths.experimentDetails,
       routePaths.experimentResults,
       routePaths.experimentQuiz,
@@ -70,6 +71,7 @@ export function getActiveNavigationId(pathname: string) {
 }
 
 export function getPageContext(pathname: string) {
+  if (matchPath(routePaths.favorites, pathname)) return 'Favorite Experiments'
   if (matchPath(routePaths.experimentResults, pathname)) return 'Experiment Results'
   if (matchPath(routePaths.curriculumLesson, pathname)) return 'Lesson Experiments'
   if (matchPath(routePaths.account, pathname) || matchPath(routePaths.profile, pathname))

@@ -1,5 +1,5 @@
 import { useMemo } from 'react'
-import { LayoutGrid, Library } from 'lucide-react'
+import { Bookmark, LayoutGrid, Library } from 'lucide-react'
 import { Link, useSearchParams } from 'react-router'
 import { routePaths } from '@/app/paths'
 import { PageHeader } from '@/components/layout/PageHeader'
@@ -11,6 +11,7 @@ import { getStoredGradeId } from '@/features/curriculum/state/gradeSelection'
 import { getStoredTermId } from '@/features/curriculum/state/termSelection'
 import { useStudentCurriculumData } from '@/features/curriculum/state/useStudentCurriculumData'
 import { ExperimentCatalog } from '@/features/experiments/components/ExperimentCatalog'
+import { hasExplicitCatalogView } from '@/features/experiments/lib/catalogUrlState'
 import { usePageTitle } from '@/hooks/usePageTitle'
 import type { CurriculumData } from '@/types/curriculum'
 
@@ -26,6 +27,15 @@ export interface ExperimentsPageProps {
   curriculumData?: CurriculumData
 }
 
+function FavoritesLink() {
+  return (
+    <ButtonLink to={routePaths.favorites} variant="secondary" size="sm">
+      <Bookmark size={16} aria-hidden="true" />
+      Favorites
+    </ButtonLink>
+  )
+}
+
 export function ExperimentsPage({ curriculumData }: ExperimentsPageProps = {}) {
   const [params] = useSearchParams()
   const { data: activeCurriculum } = useStudentCurriculumData(curriculumData)
@@ -33,7 +43,7 @@ export function ExperimentsPage({ curriculumData }: ExperimentsPageProps = {}) {
 
   const gradeParam = params.get('grade')
   const termParam = params.get('term')
-  const viewParam = params.get('view')
+  const catalogView = hasExplicitCatalogView(routePaths.experiments, params)
 
   // Detect whether specific catalog filter parameters are active (search, category, status, specific unit, specific lesson)
   const hasCatalogFilters =
@@ -43,7 +53,7 @@ export function ExperimentsPage({ curriculumData }: ExperimentsPageProps = {}) {
     params.has('status') ||
     params.has('unit') ||
     params.has('lesson') ||
-    viewParam === 'catalog'
+    catalogView
 
   // When grade and term query parameters are provided, resolve curriculum context
   const activeContext = useMemo(() => {
@@ -75,7 +85,8 @@ export function ExperimentsPage({ curriculumData }: ExperimentsPageProps = {}) {
           <p className="text-xs font-semibold uppercase tracking-wider text-slate">
             Curriculum Structure View
           </p>
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
+            <FavoritesLink />
             <Link
               to={`${routePaths.experiments}?${new URLSearchParams({
                 grade: activeContext.grade.id,
@@ -106,9 +117,12 @@ export function ExperimentsPage({ curriculumData }: ExperimentsPageProps = {}) {
         title="Experiment catalog"
         description="Browse science experiments, search by topic, and try our interactive 3D virtual laboratory."
         action={
-          <StatusPill tone="info" dot>
-            Sample Collection
-          </StatusPill>
+          <div className="flex flex-wrap items-center gap-3">
+            <StatusPill tone="info" dot>
+              Sample Collection
+            </StatusPill>
+            <FavoritesLink />
+          </div>
         }
       />
 
@@ -141,7 +155,7 @@ export function ExperimentsPage({ curriculumData }: ExperimentsPageProps = {}) {
       )}
 
       {/* Return to curriculum library link when grade/term are present but catalog view was toggled */}
-      {activeContext && viewParam === 'catalog' && (
+      {activeContext && catalogView && (
         <aside
           aria-label="Return to curriculum library"
           className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-teal/20 bg-teal-soft/60 p-4 text-sm text-navy"

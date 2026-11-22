@@ -1,4 +1,4 @@
-import { mockExperiments as catalogExperiments } from '../../experiments/data/mockExperiments.ts'
+import { egyptianCurriculum } from '../../curriculum/data/egyptianCurriculum.ts'
 import { assessmentCatalog as experimentAssessments } from '../../assessments/data/assessmentCatalog.ts'
 import {
   resolveBenchSimulation,
@@ -60,7 +60,7 @@ export function getDefaultKnownExperimentVersions(): KnownExperimentVersionMap {
   const assessmentVersions: Record<string, string> = {}
   const knownExperimentIds = new Set<string>()
 
-  for (const experiment of catalogExperiments) {
+  for (const experiment of egyptianCurriculum.experiments) {
     knownExperimentIds.add(experiment.id)
     const sim = resolveSimulation(experiment)
     if (sim) {

@@ -1,4 +1,5 @@
 import { ArrowDown, HelpCircle, RotateCcw } from 'lucide-react'
+import { useSyncExternalStore } from 'react'
 import { Link, useLocation, useNavigate, useOutletContext } from 'react-router'
 import { getExperimentPaths, routePaths } from '@/app/paths'
 import { Breadcrumbs } from '@/components/ui/Breadcrumbs'
@@ -14,7 +15,14 @@ import {
   getLatestAssessmentResult,
 } from '@/features/assessments/state/assessmentResultsStore'
 import { useStudentAssessmentCatalog } from '@/features/assessments/state/useStudentAssessmentCatalog'
+import { clearQuizDraft, getQuizDraftKey } from '@/features/assessments/state/quizDraftStorage'
+import { useAuth } from '@/features/auth/authContext'
 import { useStudentExperimentCatalog } from '@/features/experiments/state/useStudentExperimentCatalog'
+import {
+  getStudentProgressAccountId,
+  getStudentProgressEnvelope,
+  subscribeStudentProgress,
+} from '@/features/progress/state/studentProgressStore'
 import { useAnimatedCounter } from '@/hooks/useAnimatedCounter'
 import { usePageTitle } from '@/hooks/usePageTitle'
 import type { AssessmentResultRecord } from '@/types/assessment'
@@ -24,6 +32,7 @@ export function QuizResultsPage() {
   const experiment = useOutletContext<Experiment>()
   const location = useLocation()
   const navigate = useNavigate()
+  const { state: auth } = useAuth()
   const paths = getExperimentPaths(experiment.id)
   usePageTitle(`${experiment.title} — Quiz Results`)
 
@@ -37,16 +46,23 @@ export function QuizResultsPage() {
     stateResult && stateResult.experimentId === experiment.id
       ? stateResult
       : getLatestAssessmentResult(experiment.id)
-
-  const assessment = getAssessmentForExperiment(
-    experiment.id,
-    assessments,
-    knownExperimentIds,
+  const savedScore = useSyncExternalStore(
+    subscribeStudentProgress,
+    () => {
+      if (auth.status === 'loading' || getStudentProgressAccountId() !== (auth.user?.id ?? null))
+        return null
+      return getStudentProgressEnvelope().experiments[experiment.id]?.latestQuizResult ?? null
+    },
+    () => null,
   )
+
+  const assessment = getAssessmentForExperiment(experiment.id, assessments, knownExperimentIds)
   const quizTitle = assessment?.title ?? 'Multiple-Choice Review'
 
   const handleRetake = () => {
     clearLatestAssessmentResult(experiment.id)
+    clearQuizDraft(getQuizDraftKey(auth, experiment.id, 'sample'))
+    clearQuizDraft(getQuizDraftKey(auth, experiment.id, 'published'))
     navigate(paths.quiz)
   }
 
@@ -54,8 +70,9 @@ export function QuizResultsPage() {
     if (typeof document !== 'undefined') {
       const el = document.getElementById('answer-review')
       if (el) {
-        el.scrollIntoView({ behavior: 'smooth' })
         el.focus({ preventScroll: true })
+        const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+        el.scrollIntoView({ behavior: reduceMotion ? 'instant' : 'smooth' })
       }
     }
   }
@@ -81,7 +98,38 @@ export function QuizResultsPage() {
         </p>
       </header>
 
-      {!result ? (
+      {!result && savedScore ? (
+        <section
+          aria-labelledby="saved-results-title"
+          className="space-y-5 rounded-2xl border border-line bg-white p-6 shadow-card sm:p-8"
+        >
+          <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+            <div className="space-y-2">
+              <h2 id="saved-results-title" className="text-xl font-semibold text-navy">
+                Saved Quiz Score
+              </h2>
+              <p className="font-semibold text-navy">
+                {savedScore.correctCount} of {savedScore.totalQuestions} correct
+              </p>
+              <p className="text-sm text-slate">
+                The score from your last saved attempt is shown here. Answer explanations are
+                available immediately after you submit a quiz.
+              </p>
+            </div>
+            <ScoreRingMeter
+              score={savedScore.score}
+              maxScore={savedScore.maxScore}
+              percentage={savedScore.percentage}
+            />
+          </div>
+          <div className="flex flex-wrap gap-3 border-t border-line pt-4">
+            <ButtonLink to={paths.quiz}>Back to Quiz</ButtonLink>
+            <ButtonLink to={paths.details} variant="secondary">
+              Back to Experiment
+            </ButtonLink>
+          </div>
+        </section>
+      ) : !result ? (
         /* Empty / Missing Results State */
         <section
           aria-labelledby="no-results-title"
@@ -95,10 +143,7 @@ export function QuizResultsPage() {
               <span className="text-[10px] font-bold uppercase tracking-[0.15em] text-teal">
                 Assessment Status
               </span>
-              <h2
-                id="no-results-title"
-                className="text-xl font-semibold text-navy sm:text-2xl"
-              >
+              <h2 id="no-results-title" className="text-xl font-semibold text-navy sm:text-2xl">
                 No quiz results yet
               </h2>
             </div>
@@ -106,8 +151,9 @@ export function QuizResultsPage() {
 
           <p className="text-sm leading-relaxed text-slate">
             There is no score to show because you have not submitted a quiz attempt for{' '}
-            <strong className="text-navy">{experiment.title}</strong> yet. Practice quizzes help
-            you review the chemistry concepts and laboratory procedures you performed in the virtual lab.
+            <strong className="text-navy">{experiment.title}</strong> yet. Practice quizzes help you
+            review the chemistry concepts and laboratory procedures you performed in the virtual
+            lab.
           </p>
 
           <aside
@@ -115,9 +161,9 @@ export function QuizResultsPage() {
             className="rounded-xl border border-teal/20 bg-teal-soft/40 p-4 text-xs leading-relaxed text-ink/80"
           >
             <strong className="font-semibold text-teal-dark">Practice Assessment Notice:</strong>{' '}
-            Practice quiz questions are graded immediately in your browser during your active session.
-            Durable grade tracking, teacher dashboards, and official completion certificates are coming soon
-            in future curriculum updates.
+            Practice quiz questions are graded immediately in your browser during your active
+            session. Durable grade tracking, teacher dashboards, and official completion
+            certificates are coming soon in future curriculum updates.
           </aside>
 
           <div className="flex flex-wrap gap-3 border-t border-line pt-4">
@@ -158,9 +204,7 @@ export function QuizResultsPage() {
                       >
                         {feedback.title}
                       </h2>
-                      <p className="text-sm font-semibold text-teal-dark">
-                        {feedback.headline}
-                      </p>
+                      <p className="text-sm font-semibold text-teal-dark">{feedback.headline}</p>
                       <p className="max-w-xl text-sm leading-relaxed text-slate">
                         {feedback.message}
                       </p>
@@ -203,8 +247,8 @@ export function QuizResultsPage() {
               aria-label="Practice assessment educational notice"
               className="rounded-xl border border-line bg-canvas/70 p-4 text-xs leading-relaxed text-slate transition-all duration-200 hover:border-slate/40"
             >
-              <strong className="font-semibold text-navy">Practice Assessment Notice:</strong>{' '}
-              This score was calculated in your browser to help you review and practice chemistry
+              <strong className="font-semibold text-navy">Practice Assessment Notice:</strong> This
+              score was calculated in your browser to help you review and practice chemistry
               concepts. It is a formative self-study tool and does not represent an official school
               examination grade.
             </aside>
@@ -216,7 +260,11 @@ export function QuizResultsPage() {
                 onClick={handleScrollToReview}
                 className="group/btn inline-flex min-h-11 items-center gap-2 rounded-xl bg-teal px-5 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-teal-dark hover:shadow-md hover:-translate-y-0.5 active:translate-y-0 active:scale-[0.98] transition-all focus-visible:outline-teal"
               >
-                <ArrowDown size={16} aria-hidden="true" className="transition-transform duration-200 group-hover/btn:translate-y-0.5" />
+                <ArrowDown
+                  size={16}
+                  aria-hidden="true"
+                  className="transition-transform duration-200 group-hover/btn:translate-y-0.5"
+                />
                 <span>Review Answers</span>
               </button>
 
@@ -225,7 +273,11 @@ export function QuizResultsPage() {
                 onClick={handleRetake}
                 className="group/btn inline-flex min-h-11 items-center gap-2 rounded-xl border border-line bg-white px-5 py-2.5 text-sm font-semibold text-navy hover:bg-canvas hover:border-slate/40 hover:-translate-y-0.5 active:translate-y-0 active:scale-[0.98] transition-all focus-visible:outline-teal"
               >
-                <RotateCcw size={16} aria-hidden="true" className="transition-transform duration-300 group-hover/btn:-rotate-90" />
+                <RotateCcw
+                  size={16}
+                  aria-hidden="true"
+                  className="transition-transform duration-300 group-hover/btn:-rotate-90"
+                />
                 <span>Try Again</span>
               </button>
 
@@ -299,4 +351,3 @@ function QuizBreakdownGrid({ result }: { result: AssessmentResultRecord }) {
     </div>
   )
 }
-

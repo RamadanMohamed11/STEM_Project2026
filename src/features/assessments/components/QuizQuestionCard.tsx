@@ -166,14 +166,20 @@ export function QuizQuestionCard({
         </button>
 
         <div className="flex flex-wrap items-center gap-2.5">
-          <button
-            type="button"
-            onClick={onOpenReview}
-            className="group/btn inline-flex min-h-11 items-center gap-2 rounded-xl border border-line bg-white px-4 py-2.5 text-sm font-semibold text-navy hover:bg-canvas hover:border-slate/40 focus-visible:outline-2 focus-visible:outline-teal focus-visible:outline-offset-2 active:scale-[0.98] transition-all"
-          >
-            <ListChecks size={16} aria-hidden="true" className="transition-transform duration-200 group-hover/btn:scale-110" />
-            <span>Review Answers</span>
-          </button>
+          {!isLast && (
+            <button
+              type="button"
+              onClick={onOpenReview}
+              className="group/btn inline-flex min-h-11 items-center gap-2 rounded-xl border border-line bg-white px-4 py-2.5 text-sm font-semibold text-navy hover:bg-canvas hover:border-slate/40 focus-visible:outline-2 focus-visible:outline-teal focus-visible:outline-offset-2 active:scale-[0.98] transition-all"
+            >
+              <ListChecks
+                size={16}
+                aria-hidden="true"
+                className="transition-transform duration-200 group-hover/btn:scale-110"
+              />
+              <span>Review Answers</span>
+            </button>
+          )}
 
           <button
             type="button"

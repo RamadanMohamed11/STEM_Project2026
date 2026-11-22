@@ -2,6 +2,7 @@ import { filterExperiments, initialCatalogFilters } from './catalogSelectors.ts'
 import type { CatalogData, CatalogFilters } from './catalogSelectors.ts'
 import { resolveAcademicFilters } from '../../curriculum/lib/curriculumDiscovery.ts'
 import { getCurriculumLessonContext } from '../../curriculum/lib/curriculumBrowser.ts'
+import { routePaths } from '../../../app/paths.ts'
 
 const queryKeys = {
   search: 'q',
@@ -31,16 +32,33 @@ export function readCatalogFilters(params: URLSearchParams, data: CatalogData) {
   return { filters, invalid }
 }
 
-export function catalogSearchParams(filters: CatalogFilters) {
+export function hasExplicitCatalogView(pathname: string, params: URLSearchParams): boolean {
+  const views = params.getAll('view')
+  return pathname === routePaths.experiments && views.length === 1 && views[0] === 'catalog'
+}
+
+export function clearCatalogFilters(
+  filters: CatalogFilters,
+  data: CatalogData,
+  catalogView: boolean,
+) {
+  if (!catalogView) return initialCatalogFilters
+
+  const scope = { ...initialCatalogFilters, gradeId: filters.gradeId, termId: filters.termId }
+  return resolveAcademicFilters(data.curriculum, scope).invalid ? initialCatalogFilters : scope
+}
+
+export function catalogSearchParams(filters: CatalogFilters, catalogView = false) {
   const params = new URLSearchParams()
   for (const field of Object.keys(queryKeys) as (keyof CatalogFilters)[])
     if (filters[field] !== initialCatalogFilters[field])
       params.set(queryKeys[field], filters[field])
+  if (catalogView) params.set('view', 'catalog')
   return params
 }
 
-export function catalogResultsPath(pathname: string, filters: CatalogFilters) {
-  const query = catalogSearchParams(filters).toString()
+export function catalogResultsPath(pathname: string, filters: CatalogFilters, catalogView = false) {
+  const query = catalogSearchParams(filters, catalogView).toString()
   return `${pathname}${query ? `?${query}` : ''}`
 }
 
@@ -60,7 +78,7 @@ export function resolveResultsReturn(
   }
   if (url.origin !== 'https://local.invalid' || url.hash) return null
   let data = catalog
-  if (url.pathname !== '/experiments') {
+  if (url.pathname !== routePaths.experiments) {
     const match = /^\/curriculum\/lessons\/([^/]+)$/.exec(url.pathname)
     if (!match || !catalog.curriculum) return null
     let lessonId: string
@@ -84,5 +102,9 @@ export function resolveResultsReturn(
   const { filters, invalid } = readCatalogFilters(url.searchParams, data)
   if (invalid || !filterExperiments(data, filters).some((item) => item.id === experimentId))
     return null
-  return catalogResultsPath(url.pathname, filters)
+  return catalogResultsPath(
+    url.pathname,
+    filters,
+    hasExplicitCatalogView(url.pathname, url.searchParams),
+  )
 }

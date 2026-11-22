@@ -22,6 +22,7 @@ export const routePaths = {
   curriculum: '/curriculum',
   curriculumLesson: '/curriculum/lessons/:lessonId',
   experiments: '/experiments',
+  favorites: '/favorites',
   progress: '/progress',
   experimentDetails: '/experiments/:experimentId',
   laboratory: '/experiments/:experimentId/lab',

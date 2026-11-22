@@ -1,5 +1,6 @@
 @import 'tailwindcss';
 @import './tokens.css';
+@import './site-motion.css';
 
 :root {
   font-family: var(--font-sans);

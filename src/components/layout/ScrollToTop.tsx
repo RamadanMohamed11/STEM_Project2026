@@ -15,11 +15,14 @@ export function ScrollToTop() {
 
     // If an anchor hash exists in the URL, scroll to that target element
     if (hash) {
-      const targetId = decodeURIComponent(hash.replace(/^#/, ''))
-      const targetElement = document.getElementById(targetId)
-      if (targetElement) {
-        targetElement.scrollIntoView()
-        return
+      try {
+        const targetElement = document.getElementById(decodeURIComponent(hash.slice(1)))
+        if (targetElement) {
+          targetElement.scrollIntoView()
+          return
+        }
+      } catch {
+        // Ignore malformed fragments and continue normal page navigation.
       }
     }
 

@@ -141,7 +141,10 @@ export function ExperimentLearningStageViewer({
             >
               <div className="space-y-6">
                 {/* Stage Header */}
-                <header className="space-y-2 border-b border-line pb-4">
+                <header
+                  key={stage.id}
+                  className="motion-stage-header space-y-2 border-b border-line pb-4"
+                >
                   <div className="flex flex-wrap items-center gap-2">
                     <span className="rounded-md bg-teal-soft px-2.5 py-1 text-xs font-semibold text-teal-dark">
                       {stage.categoryLabel}

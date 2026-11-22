@@ -10,7 +10,7 @@ import { useCatalogSearch } from '@/features/experiments/lib/useCatalogSearch'
 import { resolveAcademicFilters } from '@/features/curriculum/lib/curriculumDiscovery'
 import { curriculumBreadcrumbs } from '@/features/curriculum/lib/curriculumBreadcrumbs'
 import { Breadcrumbs } from '@/components/ui/Breadcrumbs'
-import { getCurriculumPath } from '@/app/paths'
+import { getCurriculumPath, routePaths } from '@/app/paths'
 import {
   filterExperiments,
   initialCatalogFilters,
@@ -18,6 +18,7 @@ import {
 } from '@/features/experiments/lib/catalogSelectors'
 import { getUnitsForTerm, getLessonsForUnit } from '@/features/curriculum/lib/curriculumSelectors'
 import { useStudentExperimentCatalog } from '@/features/experiments/state/useStudentExperimentCatalog'
+import { useScrollReveal } from '@/hooks/useScrollReveal'
 
 export interface ExperimentCatalogProps {
   catalogData?: CatalogData
@@ -28,6 +29,9 @@ export function ExperimentCatalog({ catalogData }: ExperimentCatalogProps = {}) 
   const activeCurriculum = catalog.curriculum ?? sampleCurriculum
   const { filters, invalid, results, hasFilters, onChange, onClear, resultsPath } =
     useCatalogSearch(catalog)
+  const resultsRef = useScrollReveal<HTMLUListElement>(
+    results.map((experiment) => experiment.id).join(','),
+  )
   const context = resolveAcademicFilters(activeCurriculum, filters)
   const assigned = filterExperiments(catalog, {
     ...initialCatalogFilters,
@@ -126,14 +130,14 @@ export function ExperimentCatalog({ catalogData }: ExperimentCatalogProps = {}) 
         )}
 
         {results.length > 0 ? (
-          <ul className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
+          <ul ref={resultsRef} className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
             {results.map((experiment) => (
-              <li key={experiment.id} className="min-w-0">
+              <li key={experiment.id} data-scroll-reveal className="min-w-0">
                 <ExperimentCard
                   experiment={experiment}
                   category={categories.get(experiment.categoryId)}
                   index={catalog.experiments.findIndex((item) => item.id === experiment.id)}
-                  returnTo={hasFilters ? resultsPath : undefined}
+                  returnTo={resultsPath === routePaths.experiments ? undefined : resultsPath}
                 />
               </li>
             ))}
