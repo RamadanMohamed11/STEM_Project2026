@@ -243,7 +243,9 @@ export function AdminCurriculumPage({
   const resetUnitForm = (defaultTermId?: string) => {
     const targetTerm =
       defaultTermId ||
-      (selectedTermId !== 'all' ? selectedTermId : termsForSelectedGrade[0]?.id ?? 'term-secondary-1-1')
+      (selectedTermId !== 'all'
+        ? selectedTermId
+        : (termsForSelectedGrade[0]?.id ?? 'term-secondary-1-1'))
     const existingTermUnits = curriculumState.units.filter((u) => u.termId === targetTerm)
     const nextOrder = existingTermUnits.reduce((max, u) => Math.max(max, u.order), 0) + 1
     setUnitFormMode('create')
@@ -269,7 +271,9 @@ export function AdminCurriculumPage({
   const resetLessonForm = (defaultUnitId?: string) => {
     const targetUnit =
       defaultUnitId ||
-      (selectedUnitId !== 'all' ? selectedUnitId : filteredUnits[0]?.id ?? curriculumState.units[0]?.id ?? '')
+      (selectedUnitId !== 'all'
+        ? selectedUnitId
+        : (filteredUnits[0]?.id ?? curriculumState.units[0]?.id ?? ''))
     const existingLessons = curriculumState.lessons.filter((l) => l.unitId === targetUnit)
     const nextOrder = existingLessons.reduce((max, l) => Math.max(max, l.order), 0) + 1
     setLessonFormMode('create')
@@ -345,7 +349,9 @@ export function AdminCurriculumPage({
 
     const targetUnitId =
       lessonUnitId ||
-      (selectedUnitId !== 'all' ? selectedUnitId : filteredUnits[0]?.id ?? curriculumState.units[0]?.id ?? '')
+      (selectedUnitId !== 'all'
+        ? selectedUnitId
+        : (filteredUnits[0]?.id ?? curriculumState.units[0]?.id ?? ''))
 
     const parsedOrder = Number.parseInt(lessonOrder, 10)
     const result =
@@ -385,10 +391,7 @@ export function AdminCurriculumPage({
     resetLessonForm(targetUnitId)
   }
 
-  const handleUnitPublication = async (
-    unitId: string,
-    nextStatus: CurriculumPublicationStatus,
-  ) => {
+  const handleUnitPublication = async (unitId: string, nextStatus: CurriculumPublicationStatus) => {
     setLoading(true)
     setFeedback(null)
     const result = await activeRepo.setUnitPublicationStatus(
@@ -430,12 +433,7 @@ export function AdminCurriculumPage({
   const handleMoveUnit = async (unitId: string, direction: 'up' | 'down') => {
     setLoading(true)
     setFeedback(null)
-    const result = await activeRepo.moveUnitOrder(
-      curriculumState,
-      unitId,
-      direction,
-      authState,
-    )
+    const result = await activeRepo.moveUnitOrder(curriculumState, unitId, direction, authState)
     setLoading(false)
     if (!result.ok) {
       setFeedback({ tone: 'error', message: result.message })
@@ -448,12 +446,7 @@ export function AdminCurriculumPage({
   const handleMoveLesson = async (lessonId: string, direction: 'up' | 'down') => {
     setLoading(true)
     setFeedback(null)
-    const result = await activeRepo.moveLessonOrder(
-      curriculumState,
-      lessonId,
-      direction,
-      authState,
-    )
+    const result = await activeRepo.moveLessonOrder(curriculumState, lessonId, direction, authState)
     setLoading(false)
     if (!result.ok) {
       setFeedback({ tone: 'error', message: result.message })
@@ -496,12 +489,7 @@ export function AdminCurriculumPage({
             <ButtonLink to={routePaths.curriculum} variant="secondary" size="sm">
               Back to Curriculum
             </ButtonLink>
-            <Button
-              type="button"
-              variant="primary"
-              size="sm"
-              onClick={() => resetUnitForm()}
-            >
+            <Button type="button" variant="primary" size="sm" onClick={() => resetUnitForm()}>
               <Plus className="h-4 w-4" aria-hidden="true" />
               Add Unit
             </Button>
@@ -514,8 +502,8 @@ export function AdminCurriculumPage({
           role={feedback.tone === 'error' ? 'alert' : 'status'}
           className={`flex items-center justify-between gap-3 rounded-xl border p-4 text-sm font-medium ${
             feedback.tone === 'error'
-              ? 'border-rose-300 bg-rose-50 text-rose-900'
-              : 'border-emerald-300 bg-emerald-50 text-emerald-900'
+              ? 'border-danger/35 bg-danger-soft text-danger-dark'
+              : 'border-line-strong/55 bg-teal-soft text-teal-dark'
           }`}
         >
           <span>{feedback.message}</span>
@@ -530,7 +518,10 @@ export function AdminCurriculumPage({
       )}
 
       {/* Hierarchy Summary Metrics */}
-      <section aria-label="Curriculum hierarchy summary" className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <section
+        aria-label="Curriculum hierarchy summary"
+        className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4"
+      >
         <Card padding="md" className="space-y-1.5">
           <div className="flex items-center justify-between text-xs font-semibold tracking-wider text-ink-muted uppercase">
             <span>Secondary Grades</span>
@@ -556,7 +547,7 @@ export function AdminCurriculumPage({
         <Card padding="md" className="space-y-1.5">
           <div className="flex items-center justify-between text-xs font-semibold tracking-wider text-ink-muted uppercase">
             <span>Managed Units</span>
-            <CheckCircle2 className="h-4 w-4 text-emerald-600" aria-hidden="true" />
+            <CheckCircle2 className="h-4 w-4 text-teal" aria-hidden="true" />
           </div>
           <p className="text-2xl font-extrabold text-ink">{summaryCounts.totalUnits}</p>
           <p className="text-xs text-ink-secondary">
@@ -694,22 +685,22 @@ export function AdminCurriculumPage({
           padding="md"
           role="alertdialog"
           aria-labelledby="confirm-delete-heading"
-          className="border-rose-300 bg-rose-50/90"
+          className="border-danger/35 bg-danger-soft"
         >
           <div className="flex flex-wrap items-start justify-between gap-4">
             <div className="flex items-start gap-3">
-              <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0 text-rose-700" aria-hidden="true" />
+              <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0 text-danger" aria-hidden="true" />
               <div className="space-y-1">
-                <h2 id="confirm-delete-heading" className="text-sm font-bold text-rose-950">
+                <h2 id="confirm-delete-heading" className="text-sm font-bold text-danger-dark">
                   Confirm Delete {pendingDelete.type === 'unit' ? 'Unit' : 'Lesson'}
                 </h2>
-                <p className="text-xs leading-relaxed text-rose-900">
+                <p className="text-xs leading-relaxed text-danger-dark">
                   Are you sure you want to permanently delete{' '}
                   <strong>
                     {pendingDelete.type === 'unit'
-                      ? unitById.get(pendingDelete.id)?.title ?? pendingDelete.id
-                      : curriculumState.lessons.find((l) => l.id === pendingDelete.id)?.title ??
-                        pendingDelete.id}
+                      ? (unitById.get(pendingDelete.id)?.title ?? pendingDelete.id)
+                      : (curriculumState.lessons.find((l) => l.id === pendingDelete.id)?.title ??
+                        pendingDelete.id)}
                   </strong>
                   ? Referenced units with lessons or lessons with linked experiments cannot be
                   deleted and should be archived or unpublished instead.
@@ -751,12 +742,7 @@ export function AdminCurriculumPage({
               curriculum browser.
             </p>
           </div>
-          <Button
-            type="button"
-            variant="secondary"
-            size="sm"
-            onClick={() => resetUnitForm()}
-          >
+          <Button type="button" variant="secondary" size="sm" onClick={() => resetUnitForm()}>
             <Plus className="h-4 w-4" aria-hidden="true" />
             Add Unit
           </Button>
@@ -906,7 +892,7 @@ export function AdminCurriculumPage({
                             size="sm"
                             onClick={() => setPendingDelete({ type: 'unit', id: unit.id })}
                           >
-                            <Trash2 className="h-3.5 w-3.5 text-rose-600" aria-hidden="true" />
+                            <Trash2 className="h-3.5 w-3.5 text-danger" aria-hidden="true" />
                             Delete
                           </Button>
                         </div>
@@ -1021,11 +1007,9 @@ export function AdminCurriculumPage({
                       </td>
 
                       <td className="py-3.5 px-3 text-xs text-ink-secondary">
-                        <p className="font-medium text-ink">
-                          {parentUnit?.title ?? lesson.unitId}
-                        </p>
+                        <p className="font-medium text-ink">{parentUnit?.title ?? lesson.unitId}</p>
                         {parentUnit && parentUnit.publicationStatus !== 'published' && (
-                          <p className="text-amber-700">
+                          <p className="text-warning-dark">
                             Parent unit is {parentUnit.publicationStatus}
                           </p>
                         )}
@@ -1097,7 +1081,7 @@ export function AdminCurriculumPage({
                             size="sm"
                             onClick={() => setPendingDelete({ type: 'lesson', id: lesson.id })}
                           >
-                            <Trash2 className="h-3.5 w-3.5 text-rose-600" aria-hidden="true" />
+                            <Trash2 className="h-3.5 w-3.5 text-danger" aria-hidden="true" />
                             Delete
                           </Button>
                         </div>
@@ -1221,12 +1205,7 @@ export function AdminCurriculumPage({
             </div>
 
             <div className="flex flex-wrap items-center justify-end gap-2 border-t border-line pt-3">
-              <Button
-                type="button"
-                variant="secondary"
-                size="sm"
-                onClick={() => resetUnitForm()}
-              >
+              <Button type="button" variant="secondary" size="sm" onClick={() => resetUnitForm()}>
                 Cancel
               </Button>
               <Button type="submit" variant="primary" size="sm" disabled={loading}>
@@ -1266,7 +1245,7 @@ export function AdminCurriculumPage({
                   lessonUnitId ||
                   (selectedUnitId !== 'all'
                     ? selectedUnitId
-                    : filteredUnits[0]?.id ?? curriculumState.units[0]?.id ?? '')
+                    : (filteredUnits[0]?.id ?? curriculumState.units[0]?.id ?? ''))
                 }
                 onChange={(e) => setLessonUnitId(e.target.value)}
                 required
@@ -1353,12 +1332,7 @@ export function AdminCurriculumPage({
             </div>
 
             <div className="flex flex-wrap items-center justify-end gap-2 border-t border-line pt-3">
-              <Button
-                type="button"
-                variant="secondary"
-                size="sm"
-                onClick={() => resetLessonForm()}
-              >
+              <Button type="button" variant="secondary" size="sm" onClick={() => resetLessonForm()}>
                 Cancel
               </Button>
               <Button type="submit" variant="primary" size="sm" disabled={loading}>
