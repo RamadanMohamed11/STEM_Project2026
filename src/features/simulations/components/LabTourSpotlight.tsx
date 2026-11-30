@@ -167,7 +167,7 @@ export function LabTourSpotlight({
           aria-hidden="true"
           data-lab-tour-spotlight
           className={
-            placement.cutout ? 'lab-tour-cutout absolute' : 'absolute inset-0 bg-[#061220]/70'
+            placement.cutout ? 'lab-tour-cutout absolute' : 'absolute inset-0 bg-[#0d1b2a]/72'
           }
           style={placement.cutout ?? undefined}
         />
@@ -175,7 +175,7 @@ export function LabTourSpotlight({
       <section
         ref={card}
         aria-labelledby={titleId}
-        className="pointer-events-auto absolute max-h-[calc(100%-20px)] w-[min(320px,calc(100%-20px))] overflow-y-auto rounded-xl border border-[#76d6cf]/55 bg-[#102639] p-3.5 text-white shadow-2xl"
+        className="pointer-events-auto absolute max-h-[calc(100%-20px)] w-[min(320px,calc(100%-20px))] overflow-y-auto rounded-xl border border-[#a8c5e0]/55 bg-[#0d1b2a] p-3.5 text-white shadow-2xl"
         style={{ ...placement?.position, visibility: ready ? 'visible' : 'hidden' }}
       >
         {children}

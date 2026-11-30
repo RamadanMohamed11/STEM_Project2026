@@ -113,10 +113,10 @@ function VolumeActivity({
         role="img"
         aria-label={`Enlarged 100 mL cylinder. Bottom of the meniscus is between ${lower} and ${lower + activity.graduationMl} mL marks. Estimate between these marks.`}
       >
-        <path d="M45 20 V250 H115 V20" fill="#152b41" stroke="white" strokeWidth="2" />
+        <path d="M45 20 V250 H115 V20" fill="#0d1b2a" stroke="white" strokeWidth="2" />
         <path
           d={`M46 ${bottom - 7} Q80 ${bottom + 7} 114 ${bottom - 7} V249 H46 Z`}
-          fill="#75c6e5"
+          fill="#a8c5e0"
           fillOpacity="0.6"
         />
         {Array.from({ length: 51 }, (_, i) => i * 2).map((v) => (

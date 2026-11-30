@@ -271,7 +271,7 @@ export function PlacementController() {
       <mesh raycast={() => undefined} rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.015, 0]}>
         <ringGeometry args={[entry.footprintRadius + 0.035, entry.footprintRadius + 0.085, 64]} />
         <meshBasicMaterial
-          color={placement.valid ? '#196f55' : '#b44848'}
+          color={placement.valid ? '#6b8cae' : '#b44848'}
           transparent
           opacity={placement.valid ? 0.92 : 0.96}
           depthWrite={false}
@@ -280,7 +280,7 @@ export function PlacementController() {
       <mesh raycast={() => undefined} rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.014, 0]}>
         <circleGeometry args={[entry.footprintRadius + 0.03, 64]} />
         <meshBasicMaterial
-          color={placement.valid ? '#196f55' : '#b44848'}
+          color={placement.valid ? '#6b8cae' : '#b44848'}
           transparent
           opacity={0.11}
           depthWrite={false}

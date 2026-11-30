@@ -43,7 +43,7 @@ import { resolveEquipment } from '../three/sceneConfig'
 const serverRevision = () => 0
 const noMeasurementRows: readonly MeasurementRow[] = []
 const controlClass =
-  'min-h-11 rounded-lg border border-white/30 bg-[#152b41] px-3 text-sm text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white disabled:opacity-40'
+  'min-h-11 rounded-lg border border-white/30 bg-[#1b3a6b] px-3 text-sm text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white disabled:opacity-40'
 
 function visibleBenchReadings(
   readings: ReturnType<BenchAdapterSession['readings']>,

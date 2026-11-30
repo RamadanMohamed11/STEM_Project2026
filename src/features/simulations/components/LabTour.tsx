@@ -10,7 +10,7 @@ type TourStage = 'welcome' | 'tools' | 'camera' | 'done' | 'closed'
 
 const control =
   'min-h-11 rounded-lg px-2.5 text-xs font-semibold text-white hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-light'
-const primary = control + ' border border-[#76d6cf]/50 bg-[#274a60]'
+const primary = control + ' border border-[#a8c5e0]/50 bg-[#1b3a6b] hover:bg-[#3d5a80]'
 
 export function LabTour({
   available,
@@ -117,7 +117,7 @@ export function LabTour({
       hintId={hintId}
     >
       <div aria-live="polite" aria-atomic="true">
-        <div className="mb-1.5 flex items-center gap-2 text-[11px] font-semibold text-[#a9e4df]">
+        <div className="mb-1.5 flex items-center gap-2 text-[11px] font-semibold text-[#a8c5e0]">
           <Compass size={16} aria-hidden="true" />
           <span>Lab tour{step > 0 && ` · ${step} of ${hasInventory ? 3 : 2}`}</span>
         </div>
@@ -140,7 +140,7 @@ export function LabTour({
         {stage === 'tools' && !hasInventory && placed.length > 0 && (
           <select
             aria-label="Select a tool for the tour"
-            className={`${control} basis-full border border-white/50 bg-[#152b41]`}
+            className={`${control} basis-full border border-white/50 bg-[#1b3a6b]`}
             value=""
             onChange={(event) => useLabSceneStore.getState().select(event.currentTarget.value)}
           >

@@ -187,8 +187,8 @@ export function PhaseReading({
           aria-label={`Upper layer: ${r?.colorName ?? 'not ready'}. Colors are schematic.`}
         >
           <path d="M20 5 V112 Q45 150 70 112 V5" stroke="white" fill="none" />
-          <path d="M21 108 Q45 144 69 108 V65 H21Z" fill="#b5d7ea" />
-          <path d="M21 65 H69 V42 H21Z" fill={r?.color ?? '#e6edf3'} />
+          <path d="M21 108 Q45 144 69 108 V65 H21Z" fill="#a8c5e0" />
+          <path d="M21 65 H69 V42 H21Z" fill={r?.color ?? '#e8f1fa'} />
         </svg>
         <p role="status">
           {mixing

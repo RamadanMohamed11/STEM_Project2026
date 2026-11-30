@@ -22,13 +22,13 @@
     page: experiment-summary;
     overflow-wrap: anywhere;
     background: white;
-    color: #101820;
+    color: #0d1b2a;
     font-size: 10pt;
     line-height: 1.4;
   }
 
   .experiment-print-summary header {
-    border-bottom: 1px solid #7a8894;
+    border-bottom: 1px solid #6b8cae;
     padding-bottom: 3mm;
     margin-bottom: 4mm;
   }
@@ -62,7 +62,7 @@
   .experiment-print-summary th,
   .experiment-print-summary td,
   .experiment-print-summary dl > div {
-    border-bottom: 1px solid #ccd4db;
+    border-bottom: 1px solid #cde1f2;
     padding: 1mm 2mm;
     text-align: left;
   }

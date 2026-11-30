@@ -106,10 +106,10 @@ export function BuretteActivity({
         role="img"
         aria-label={`Enlarged burette scale: numbers increase downward. Meniscus near ${Math.round(reading * 10) / 10} mL; estimate between the 0.1 mL marks.`}
       >
-        <path d="M35 10 V240 H85 V10" fill="#152b41" stroke="white" />
+        <path d="M35 10 V240 H85 V10" fill="#0d1b2a" stroke="white" />
         <path
           d={`M36 ${bottom - 5} Q60 ${bottom + 5} 84 ${bottom - 5} V239 H36Z`}
-          fill="#75c6e5"
+          fill="#a8c5e0"
           fillOpacity=".6"
         />
         {Array.from({ length: 21 }, (_, i) => min + i / 10).map((r, i) => (
