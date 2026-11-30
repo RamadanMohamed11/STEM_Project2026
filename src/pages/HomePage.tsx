@@ -4,6 +4,7 @@ import { routePaths } from '@/app/paths'
 import { ButtonLink } from '@/components/ui/ButtonLink'
 import { ChemistryHeroBanner } from '@/features/home/components/ChemistryHeroBanner'
 import { HowItWorks } from '@/features/home/components/HowItWorks'
+import { StudentAccessSection } from '@/features/home/components/StudentAccessSection'
 import { WebsiteIntroduction } from '@/features/home/components/WebsiteIntroduction'
 import { usePageTitle } from '@/hooks/usePageTitle'
 
@@ -56,6 +57,7 @@ export function HomePage() {
       </section>
 
       <WebsiteIntroduction />
+      <StudentAccessSection />
       <HowItWorks />
 
       <aside aria-label="Content status" className="border-t border-line pt-5">

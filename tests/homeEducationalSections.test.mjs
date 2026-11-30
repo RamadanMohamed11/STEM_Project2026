@@ -12,10 +12,11 @@ const text = (markup) =>
     .replace(/\s+/g, ' ')
     .trim()
 
-test('Home introduces the product with a short hierarchy, working entry links and honest content status', async () => {
+test('Home introduces the product with a short hierarchy, direct Sign Up / Log In access, working entry links and honest content status', async () => {
   const vite = await createServer({ server: { middlewareMode: true }, appType: 'custom' })
   try {
     const { HomePage } = await vite.ssrLoadModule('/src/pages/HomePage.tsx')
+    const { AuthContext } = await vite.ssrLoadModule('/src/features/auth/authContext.ts')
     const markup = await renderToResolvedMarkup(
       React.createElement(MemoryRouter, null, React.createElement(HomePage)),
     )
@@ -28,13 +29,21 @@ test('Home introduces the product with a short hierarchy, working entry links an
       [
         { level: 1, name: 'Explore Chemistry in a 3D Lab' },
         { level: 2, name: 'What You Can Do' },
+        { level: 2, name: 'Sign Up or Log In' },
         { level: 2, name: 'How the Website Works' },
       ],
     )
     assert.ok(
       headings.every(({ level }, index) => index === 0 || level <= headings[index - 1].level + 1),
     )
-    assert.equal((markup.match(/<section\b/g) ?? []).length, 3)
+    assert.equal((markup.match(/<section\b/g) ?? []).length, 4)
+    assert.match(markup, /Account Access/)
+    assert.match(markup, /Create a New Account/)
+    assert.match(markup, /Log In to Your Account/)
+    assert.match(markup, /Full Name/)
+    assert.match(markup, /Email Address/)
+    assert.match(markup, /Password/)
+    assert.match(markup, /School Grade/)
     assert.match(markup, /Student Journey/)
 
     const links = [...markup.matchAll(/<a\b[^>]*href="([^"]*)"[^>]*>([\s\S]*?)<\/a>/g)].map(
@@ -43,6 +52,8 @@ test('Home introduces the product with a short hierarchy, working entry links an
     assert.deepEqual(links, [
       { to: '/experiments/preview/lab', name: 'Try the 3D Lab' },
       { to: '/experiments', name: 'Explore Experiments' },
+      { to: '/signup', name: 'Sign Up' },
+      { to: '/login', name: 'Log In' },
       { to: '/signup', name: 'Create Account' },
       { to: '/safety', name: 'Read Safety Rules' },
       { to: '/grades', name: 'Browse Curriculum' },
@@ -51,7 +62,10 @@ test('Home introduces the product with a short hierarchy, working entry links an
       { to: '/experiments/exp-salt-water-001/quiz', name: 'Try Practice Quiz' },
     ])
 
-    const steps = markup.match(/<ol\b[^>]*>([\s\S]*?)<\/ol>/)?.[1] ?? ''
+    const steps =
+      [...markup.matchAll(/<ol\b[^>]*>([\s\S]*?)<\/ol>/g)]
+        .map((m) => m[1])
+        .find((block) => block.includes('Create an Account')) ?? ''
     assert.equal((steps.match(/<li\b/g) ?? []).length, 6)
     const stepTitles = [...steps.matchAll(/<h3\b[^>]*>([\s\S]*?)<\/h3>/g)].map((match) =>
       text(match[1]),
@@ -95,6 +109,36 @@ test('Home introduces the product with a short hierarchy, working entry links an
     assert.equal((markup.match(/aria-pressed="false"/g) ?? []).length, 2)
     assert.match(markup, /Images from the salt-dissolution demo\./)
     assert.doesNotMatch(markup, /<canvas\b/)
+
+    // Verify authenticated state swaps Sign Up / Log In cards for direct continuation
+    const signedInMarkup = await renderToResolvedMarkup(
+      React.createElement(
+        MemoryRouter,
+        null,
+        React.createElement(
+          AuthContext.Provider,
+          {
+            value: {
+              auth: {},
+              state: {
+                status: 'authenticated',
+                user: { id: 'student-1', email: 'student@example.edu' },
+                profile: null,
+                role: 'student',
+                permissions: [],
+                roleStatus: 'verified',
+              },
+            },
+          },
+          React.createElement(HomePage),
+        ),
+      ),
+    )
+    assert.match(signedInMarkup, /Welcome Back to Your Science Lab/)
+    assert.match(signedInMarkup, /student@example\.edu/)
+    assert.match(signedInMarkup, /href="\/safety"/)
+    assert.match(signedInMarkup, /href="\/grades"/)
+    assert.doesNotMatch(signedInMarkup, /[\u0600-\u06FF]/)
 
     // All selectable preview assets must be deployable and stay lightweight.
     const { labPreviews } = await vite.ssrLoadModule('/src/features/home/data/labPreviews.ts')
