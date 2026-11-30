@@ -1,6 +1,6 @@
 import { BenchAdapterResults } from '@/features/simulations/components/BenchLaboratory'
 import { resolveBenchSimulation } from '@/features/simulations/lib/simulationRegistry'
-import { CheckCircle2, Circle, Clock, FlaskConical, Scale } from 'lucide-react'
+import { CheckCircle2, Circle, ClipboardCheck, Clock, FlaskConical, Scale } from 'lucide-react'
 import { useNavigate, useOutletContext } from 'react-router'
 import { getExperimentPaths } from '@/app/paths'
 import { Breadcrumbs } from '@/components/ui/Breadcrumbs'
@@ -192,7 +192,7 @@ export function ExperimentResultsPage() {
                             action.completed
                               ? 'border-teal/30 bg-teal-soft/35 text-navy'
                               : action.active
-                                ? 'border-amber-300 bg-amber-50/70 text-navy'
+                                ? 'border-teal/45 bg-teal-soft/60 text-navy'
                                 : 'border-line bg-white text-slate'
                           }`}
                         >
@@ -267,6 +267,37 @@ export function ExperimentResultsPage() {
               : 'Safety considerations'
         }
       />
+
+      {/* Direct Post-Experiment MCQ Assessment Callout once Lab is Completed */}
+      {session.completed && (
+        <section
+          aria-labelledby="post-experiment-quiz-callout"
+          className="flex flex-col justify-between gap-4 rounded-2xl border border-line-strong/50 bg-gradient-to-br from-white via-white to-teal-soft/60 p-6 shadow-card sm:flex-row sm:items-center"
+        >
+          <div className="space-y-1.5">
+            <p className="text-xs font-bold uppercase tracking-[0.14em] text-teal">
+              Step 7 · Post-Experiment Assessment
+            </p>
+            <h2 id="post-experiment-quiz-callout" className="text-xl font-bold text-navy">
+              Ready for the Post-Experiment MCQ Quiz?
+            </h2>
+            <p className="max-w-xl text-sm leading-relaxed text-slate">
+              Check your grasp of {experiment.title} with multiple-choice questions, instant
+              scientific explanations, your final score, and animated encouragement feedback.
+            </p>
+          </div>
+          <div className="shrink-0">
+            <ButtonLink
+              to={paths.quiz}
+              variant="primary"
+              size="lg"
+              icon={<ClipboardCheck size={18} aria-hidden="true" />}
+            >
+              Start Post-Experiment Quiz
+            </ButtonLink>
+          </div>
+        </section>
+      )}
 
       <nav aria-label="Experiment results navigation" className="flex flex-wrap gap-3">
         <ButtonLink to={paths.details} variant="secondary">

@@ -1,6 +1,10 @@
 import { AlertCircle, BookOpen, CheckCircle2, Info, RotateCcw, XCircle } from 'lucide-react'
 import { Link } from 'react-router'
 import type { AssessmentResultRecord } from '../../../types/assessment.ts'
+import { getPerformanceFeedback } from '../lib/performanceFeedback.ts'
+import { AchievementIllustration } from './AchievementIllustration.tsx'
+import { AnimatedEncouragementCard } from './AnimatedEncouragementCard.tsx'
+import { CelebrationEffect } from './CelebrationEffect.tsx'
 
 interface QuizFeedbackViewProps {
   result: AssessmentResultRecord
@@ -15,6 +19,8 @@ export function QuizFeedbackView({
   detailsPath,
   resultsPath,
 }: QuizFeedbackViewProps) {
+  const performance = getPerformanceFeedback(result.percentage)
+
   return (
     <div className="space-y-6">
       <p role="status" aria-live="polite" className="sr-only">
@@ -23,16 +29,21 @@ export function QuizFeedbackView({
       {/* Score Summary Card */}
       <section
         aria-labelledby="your-score-heading"
-        className="space-y-5 rounded-2xl border border-line bg-white p-5 shadow-card sm:p-7"
+        className="relative overflow-hidden space-y-5 rounded-2xl border border-line bg-white p-5 shadow-card sm:p-7"
       >
+        <CelebrationEffect active={result.percentage >= 50} />
         <div className="flex flex-wrap items-start justify-between gap-4 border-b border-line pb-4">
-          <div className="space-y-1">
-            <span className="text-[10px] font-bold uppercase tracking-[0.15em] text-teal">
-              Practice Assessment Completed
-            </span>
-            <h2 id="your-score-heading" className="text-xl font-semibold text-navy sm:text-2xl">
-              Your Score
-            </h2>
+          <div className="flex items-start gap-3.5">
+            <AchievementIllustration tier={performance.tier} />
+            <div className="space-y-1">
+              <span className="text-[10px] font-bold uppercase tracking-[0.15em] text-teal">
+                Practice Assessment Completed · {performance.title}
+              </span>
+              <h2 id="your-score-heading" className="text-xl font-semibold text-navy sm:text-2xl">
+                Your Score
+              </h2>
+              <p className="text-xs font-medium text-slate">{performance.headline}</p>
+            </div>
           </div>
 
           <div className="flex items-baseline gap-3 rounded-xl border border-teal/30 bg-teal-soft/40 px-4 py-2.5">
@@ -142,6 +153,11 @@ export function QuizFeedbackView({
       </section>
 
       {/* Question-by-Question Answer Feedback */}
+      <AnimatedEncouragementCard
+        experimentId={result.experimentId}
+        percentage={result.percentage}
+      />
+
       <section
         aria-labelledby="review-your-answers-heading"
         className="space-y-4 rounded-2xl border border-line bg-white p-5 shadow-card sm:p-7"

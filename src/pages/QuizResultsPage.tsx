@@ -5,6 +5,7 @@ import { getExperimentPaths, routePaths } from '@/app/paths'
 import { Breadcrumbs } from '@/components/ui/Breadcrumbs'
 import { ButtonLink } from '@/components/ui/ButtonLink'
 import { AchievementIllustration } from '@/features/assessments/components/AchievementIllustration'
+import { AnimatedEncouragementCard } from '@/features/assessments/components/AnimatedEncouragementCard'
 import { CelebrationEffect } from '@/features/assessments/components/CelebrationEffect'
 import { QuizResultsAnswerReview } from '@/features/assessments/components/QuizResultsAnswerReview'
 import { ScoreRingMeter } from '@/features/assessments/components/ScoreRingMeter'
@@ -184,7 +185,7 @@ export function QuizResultsPage() {
             className="relative space-y-6 overflow-hidden rounded-2xl border border-line bg-white p-5 shadow-card sm:p-7 motion-safe:transition-all motion-safe:duration-300"
           >
             {/* Subtle celebration effect for high scores (disabled in prefers-reduced-motion) */}
-            <CelebrationEffect active={result.percentage >= 80} />
+            <CelebrationEffect active={result.percentage >= 50} />
 
             {(() => {
               const feedback = getPerformanceFeedback(result.percentage)
@@ -298,6 +299,8 @@ export function QuizResultsPage() {
           </section>
 
           {/* Detailed Question-by-Question Answer Review Section */}
+          <AnimatedEncouragementCard experimentId={experiment.id} percentage={result.percentage} />
+
           <QuizResultsAnswerReview feedbackItems={result.questionFeedback} />
         </div>
       )}
