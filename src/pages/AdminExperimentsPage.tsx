@@ -130,9 +130,9 @@ export function AdminExperimentsPage({
   const [statusFilter, setStatusFilter] = useState<'all' | ExperimentPublicationStatus>(
     initialStatusFilter,
   )
-  const [simulationFilter, setSimulationFilter] = useState<
-    'all' | 'available' | 'unavailable'
-  >(initialSimulationFilter)
+  const [simulationFilter, setSimulationFilter] = useState<'all' | 'available' | 'unavailable'>(
+    initialSimulationFilter,
+  )
 
   // Archive confirmation state
   const [pendingArchiveId, setPendingArchiveId] = useState<string | null>(null)
@@ -150,15 +150,14 @@ export function AdminExperimentsPage({
   const [objectivesText, setObjectivesText] = useState<string>('')
   const [requiredToolsText, setRequiredToolsText] = useState<string>('')
   const [requiredMaterialsText, setRequiredMaterialsText] = useState<string>('')
-  const [safetyLevel, setSafetyLevel] = useState<'none' | 'low' | 'moderate' | 'medium' | 'high'>('low')
+  const [safetyLevel, setSafetyLevel] = useState<'none' | 'low' | 'moderate' | 'medium' | 'high'>(
+    'low',
+  )
   const [requiresSupervision, setRequiresSupervision] = useState<boolean>(true)
   const [safetyNote, setSafetyNote] = useState<string>('')
-  const [safetyReviewStatus, setSafetyReviewStatus] =
-    useState<ExperimentReviewStatus>('draft')
-  const [contentReviewStatus, setContentReviewStatus] =
-    useState<ExperimentReviewStatus>('draft')
-  const [illustration, setIllustration] =
-    useState<ExperimentIllustrationKey>('salt-dissolution')
+  const [safetyReviewStatus, setSafetyReviewStatus] = useState<ExperimentReviewStatus>('draft')
+  const [contentReviewStatus, setContentReviewStatus] = useState<ExperimentReviewStatus>('draft')
+  const [illustration, setIllustration] = useState<ExperimentIllustrationKey>('salt-dissolution')
   const [lessonId, setLessonId] = useState<string>('')
   const [simulationStatus, setSimulationStatus] = useState<ExperimentStatus>('planned')
 
@@ -231,16 +230,13 @@ export function AdminExperimentsPage({
     const published = experimentState.experiments.filter(
       (e) => e.publicationStatus === 'published',
     ).length
-    const draft = experimentState.experiments.filter(
-      (e) => e.publicationStatus === 'draft',
-    ).length
+    const draft = experimentState.experiments.filter((e) => e.publicationStatus === 'draft').length
     const archived = experimentState.experiments.filter(
       (e) => e.publicationStatus === 'archived',
     ).length
     const labAvailable = experimentState.experiments.filter(
       (e) =>
-        e.status === 'demo' &&
-        isRegisteredSimulationForExperiment(e.id, e.simulationId ?? e.id),
+        e.status === 'demo' && isRegisteredSimulationForExperiment(e.id, e.simulationId ?? e.id),
     ).length
     return { total, published, draft, archived, labAvailable }
   }, [experimentState.experiments])
@@ -292,9 +288,7 @@ export function AdminExperimentsPage({
     setFeedback(null)
   }
 
-  const submitExperimentForm = async (
-    targetPublicationStatus: ExperimentPublicationStatus,
-  ) => {
+  const submitExperimentForm = async (targetPublicationStatus: ExperimentPublicationStatus) => {
     setLoading(true)
     setFeedback(null)
 
@@ -456,12 +450,7 @@ export function AdminExperimentsPage({
             <ButtonLink to={routePaths.experiments} variant="secondary" size="sm">
               View Public Catalog
             </ButtonLink>
-            <Button
-              type="button"
-              variant="primary"
-              size="sm"
-              onClick={() => resetForm()}
-            >
+            <Button type="button" variant="primary" size="sm" onClick={() => resetForm()}>
               <Plus className="h-4 w-4" aria-hidden="true" />
               Add Experiment
             </Button>
@@ -474,8 +463,8 @@ export function AdminExperimentsPage({
           role={feedback.tone === 'error' ? 'alert' : 'status'}
           className={`flex items-center justify-between gap-3 rounded-xl border p-4 text-sm font-medium ${
             feedback.tone === 'error'
-              ? 'border-rose-300 bg-rose-50 text-rose-900'
-              : 'border-emerald-300 bg-emerald-50 text-emerald-900'
+              ? 'border-danger/35 bg-danger-soft text-danger-dark'
+              : 'border-line-strong/55 bg-teal-soft text-teal-dark'
           }`}
         >
           <span>{feedback.message}</span>
@@ -509,7 +498,7 @@ export function AdminExperimentsPage({
         <Card padding="md" className="space-y-1.5">
           <div className="flex items-center justify-between text-xs font-semibold tracking-wider text-ink-muted uppercase">
             <span>Published Catalog</span>
-            <CheckCircle2 className="h-4 w-4 text-emerald-600" aria-hidden="true" />
+            <CheckCircle2 className="h-4 w-4 text-teal" aria-hidden="true" />
           </div>
           <p className="text-2xl font-extrabold text-ink">{summaryCounts.published}</p>
           <p className="text-xs text-ink-secondary">
@@ -531,7 +520,7 @@ export function AdminExperimentsPage({
         <Card padding="md" className="space-y-1.5">
           <div className="flex items-center justify-between text-xs font-semibold tracking-wider text-ink-muted uppercase">
             <span>3D Lab Not Available</span>
-            <Clock className="h-4 w-4 text-amber-600" aria-hidden="true" />
+            <Clock className="h-4 w-4 text-slate" aria-hidden="true" />
           </div>
           <p className="text-2xl font-extrabold text-ink">
             {summaryCounts.total - summaryCounts.labAvailable}
@@ -636,26 +625,26 @@ export function AdminExperimentsPage({
           padding="md"
           role="alertdialog"
           aria-labelledby="confirm-archive-heading"
-          className="border-amber-300 bg-amber-50/90"
+          className="border-warning/45 bg-warning-soft"
         >
           <div className="flex flex-wrap items-start justify-between gap-4">
             <div className="flex items-start gap-3">
               <AlertTriangle
-                className="mt-0.5 h-5 w-5 shrink-0 text-amber-700"
+                className="mt-0.5 h-5 w-5 shrink-0 text-warning-dark"
                 aria-hidden="true"
               />
               <div className="space-y-1">
-                <h2 id="confirm-archive-heading" className="text-sm font-bold text-amber-950">
+                <h2 id="confirm-archive-heading" className="text-sm font-bold text-navy">
                   Archive Experiment
                 </h2>
-                <p className="text-xs leading-relaxed text-amber-900">
+                <p className="text-xs leading-relaxed text-warning-dark">
                   Archiving hides{' '}
                   <strong>
                     {experimentState.experiments.find((e) => e.id === pendingArchiveId)?.title ??
                       pendingArchiveId}
                   </strong>{' '}
-                  from the public student catalog while preserving existing student progress
-                  records and stable IDs.
+                  from the public student catalog while preserving existing student progress records
+                  and stable IDs.
                 </p>
               </div>
             </div>
@@ -981,9 +970,7 @@ export function AdminExperimentsPage({
                   id="exp-illustration-select"
                   className={inputClass}
                   value={illustration}
-                  onChange={(e) =>
-                    setIllustration(e.target.value as ExperimentIllustrationKey)
-                  }
+                  onChange={(e) => setIllustration(e.target.value as ExperimentIllustrationKey)}
                 >
                   <option value="salt-dissolution">Salt Dissolution Illustration</option>
                   <option value="liquid-volume">Liquid Volume Illustration</option>
@@ -992,10 +979,7 @@ export function AdminExperimentsPage({
               </div>
 
               <div>
-                <label
-                  htmlFor="exp-lesson-select"
-                  className="block text-xs font-semibold text-ink"
-                >
+                <label htmlFor="exp-lesson-select" className="block text-xs font-semibold text-ink">
                   Associated Curriculum Lesson
                 </label>
                 <select
@@ -1136,9 +1120,7 @@ export function AdminExperimentsPage({
                   id="exp-content-review-select"
                   className={inputClass}
                   value={contentReviewStatus}
-                  onChange={(e) =>
-                    setContentReviewStatus(e.target.value as ExperimentReviewStatus)
-                  }
+                  onChange={(e) => setContentReviewStatus(e.target.value as ExperimentReviewStatus)}
                 >
                   <option value="draft">Draft (Under Review)</option>
                   <option value="reviewed">Reviewed</option>
@@ -1156,9 +1138,7 @@ export function AdminExperimentsPage({
                   id="exp-safety-review-select"
                   className={inputClass}
                   value={safetyReviewStatus}
-                  onChange={(e) =>
-                    setSafetyReviewStatus(e.target.value as ExperimentReviewStatus)
-                  }
+                  onChange={(e) => setSafetyReviewStatus(e.target.value as ExperimentReviewStatus)}
                 >
                   <option value="draft">Draft Safety Notes</option>
                   <option value="reviewed">Reviewed Safety Guidance</option>
@@ -1176,9 +1156,7 @@ export function AdminExperimentsPage({
                   id="exp-simulation-select"
                   className={inputClass}
                   value={simulationStatus}
-                  onChange={(e) =>
-                    setSimulationStatus(e.target.value as ExperimentStatus)
-                  }
+                  onChange={(e) => setSimulationStatus(e.target.value as ExperimentStatus)}
                   disabled={!canEnable3DInEditor}
                 >
                   <option value="planned">3D Lab Not Available (Planned)</option>
@@ -1218,20 +1196,10 @@ export function AdminExperimentsPage({
             </div>
 
             <div className="flex flex-wrap items-center justify-end gap-2.5 border-t border-line pt-4">
-              <Button
-                type="button"
-                variant="secondary"
-                size="sm"
-                onClick={() => resetForm()}
-              >
+              <Button type="button" variant="secondary" size="sm" onClick={() => resetForm()}>
                 Cancel
               </Button>
-              <Button
-                type="submit"
-                variant="secondary"
-                size="sm"
-                disabled={loading}
-              >
+              <Button type="submit" variant="secondary" size="sm" disabled={loading}>
                 Save Draft
               </Button>
               <Button
