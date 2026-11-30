@@ -67,7 +67,11 @@ export function AuthAccountControl({ isCollapsed }: { isCollapsed?: boolean }) {
           {busy ? 'Logging Out…' : 'Log Out'}
         </span>
       </button>
-      {error && <p role="alert" className="px-2 text-xs text-rose-300">{error}</p>}
+      {error && (
+        <p role="alert" className="px-2 text-xs text-warning-soft">
+          {error}
+        </p>
+      )}
     </div>
   )
 }

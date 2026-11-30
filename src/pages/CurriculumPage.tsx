@@ -71,7 +71,7 @@ export function CurriculumPage({ curriculumData }: CurriculumPageProps = {}) {
           review.
         </p>
       ) : (
-        <p className="rounded-xl border border-line bg-emerald-50/80 p-4 text-sm leading-relaxed text-ink">
+        <p className="rounded-xl border border-line-strong/45 bg-surface-muted/65 p-4 text-sm leading-relaxed text-ink">
           <strong>Published curriculum.</strong> Showing published units and lessons for the
           selected academic grade and term.
         </p>

@@ -54,8 +54,10 @@ export function SidebarNavigation({ collapsed }: SidebarNavigationProps = {}) {
           </span>
           {!isCollapsed && (
             <span className="flex min-w-0 flex-col">
-              <span className="truncate text-[15px] font-bold tracking-tight">STEM Virtual Lab</span>
-              <span className="mt-0.5 text-[10px] font-semibold uppercase tracking-[0.14em] text-white/60">
+              <span className="truncate text-[15px] font-bold tracking-tight">
+                STEM Virtual Lab
+              </span>
+              <span className="mt-0.5 text-[10px] font-semibold uppercase tracking-[0.14em] text-teal-light/85">
                 Interactive Science
               </span>
             </span>
@@ -66,10 +68,12 @@ export function SidebarNavigation({ collapsed }: SidebarNavigationProps = {}) {
         <button
           type="button"
           onClick={toggleSidebar}
-          aria-label={isCollapsed ? 'Expand sidebar (show labels)' : 'Collapse sidebar (icons only)'}
+          aria-label={
+            isCollapsed ? 'Expand sidebar (show labels)' : 'Collapse sidebar (icons only)'
+          }
           title={isCollapsed ? 'Expand sidebar (show labels)' : 'Collapse sidebar (icons only)'}
           aria-expanded={!isCollapsed}
-          className="flex size-9 shrink-0 items-center justify-center rounded-lg border border-white/10 bg-white/5 text-white/75 hover:bg-white/15 hover:text-white transition-colors focus-visible:outline-2 focus-visible:outline-teal-light"
+          className="flex size-9 shrink-0 items-center justify-center rounded-lg border border-slate/45 bg-teal/35 text-teal-light hover:bg-teal hover:text-white transition-colors focus-visible:outline-2 focus-visible:outline-teal-light"
         >
           {isCollapsed ? (
             <PanelLeftOpen size={18} strokeWidth={1.8} aria-hidden="true" />
@@ -80,7 +84,7 @@ export function SidebarNavigation({ collapsed }: SidebarNavigationProps = {}) {
       </div>
 
       <div
-        className={`mt-6 px-3 text-[10px] font-bold uppercase tracking-[0.18em] text-white/50 ${
+        className={`mt-6 px-3 text-[10px] font-bold uppercase tracking-[0.18em] text-teal-light/70 ${
           isCollapsed ? 'sr-only' : 'block'
         }`}
       >
@@ -93,15 +97,15 @@ export function SidebarNavigation({ collapsed }: SidebarNavigationProps = {}) {
       {/* Footer info & bottom toggle */}
       <div className="mt-auto pt-6">
         {!isCollapsed ? (
-          <div className="rounded-xl border border-white/12 bg-white/5 p-4">
+          <div className="rounded-xl border border-slate/45 bg-teal/30 p-4">
             <BookMarked
               size={20}
               strokeWidth={1.8}
               className="text-teal-light"
               aria-hidden="true"
             />
-            <p className="mt-3 text-sm font-semibold">Explore Science</p>
-            <p className="mt-1.5 text-xs leading-relaxed text-white/70">
+            <p className="mt-3 text-sm font-semibold text-teal-soft">Explore Science</p>
+            <p className="mt-1.5 text-xs leading-relaxed text-line">
               Try interactive 3D experiments and learn practical chemistry step by step.
             </p>
           </div>

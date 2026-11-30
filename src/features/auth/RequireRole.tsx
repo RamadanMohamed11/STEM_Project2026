@@ -43,11 +43,11 @@ export function RequireRole({ allowedRoles, requiredPermission }: RequireRolePro
         <div className="mx-auto max-w-xl py-10">
           <Card padding="lg" className="space-y-5" role="alert">
             <div className="flex items-start gap-3.5">
-              <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-amber-100 text-amber-800">
+              <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-surface-muted text-navy">
                 <Lock className="h-5 w-5" aria-hidden="true" />
               </div>
               <div className="space-y-1">
-                <p className="text-xs font-bold tracking-wider text-amber-800 uppercase">
+                <p className="text-xs font-bold tracking-wider text-teal uppercase">
                   Access Denied
                 </p>
                 <h1 className="text-xl font-bold text-ink">You Do Not Have Permission</h1>
@@ -61,11 +61,7 @@ export function RequireRole({ allowedRoles, requiredPermission }: RequireRolePro
             </p>
 
             <div className="flex flex-wrap items-center gap-3 border-t border-line pt-4">
-              <ButtonLink
-                to={routePaths.login}
-                variant="primary"
-                size="sm"
-              >
+              <ButtonLink to={routePaths.login} variant="primary" size="sm">
                 Sign In
               </ButtonLink>
               <ButtonLink to={routePaths.home} variant="secondary" size="sm">
@@ -79,9 +75,7 @@ export function RequireRole({ allowedRoles, requiredPermission }: RequireRolePro
   }
 
   const roleAllowed = hasRole(state, allowedRoles)
-  const permissionAllowed = requiredPermission
-    ? hasPermission(state, requiredPermission)
-    : true
+  const permissionAllowed = requiredPermission ? hasPermission(state, requiredPermission) : true
 
   if (state.roleStatus !== 'verified' || !roleAllowed || !permissionAllowed) {
     return (
@@ -89,11 +83,11 @@ export function RequireRole({ allowedRoles, requiredPermission }: RequireRolePro
         <div className="mx-auto max-w-xl py-10" data-denied-path={location.pathname}>
           <Card padding="lg" className="space-y-5" role="alert">
             <div className="flex items-start gap-3.5">
-              <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-rose-100 text-rose-800">
+              <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-danger-soft text-danger-dark">
                 <ShieldAlert className="h-5 w-5" aria-hidden="true" />
               </div>
               <div className="space-y-1">
-                <p className="text-xs font-bold tracking-wider text-rose-800 uppercase">
+                <p className="text-xs font-bold tracking-wider text-danger-dark uppercase">
                   Access Denied
                 </p>
                 <h1 className="text-xl font-bold text-ink">You Do Not Have Permission</h1>

@@ -3,9 +3,9 @@ export type ButtonSize = 'sm' | 'md' | 'lg'
 
 export const buttonVariantStyles: Record<ButtonVariant, string> = {
   primary:
-    'bg-teal-dark text-white shadow-sm hover:bg-teal-dark hover:shadow-md hover:-translate-y-0.5 active:bg-teal-dark active:translate-y-0 active:scale-[0.98] transition-all duration-150 ease-out',
+    'bg-teal text-white shadow-sm hover:bg-teal-dark hover:shadow-md hover:-translate-y-0.5 active:bg-navy active:translate-y-0 active:scale-[0.98] transition-all duration-150 ease-out',
   secondary:
-    'border border-line-strong bg-white text-navy shadow-sm hover:bg-surface-muted hover:border-slate/40 hover:shadow-md hover:-translate-y-0.5 active:bg-surface-muted active:translate-y-0 active:scale-[0.98] transition-all duration-150 ease-out',
+    'border border-line-strong bg-white text-navy shadow-sm hover:bg-teal-soft hover:border-slate hover:shadow-md hover:-translate-y-0.5 active:bg-surface-muted active:translate-y-0 active:scale-[0.98] transition-all duration-150 ease-out',
   outline:
     'border border-teal text-teal-dark hover:bg-teal-soft hover:-translate-y-0.5 active:bg-teal-soft/80 active:translate-y-0 active:scale-[0.98] transition-all duration-150 ease-out',
   ghost:

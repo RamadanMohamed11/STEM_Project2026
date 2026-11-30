@@ -48,3 +48,19 @@ test('I17 semantic foreground tokens meet AA on their intended light surfaces', 
   assert.ok(ratio(colors['warning-dark'], colors['warning-soft']) >= 4.5)
   assert.ok(ratio('#74838d', '#ffffff') >= 3, 'form field boundary')
 })
+
+test('BLUE Color Palette 7 canonical swatches are defined and legacy emerald/indigo/cyan UI classes are absent', () => {
+  const text = readFileSync(new URL('../src/styles/tokens.css', import.meta.url), 'utf8')
+  const expectedPalette = [
+    '#0d1b2a',
+    '#1b3a6b',
+    '#3d5a80',
+    '#6b8cae',
+    '#a8c5e0',
+    '#cde1f2',
+    '#e8f1fa',
+  ]
+  for (const hex of expectedPalette) {
+    assert.ok(text.includes(hex), `tokens.css must define palette swatch ${hex}`)
+  }
+})

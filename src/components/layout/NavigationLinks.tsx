@@ -8,7 +8,11 @@ interface NavigationLinksProps {
   onNavigate?: () => void
 }
 
-export function NavigationLinks({ variant, isCollapsed = false, onNavigate }: NavigationLinksProps) {
+export function NavigationLinks({
+  variant,
+  isCollapsed = false,
+  onNavigate,
+}: NavigationLinksProps) {
   const { pathname } = useLocation()
   const activeId = getActiveNavigationId(pathname)
   const isDesktopCollapsed = variant === 'sidebar' && isCollapsed
@@ -18,11 +22,11 @@ export function NavigationLinks({ variant, isCollapsed = false, onNavigate }: Na
       {navigationSections.map((section, sectionIndex) => (
         <div
           key={section.label}
-          className={sectionIndex > 0 ? 'mt-6 border-t border-white/15 pt-4' : undefined}
+          className={sectionIndex > 0 ? 'mt-6 border-t border-slate/40 pt-4' : undefined}
         >
           {sectionIndex > 0 && (
             <p
-              className={`mb-2 px-3 text-[10px] font-bold uppercase tracking-[0.14em] text-white/50 ${
+              className={`mb-2 px-3 text-[10px] font-bold uppercase tracking-[0.14em] text-teal-light/70 ${
                 isDesktopCollapsed ? 'sr-only' : 'block'
               }`}
             >
@@ -42,13 +46,11 @@ export function NavigationLinks({ variant, isCollapsed = false, onNavigate }: Na
                     aria-label={label}
                     aria-current={active ? 'page' : undefined}
                     className={`group relative flex min-h-12 items-center gap-3 rounded-xl text-sm font-medium transition-all duration-200 focus-visible:outline-2 focus-visible:outline-teal-light focus-visible:outline-offset-2 active:scale-[0.98] ${
-                      isDesktopCollapsed
-                        ? 'justify-center px-2'
-                        : 'justify-start px-3.5'
+                      isDesktopCollapsed ? 'justify-center px-2' : 'justify-start px-3.5'
                     } ${
                       active
-                        ? 'bg-white/14 font-semibold text-white shadow-sm'
-                        : 'text-white/75 hover:bg-white/10 hover:text-white hover:translate-x-0.5'
+                        ? 'bg-teal font-semibold text-white shadow-sm ring-1 ring-line-strong/35'
+                        : 'text-line hover:bg-teal/45 hover:text-white hover:translate-x-0.5'
                     }`}
                   >
                     {active && (
