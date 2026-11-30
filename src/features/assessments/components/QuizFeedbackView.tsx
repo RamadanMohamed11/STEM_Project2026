@@ -1,11 +1,4 @@
-import {
-  AlertCircle,
-  BookOpen,
-  CheckCircle2,
-  Info,
-  RotateCcw,
-  XCircle,
-} from 'lucide-react'
+import { AlertCircle, BookOpen, CheckCircle2, Info, RotateCcw, XCircle } from 'lucide-react'
 import { Link } from 'react-router'
 import type { AssessmentResultRecord } from '../../../types/assessment.ts'
 
@@ -37,10 +30,7 @@ export function QuizFeedbackView({
             <span className="text-[10px] font-bold uppercase tracking-[0.15em] text-teal">
               Practice Assessment Completed
             </span>
-            <h2
-              id="your-score-heading"
-              className="text-xl font-semibold text-navy sm:text-2xl"
-            >
+            <h2 id="your-score-heading" className="text-xl font-semibold text-navy sm:text-2xl">
               Your Score
             </h2>
           </div>
@@ -61,7 +51,7 @@ export function QuizFeedbackView({
             className={`inline-flex items-center gap-2 rounded-lg px-3 py-1.5 text-xs font-semibold ${
               result.passStatus === 'passed'
                 ? 'bg-teal-soft text-teal-dark'
-                : 'bg-amber-100 text-amber-900'
+                : 'bg-warning-soft text-warning-dark'
             }`}
           >
             <span>
@@ -90,20 +80,20 @@ export function QuizFeedbackView({
             </p>
           </div>
 
-          <div className="group rounded-xl border border-rose-200 bg-rose-50/60 p-4 transition-all duration-200 hover:-translate-y-0.5 hover:bg-rose-50 hover:shadow-xs">
-            <span className="text-xs font-semibold uppercase tracking-wider text-rose-900">
+          <div className="group rounded-xl border border-danger/30 bg-danger-soft/75 p-4 transition-all duration-200 hover:-translate-y-0.5 hover:bg-danger-soft hover:shadow-xs">
+            <span className="text-xs font-semibold uppercase tracking-wider text-danger-dark">
               Incorrect
             </span>
-            <p className="mt-1 text-2xl font-bold tabular-nums text-rose-900 transition-transform duration-200 group-hover:scale-105">
+            <p className="mt-1 text-2xl font-bold tabular-nums text-danger-dark transition-transform duration-200 group-hover:scale-105">
               {result.incorrectCount}
             </p>
           </div>
 
-          <div className="group rounded-xl border border-amber-300 bg-amber-50/70 p-4 transition-all duration-200 hover:-translate-y-0.5 hover:bg-amber-100/70 hover:shadow-xs">
-            <span className="text-xs font-semibold uppercase tracking-wider text-amber-900">
+          <div className="group rounded-xl border border-line-strong/55 bg-surface-muted/55 p-4 transition-all duration-200 hover:-translate-y-0.5 hover:bg-surface-muted/85 hover:shadow-xs">
+            <span className="text-xs font-semibold uppercase tracking-wider text-slate">
               Unanswered
             </span>
-            <p className="mt-1 text-2xl font-bold tabular-nums text-amber-900 transition-transform duration-200 group-hover:scale-105">
+            <p className="mt-1 text-2xl font-bold tabular-nums text-navy transition-transform duration-200 group-hover:scale-105">
               {result.unansweredCount}
             </p>
           </div>
@@ -113,10 +103,10 @@ export function QuizFeedbackView({
         <div className="flex items-start gap-3 rounded-xl border border-line bg-canvas/60 p-4 text-xs leading-relaxed text-slate transition-all duration-200 hover:border-slate/40">
           <Info size={16} className="mt-0.5 shrink-0 text-teal-dark" aria-hidden="true" />
           <p>
-            <strong className="font-semibold text-navy">Practice Assessment Notice:</strong>{' '}
-            This score is calculated in your browser to help you review scientific concepts
-            after your experiment. It is a self-study practice result and is not an official
-            school examination grade.
+            <strong className="font-semibold text-navy">Practice Assessment Notice:</strong> This
+            score is calculated in your browser to help you review scientific concepts after your
+            experiment. It is a self-study practice result and is not an official school examination
+            grade.
           </p>
         </div>
 
@@ -127,7 +117,11 @@ export function QuizFeedbackView({
             onClick={onRetakeQuiz}
             className="group/btn inline-flex min-h-11 items-center gap-2 rounded-xl bg-teal px-5 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-teal-dark hover:shadow-md hover:-translate-y-0.5 active:translate-y-0 active:scale-[0.98] transition-all focus-visible:outline-teal"
           >
-            <RotateCcw size={16} aria-hidden="true" className="transition-transform duration-300 group-hover/btn:-rotate-90" />
+            <RotateCcw
+              size={16}
+              aria-hidden="true"
+              className="transition-transform duration-300 group-hover/btn:-rotate-90"
+            />
             <span>Try Again (Retake Quiz)</span>
           </button>
 
@@ -177,8 +171,8 @@ export function QuizFeedbackView({
                   isCorrect
                     ? 'border-teal/35 bg-teal-soft/15'
                     : isUnanswered
-                      ? 'border-amber-300 bg-amber-50/40'
-                      : 'border-rose-200 bg-rose-50/30'
+                      ? 'border-line-strong bg-surface-muted/35'
+                      : 'border-danger/30 bg-danger-soft/50'
                 }`}
               >
                 {/* Header & Status Badge */}
@@ -191,10 +185,10 @@ export function QuizFeedbackView({
                     <span
                       className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold ${
                         isCorrect
-                          ? 'bg-teal-soft text-teal-dark'
+                           ? 'bg-teal-soft text-teal-dark'
                           : isUnanswered
-                            ? 'bg-amber-100 text-amber-900'
-                            : 'bg-rose-100 text-rose-900'
+                            ? 'bg-surface-muted text-navy'
+                            : 'bg-danger-soft text-danger-dark'
                       }`}
                     >
                       {isCorrect ? (
@@ -218,9 +212,7 @@ export function QuizFeedbackView({
                 </div>
 
                 {/* Question Prompt */}
-                <p className="text-base font-semibold leading-snug text-navy">
-                  {item.prompt}
-                </p>
+                <p className="text-base font-semibold leading-snug text-navy">{item.prompt}</p>
 
                 {/* Student Answer vs Correct Answer */}
                 <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
@@ -236,7 +228,7 @@ export function QuizFeedbackView({
                         {item.selectedOptionText}
                       </p>
                     ) : (
-                      <p className="mt-1 text-sm font-medium text-amber-900">
+                      <p className="mt-1 text-sm font-medium text-slate">
                         Not answered — You skipped this question.
                       </p>
                     )}
@@ -247,9 +239,7 @@ export function QuizFeedbackView({
                       Correct Answer
                     </span>
                     <p className="mt-1 text-sm font-medium text-navy">
-                      <span className="font-bold text-teal-dark">
-                        {item.correctOptionLabel}.
-                      </span>{' '}
+                      <span className="font-bold text-teal-dark">{item.correctOptionLabel}.</span>{' '}
                       {item.correctOptionText}
                     </p>
                   </div>
@@ -261,9 +251,7 @@ export function QuizFeedbackView({
                     <BookOpen size={14} aria-hidden="true" />
                     <span>Here&apos;s Why</span>
                   </div>
-                  <p className="mt-1.5 text-sm leading-relaxed text-ink/90">
-                    {item.explanation}
-                  </p>
+                  <p className="mt-1.5 text-sm leading-relaxed text-ink/90">{item.explanation}</p>
                 </div>
               </article>
             )

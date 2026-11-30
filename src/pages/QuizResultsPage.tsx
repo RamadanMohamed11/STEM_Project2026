@@ -136,7 +136,7 @@ export function QuizResultsPage() {
           className="space-y-5 rounded-2xl border border-line bg-white p-6 shadow-card sm:p-8"
         >
           <div className="flex items-center gap-3">
-            <span className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-amber-100 text-amber-900">
+            <span className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-surface-muted text-navy">
               <HelpCircle size={24} aria-hidden="true" />
             </span>
             <div>
@@ -215,7 +215,7 @@ export function QuizResultsPage() {
                           className={`mt-2 inline-flex items-center gap-1.5 rounded-lg px-3 py-1 text-xs font-semibold ${
                             result.passStatus === 'passed'
                               ? 'bg-teal-soft text-teal-dark'
-                              : 'bg-amber-100 text-amber-900'
+                              : 'bg-warning-soft text-warning-dark'
                           }`}
                         >
                           <span>
@@ -331,20 +331,20 @@ function QuizBreakdownGrid({ result }: { result: AssessmentResultRecord }) {
         </p>
       </div>
 
-      <div className="group rounded-xl border border-rose-200 bg-rose-50/60 p-4 transition-all duration-200 hover:-translate-y-1 hover:border-rose-300 hover:bg-rose-50 hover:shadow-sm">
-        <span className="text-xs font-semibold uppercase tracking-wider text-rose-900">
+      <div className="group rounded-xl border border-danger/30 bg-danger-soft/75 p-4 transition-all duration-200 hover:-translate-y-1 hover:border-danger/50 hover:bg-danger-soft hover:shadow-sm">
+        <span className="text-xs font-semibold uppercase tracking-wider text-danger-dark">
           Incorrect Answers
         </span>
-        <p className="mt-1 text-2xl font-bold tabular-nums text-rose-900 transition-transform duration-200 group-hover:scale-105">
+        <p className="mt-1 text-2xl font-bold tabular-nums text-danger-dark transition-transform duration-200 group-hover:scale-105">
           {animatedIncorrect}
         </p>
       </div>
 
-      <div className="group rounded-xl border border-amber-300 bg-amber-50/70 p-4 transition-all duration-200 hover:-translate-y-1 hover:border-amber-400 hover:bg-amber-100/70 hover:shadow-sm">
-        <span className="text-xs font-semibold uppercase tracking-wider text-amber-900">
+      <div className="group rounded-xl border border-line-strong/55 bg-surface-muted/55 p-4 transition-all duration-200 hover:-translate-y-1 hover:border-slate hover:bg-surface-muted/85 hover:shadow-sm">
+        <span className="text-xs font-semibold uppercase tracking-wider text-slate">
           Unanswered
         </span>
-        <p className="mt-1 text-2xl font-bold tabular-nums text-amber-900 transition-transform duration-200 group-hover:scale-105">
+        <p className="mt-1 text-2xl font-bold tabular-nums text-navy transition-transform duration-200 group-hover:scale-105">
           {animatedUnanswered}
         </p>
       </div>

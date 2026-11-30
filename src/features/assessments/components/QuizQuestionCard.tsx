@@ -57,9 +57,7 @@ export function QuizQuestionCard({
         <div className="flex items-center gap-2">
           <span
             className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-xs font-semibold ${
-              isAnswered
-                ? 'bg-teal-soft text-teal-dark'
-                : 'bg-amber-100 text-amber-900'
+              isAnswered ? 'bg-teal-soft text-teal-dark' : 'bg-surface-muted text-navy'
             }`}
           >
             {isAnswered ? (
@@ -161,7 +159,11 @@ export function QuizQuestionCard({
               : 'border border-line bg-white text-navy hover:bg-canvas hover:border-slate/40'
           }`}
         >
-          <ArrowLeft size={16} aria-hidden="true" className="transition-transform duration-200 group-hover/btn:-translate-x-1" />
+          <ArrowLeft
+            size={16}
+            aria-hidden="true"
+            className="transition-transform duration-200 group-hover/btn:-translate-x-1"
+          />
           <span>Previous</span>
         </button>
 
@@ -187,7 +189,11 @@ export function QuizQuestionCard({
             className="group/btn inline-flex min-h-11 items-center gap-2 rounded-xl bg-teal px-5 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-teal-dark hover:shadow-md focus-visible:outline-2 focus-visible:outline-teal focus-visible:outline-offset-2 active:scale-[0.98] transition-all"
           >
             <span>{isLast ? 'Review Answers' : 'Next'}</span>
-            <ArrowRight size={16} aria-hidden="true" className="transition-transform duration-200 group-hover/btn:translate-x-1" />
+            <ArrowRight
+              size={16}
+              aria-hidden="true"
+              className="transition-transform duration-200 group-hover/btn:translate-x-1"
+            />
           </button>
         </div>
       </div>

@@ -22,10 +22,7 @@ export function CelebrationEffect({ active }: CelebrationEffectProps) {
       aria-hidden="true"
       className="pointer-events-none absolute -top-6 left-0 right-0 z-10 flex justify-center motion-reduce:hidden"
     >
-      <svg
-        className="h-16 w-64 overflow-visible"
-        viewBox="0 0 200 50"
-      >
+      <svg className="h-16 w-64 overflow-visible" viewBox="0 0 200 50">
         <style>{`
           @keyframes subtleFloatUp {
             0% {
@@ -69,7 +66,7 @@ export function CelebrationEffect({ active }: CelebrationEffectProps) {
         {/* Celebration Stars */}
         <path
           d="M55 20 L56.5 24 L60.5 25 L57.5 27.5 L58.5 31.5 L55 29.5 L51.5 31.5 L52.5 27.5 L49.5 25 L53.5 24 Z"
-          fill="#fbbf24"
+          fill="#6b8cae"
           className="particle-item"
           style={{ animationDelay: '250ms', transformOrigin: '55px 25px' }}
         />

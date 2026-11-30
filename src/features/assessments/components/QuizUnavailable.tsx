@@ -19,7 +19,7 @@ export function QuizUnavailable({
         className="space-y-4 rounded-2xl border border-line bg-white p-6 shadow-card sm:p-8"
       >
         <div className="flex items-center gap-3">
-          <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-amber-100 text-amber-900">
+          <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-surface-muted text-navy">
             <HelpCircle size={22} aria-hidden="true" />
           </span>
           <div>
@@ -36,9 +36,10 @@ export function QuizUnavailable({
         </div>
 
         <p className="text-sm leading-relaxed text-slate">
-          Multiple-choice review questions for <strong className="text-navy">{experimentTitle}</strong> are
-          currently in preparation. When the assessment is ready, you will be able to review what you
-          learned after completing the experiment.
+          Multiple-choice review questions for{' '}
+          <strong className="text-navy">{experimentTitle}</strong> are currently in preparation.
+          When the assessment is ready, you will be able to review what you learned after completing
+          the experiment.
         </p>
 
         <div className="flex flex-wrap gap-3 border-t border-line pt-4">

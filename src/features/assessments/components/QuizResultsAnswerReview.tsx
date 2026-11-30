@@ -1,11 +1,5 @@
 import { useMemo, useState } from 'react'
-import {
-  AlertCircle,
-  BookOpen,
-  CheckCircle2,
-  Filter,
-  XCircle,
-} from 'lucide-react'
+import { AlertCircle, BookOpen, CheckCircle2, Filter, XCircle } from 'lucide-react'
 import type { QuestionFeedbackItem } from '../../../types/assessment.ts'
 
 interface QuizResultsAnswerReviewProps {
@@ -70,7 +64,11 @@ export function QuizResultsAnswerReview({ feedbackItems }: QuizResultsAnswerRevi
                 : 'text-slate hover:bg-white/60 hover:text-navy hover:-translate-y-0.5'
             }`}
           >
-            <Filter size={13} className="transition-transform duration-200 group-hover:scale-110" aria-hidden="true" />
+            <Filter
+              size={13}
+              className="transition-transform duration-200 group-hover:scale-110"
+              aria-hidden="true"
+            />
             <span>All ({totalCount})</span>
           </button>
 
@@ -80,11 +78,15 @@ export function QuizResultsAnswerReview({ feedbackItems }: QuizResultsAnswerRevi
             aria-pressed={filter === 'missed'}
             className={`group inline-flex min-h-9 items-center gap-1.5 rounded-lg px-3 py-1.5 transition-all duration-200 active:scale-95 ${
               filter === 'missed'
-                ? 'bg-white text-navy shadow-sm ring-1 ring-rose-200 scale-[1.02]'
+                ? 'bg-white text-navy shadow-sm ring-1 ring-danger/35 scale-[1.02]'
                 : 'text-slate hover:bg-white/60 hover:text-navy hover:-translate-y-0.5'
             }`}
           >
-            <XCircle size={13} className="text-rose-600 transition-transform duration-200 group-hover:scale-110" aria-hidden="true" />
+            <XCircle
+              size={13}
+              className="text-danger transition-transform duration-200 group-hover:scale-110"
+              aria-hidden="true"
+            />
             <span>Needs Review ({missedCount})</span>
           </button>
 
@@ -98,7 +100,11 @@ export function QuizResultsAnswerReview({ feedbackItems }: QuizResultsAnswerRevi
                 : 'text-slate hover:bg-white/60 hover:text-navy hover:-translate-y-0.5'
             }`}
           >
-            <CheckCircle2 size={13} className="text-teal transition-transform duration-200 group-hover:scale-110" aria-hidden="true" />
+            <CheckCircle2
+              size={13}
+              className="text-teal transition-transform duration-200 group-hover:scale-110"
+              aria-hidden="true"
+            />
             <span>Correct ({correctCount})</span>
           </button>
         </div>
@@ -122,8 +128,8 @@ export function QuizResultsAnswerReview({ feedbackItems }: QuizResultsAnswerRevi
                   isCorrect
                     ? 'border-teal/30 bg-teal-soft/20 hover:border-teal/50'
                     : isUnanswered
-                      ? 'border-amber-300 bg-amber-50/50 hover:border-amber-400'
-                      : 'border-rose-200 bg-rose-50/35 hover:border-rose-300'
+                      ? 'border-line-strong bg-surface-muted/35 hover:border-slate'
+                      : 'border-danger/30 bg-danger-soft/55 hover:border-danger/50'
                 }`}
               >
                 {/* Header & Status Badge */}
@@ -137,8 +143,8 @@ export function QuizResultsAnswerReview({ feedbackItems }: QuizResultsAnswerRevi
                       isCorrect
                         ? 'bg-teal-soft text-teal-dark'
                         : isUnanswered
-                          ? 'bg-amber-100 text-amber-900'
-                          : 'bg-rose-100 text-rose-900'
+                          ? 'bg-surface-muted text-navy'
+                          : 'bg-danger-soft text-danger-dark'
                     }`}
                   >
                     {isCorrect ? (
@@ -161,9 +167,7 @@ export function QuizResultsAnswerReview({ feedbackItems }: QuizResultsAnswerRevi
                 </div>
 
                 {/* Question Prompt */}
-                <p className="text-base font-semibold leading-snug text-navy">
-                  {item.prompt}
-                </p>
+                <p className="text-base font-semibold leading-snug text-navy">{item.prompt}</p>
 
                 {/* Answers Comparison */}
                 <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
@@ -179,7 +183,7 @@ export function QuizResultsAnswerReview({ feedbackItems }: QuizResultsAnswerRevi
                         {item.selectedOptionText}
                       </p>
                     ) : (
-                      <p className="mt-1 text-sm font-medium text-amber-900">
+                      <p className="mt-1 text-sm font-medium text-slate">
                         Not answered — You skipped this question.
                       </p>
                     )}
@@ -190,9 +194,7 @@ export function QuizResultsAnswerReview({ feedbackItems }: QuizResultsAnswerRevi
                       Correct Answer
                     </span>
                     <p className="mt-1 text-sm font-medium text-navy">
-                      <span className="font-bold text-teal-dark">
-                        {item.correctOptionLabel}.
-                      </span>{' '}
+                      <span className="font-bold text-teal-dark">{item.correctOptionLabel}.</span>{' '}
                       {item.correctOptionText}
                     </p>
                   </div>
@@ -204,9 +206,7 @@ export function QuizResultsAnswerReview({ feedbackItems }: QuizResultsAnswerRevi
                     <BookOpen size={14} aria-hidden="true" />
                     <span>Here&apos;s Why</span>
                   </div>
-                  <p className="mt-1.5 text-sm leading-relaxed text-ink/90">
-                    {item.explanation}
-                  </p>
+                  <p className="mt-1.5 text-sm leading-relaxed text-ink/90">{item.explanation}</p>
                 </div>
               </article>
             )

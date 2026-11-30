@@ -1,13 +1,5 @@
 import { useEffect, useRef } from 'react'
-import {
-  AlertTriangle,
-  ArrowLeft,
-  CheckCircle2,
-  Circle,
-  Edit3,
-  Info,
-  Send,
-} from 'lucide-react'
+import { AlertTriangle, ArrowLeft, CheckCircle2, Circle, Edit3, Info, Send } from 'lucide-react'
 import { Link } from 'react-router'
 import type { MultipleChoiceQuestion } from '../../../types/assessment.ts'
 
@@ -37,7 +29,9 @@ export function QuizReviewScreen({
   resultsPath,
 }: QuizReviewScreenProps) {
   const heading = useRef<HTMLHeadingElement>(null)
-  useEffect(() => { heading.current?.focus() }, [])
+  useEffect(() => {
+    heading.current?.focus()
+  }, [])
   const total = questions.length
   const answeredCount = questions.filter((q) => Boolean(answers[q.id])).length
   const unansweredCount = Math.max(0, total - answeredCount)
@@ -69,14 +63,18 @@ export function QuizReviewScreen({
             onClick={onBackToQuestions}
             className="group/btn inline-flex min-h-11 items-center gap-2 rounded-xl border border-line bg-white px-4 py-2 text-sm font-semibold text-navy shadow-xs transition-all duration-150 hover:bg-canvas hover:border-slate/40 hover:-translate-y-0.5 active:translate-y-0 active:scale-[0.98] focus-visible:outline-teal"
           >
-            <ArrowLeft size={16} aria-hidden="true" className="transition-transform duration-200 group-hover/btn:-translate-x-1" />
+            <ArrowLeft
+              size={16}
+              aria-hidden="true"
+              className="transition-transform duration-200 group-hover/btn:-translate-x-1"
+            />
             <span>Continue Answering</span>
           </button>
         </div>
 
         <p className="text-sm leading-relaxed text-slate">
-          Review your answers before submitting your practice attempt. You can return to
-          any question to select or change your answer before final submission.
+          Review your answers before submitting your practice attempt. You can return to any
+          question to select or change your answer before final submission.
         </p>
 
         {/* Counters */}
@@ -85,7 +83,9 @@ export function QuizReviewScreen({
             <span className="text-xs font-semibold uppercase tracking-wider text-slate">
               Total Questions
             </span>
-            <p className="mt-1 text-2xl font-bold tabular-nums text-navy transition-transform duration-200 group-hover:scale-105">{total}</p>
+            <p className="mt-1 text-2xl font-bold tabular-nums text-navy transition-transform duration-200 group-hover:scale-105">
+              {total}
+            </p>
           </div>
 
           <div className="group rounded-xl border border-teal/30 bg-teal-soft/40 p-4 transition-all duration-200 hover:-translate-y-0.5 hover:bg-teal-soft/60 hover:shadow-xs">
@@ -100,7 +100,7 @@ export function QuizReviewScreen({
           <div
             className={`group rounded-xl border p-4 transition-all duration-200 hover:-translate-y-0.5 hover:shadow-xs ${
               unansweredCount > 0
-                ? 'border-amber-300 bg-amber-50/70 hover:bg-amber-100/70'
+                ? 'border-warning/45 bg-warning-soft/75 hover:bg-warning-soft'
                 : 'border-line bg-canvas/60 hover:bg-white'
             }`}
           >
@@ -109,7 +109,7 @@ export function QuizReviewScreen({
             </span>
             <p
               className={`mt-1 text-2xl font-bold tabular-nums transition-transform duration-200 group-hover:scale-105 ${
-                unansweredCount > 0 ? 'text-amber-900' : 'text-slate'
+                unansweredCount > 0 ? 'text-warning-dark' : 'text-slate'
               }`}
             >
               {unansweredCount}
@@ -123,33 +123,30 @@ export function QuizReviewScreen({
         <section
           role="alert"
           aria-labelledby="unanswered-confirm-title"
-          className="space-y-4 rounded-2xl border-2 border-amber-400 bg-amber-50 p-5 shadow-card sm:p-6"
+          className="space-y-4 rounded-2xl border-2 border-warning bg-warning-soft p-5 shadow-card sm:p-6"
         >
           <div className="flex items-start gap-3">
-            <span className="mt-0.5 flex size-9 shrink-0 items-center justify-center rounded-xl bg-amber-200/80 text-amber-900">
+            <span className="mt-0.5 flex size-9 shrink-0 items-center justify-center rounded-xl bg-warning/20 text-warning-dark">
               <AlertTriangle size={20} aria-hidden="true" />
             </span>
             <div className="space-y-1.5">
-              <h3
-                id="unanswered-confirm-title"
-                className="text-base font-semibold text-amber-950"
-              >
+              <h3 id="unanswered-confirm-title" className="text-base font-semibold text-navy">
                 You have {unansweredCount} unanswered{' '}
                 {unansweredCount === 1 ? 'question' : 'questions'}
               </h3>
-              <p className="text-sm leading-relaxed text-amber-900">
-                Unanswered questions will be marked as not answered and receive 0 points.
-                Once submitted, your answers are locked for this attempt. Would you like to
-                submit your quiz anyway or return to answer the remaining questions?
+              <p className="text-sm leading-relaxed text-warning-dark">
+                Unanswered questions will be marked as not answered and receive 0 points. Once
+                submitted, your answers are locked for this attempt. Would you like to submit your
+                quiz anyway or return to answer the remaining questions?
               </p>
             </div>
           </div>
 
-          <div className="flex flex-wrap items-center gap-3 border-t border-amber-300/70 pt-3">
+          <div className="flex flex-wrap items-center gap-3 border-t border-warning/35 pt-3">
             <button
               type="button"
               onClick={onConfirmSubmit}
-              className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-amber-800 px-5 py-2.5 text-sm font-semibold text-white hover:bg-amber-900 focus-visible:outline-teal"
+              className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-teal px-5 py-2.5 text-sm font-semibold text-white hover:bg-teal-dark focus-visible:outline-teal"
             >
               <Send size={15} aria-hidden="true" />
               <span>Submit Anyway</span>
@@ -161,7 +158,7 @@ export function QuizReviewScreen({
                 onCancelConfirmation?.()
                 onBackToQuestions()
               }}
-              className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-amber-300 bg-white px-4 py-2.5 text-sm font-semibold text-navy hover:bg-canvas focus-visible:outline-teal"
+              className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-line-strong bg-white px-4 py-2.5 text-sm font-semibold text-navy hover:bg-canvas focus-visible:outline-teal"
             >
               <ArrowLeft size={16} aria-hidden="true" />
               <span>Return to Questions</span>
@@ -175,10 +172,7 @@ export function QuizReviewScreen({
         aria-labelledby="question-checklist-title"
         className="space-y-4 rounded-2xl border border-line bg-white p-5 shadow-card sm:p-7"
       >
-        <h3
-          id="question-checklist-title"
-          className="text-base font-semibold text-navy"
-        >
+        <h3 id="question-checklist-title" className="text-base font-semibold text-navy">
           Questions & Selected Choices
         </h3>
 
@@ -194,9 +188,7 @@ export function QuizReviewScreen({
               <div
                 key={question.id}
                 className={`flex flex-col justify-between gap-3 rounded-xl border p-4 sm:flex-row sm:items-center ${
-                  isAnswered
-                    ? 'border-line bg-white'
-                    : 'border-amber-300/80 bg-amber-50/40'
+                  isAnswered ? 'border-line bg-white' : 'border-line-strong bg-surface-muted/35'
                 }`}
               >
                 <div className="min-w-0 space-y-1.5">
@@ -206,9 +198,7 @@ export function QuizReviewScreen({
                     </span>
                     <span
                       className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-semibold ${
-                        isAnswered
-                          ? 'bg-teal-soft text-teal-dark'
-                          : 'bg-amber-100 text-amber-900'
+                        isAnswered ? 'bg-teal-soft text-teal-dark' : 'bg-surface-muted text-navy'
                       }`}
                     >
                       {isAnswered ? (
@@ -231,9 +221,7 @@ export function QuizReviewScreen({
                       {selectedOption.text}
                     </p>
                   ) : (
-                    <p className="text-xs text-amber-800">
-                      No answer selected yet.
-                    </p>
+                    <p className="text-xs text-slate">No answer selected yet.</p>
                   )}
                 </div>
 
@@ -267,8 +255,8 @@ export function QuizReviewScreen({
             </h3>
             <p className="text-sm leading-relaxed text-ink/80">
               Submit your practice attempt when you are ready to check your answers and read
-              scientific explanations. Once submitted, your choices for this attempt are locked,
-              and you can start a fresh attempt anytime.
+              scientific explanations. Once submitted, your choices for this attempt are locked, and
+              you can start a fresh attempt anytime.
             </p>
           </div>
         </div>
@@ -279,7 +267,11 @@ export function QuizReviewScreen({
             onClick={onRequestSubmit}
             className="group/btn inline-flex min-h-11 items-center gap-2 rounded-xl bg-teal px-5 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-teal-dark hover:shadow-md hover:-translate-y-0.5 active:translate-y-0 active:scale-[0.98] transition-all focus-visible:outline-teal"
           >
-            <Send size={15} aria-hidden="true" className="transition-transform duration-200 group-hover/btn:translate-x-0.5 group-hover/btn:-translate-y-0.5" />
+            <Send
+              size={15}
+              aria-hidden="true"
+              className="transition-transform duration-200 group-hover/btn:translate-x-0.5 group-hover/btn:-translate-y-0.5"
+            />
             <span>Submit Quiz</span>
           </button>
 
@@ -288,7 +280,11 @@ export function QuizReviewScreen({
             onClick={onBackToQuestions}
             className="group/btn inline-flex min-h-11 items-center gap-2 rounded-xl border border-line bg-white px-4 py-2.5 text-sm font-semibold text-navy hover:bg-canvas hover:border-slate/40 hover:-translate-y-0.5 active:translate-y-0 active:scale-[0.98] transition-all focus-visible:outline-teal"
           >
-            <ArrowLeft size={16} aria-hidden="true" className="transition-transform duration-200 group-hover/btn:-translate-x-0.5" />
+            <ArrowLeft
+              size={16}
+              aria-hidden="true"
+              className="transition-transform duration-200 group-hover/btn:-translate-x-0.5"
+            />
             <span>Back to Questions</span>
           </button>
 

@@ -34,12 +34,28 @@ export function AchievementIllustration({ tier }: AchievementIllustrationProps) 
             className="animate-liquid-wave"
           />
           {/* Measurement ticks */}
-          <line x1="22" y1="24" x2="26" y2="24" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
-          <line x1="20" y1="28" x2="25" y2="28" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+          <line
+            x1="22"
+            y1="24"
+            x2="26"
+            y2="24"
+            stroke="currentColor"
+            strokeWidth="2"
+            strokeLinecap="round"
+          />
+          <line
+            x1="20"
+            y1="28"
+            x2="25"
+            y2="28"
+            stroke="currentColor"
+            strokeWidth="2"
+            strokeLinecap="round"
+          />
           {/* Star accent */}
           <path
             d="M37 10L38.2 13.8L42 14.5L39 17L40 21L36.5 19L33 21L34 17L31 14.5L34.8 13.8L36 10H37Z"
-            fill="var(--color-warning)"
+            fill="var(--color-line-strong)"
             className="animate-sparkle-twinkle"
             style={{ transformOrigin: '36.5px 15.5px' }}
           />
@@ -78,7 +94,14 @@ export function AchievementIllustration({ tier }: AchievementIllustrationProps) 
             className="animate-liquid-wave"
           />
           {/* Checkmark badge */}
-          <circle cx="34" cy="16" r="8" fill="var(--color-teal)" className="animate-pulse-glow" style={{ transformOrigin: '34px 16px' }} />
+          <circle
+            cx="34"
+            cy="16"
+            r="8"
+            fill="var(--color-teal)"
+            className="animate-pulse-glow"
+            style={{ transformOrigin: '34px 16px' }}
+          />
           <path
             d="M31 16L33 18L37 14"
             stroke="white"
@@ -95,7 +118,7 @@ export function AchievementIllustration({ tier }: AchievementIllustrationProps) 
   return (
     <div
       aria-hidden="true"
-      className="animate-subtle-float flex size-14 shrink-0 items-center justify-center rounded-2xl bg-amber-100 text-amber-900 sm:size-16"
+      className="animate-subtle-float flex size-14 shrink-0 items-center justify-center rounded-2xl bg-surface-muted text-navy sm:size-16"
     >
       <svg
         viewBox="0 0 48 48"
@@ -111,15 +134,18 @@ export function AchievementIllustration({ tier }: AchievementIllustrationProps) 
           strokeLinecap="round"
           strokeLinejoin="round"
         />
-        <line x1="24" y1="14" x2="24" y2="38" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
-        {/* Small test tube accent */}
-        <circle cx="36" cy="18" r="6" fill="var(--color-teal-dark)" />
-        <path
-          d="M34 18H38M36 16V20"
-          stroke="white"
-          strokeWidth="1.5"
+        <line
+          x1="24"
+          y1="14"
+          x2="24"
+          y2="38"
+          stroke="currentColor"
+          strokeWidth="2"
           strokeLinecap="round"
         />
+        {/* Small test tube accent */}
+        <circle cx="36" cy="18" r="6" fill="var(--color-teal-dark)" />
+        <path d="M34 18H38M36 16V20" stroke="white" strokeWidth="1.5" strokeLinecap="round" />
       </svg>
     </div>
   )
