@@ -185,7 +185,7 @@ export function QuizFeedbackView({
                     <span
                       className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold ${
                         isCorrect
-                           ? 'bg-teal-soft text-teal-dark'
+                          ? 'bg-teal-soft text-teal-dark'
                           : isUnanswered
                             ? 'bg-surface-muted text-navy'
                             : 'bg-danger-soft text-danger-dark'

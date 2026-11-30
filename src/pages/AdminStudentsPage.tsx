@@ -37,10 +37,7 @@ export interface AdminStudentsPageProps {
   repository?: AdminStudentsAndReportsRepository
 }
 
-export function AdminStudentsPage({
-  initialState,
-  repository,
-}: AdminStudentsPageProps) {
+export function AdminStudentsPage({ initialState, repository }: AdminStudentsPageProps) {
   usePageTitle('Students Directory · Admin Workspace')
   const { state: authState } = useAuth()
 
@@ -56,7 +53,9 @@ export function AdminStudentsPage({
   const [loading, setLoading] = useState(false)
   const [searchQuery, setSearchQuery] = useState('')
   const [gradeFilter, setGradeFilter] = useState<'all' | StudentSecondaryGrade>('all')
-  const [progressFilter, setProgressFilter] = useState<'all' | 'completed' | 'in-progress' | 'not-started'>('all')
+  const [progressFilter, setProgressFilter] = useState<
+    'all' | 'completed' | 'in-progress' | 'not-started'
+  >('all')
   const [selectedStudent, setSelectedStudent] = useState<AdminStudentRecord | null>(null)
   const [detailTab, setDetailTab] = useState<'labs' | 'quizzes'>('labs')
 
@@ -148,7 +147,7 @@ export function AdminStudentsPage({
 
         <Card padding="md" className="space-y-1">
           <div className="flex items-center gap-2 text-xs font-medium text-slate">
-            <GraduationCap className="h-4 w-4 text-emerald-600" aria-hidden="true" />
+            <GraduationCap className="h-4 w-4 text-teal" aria-hidden="true" />
             <span>Active Learners</span>
           </div>
           <p className="text-2xl font-bold text-navy">{metrics.activeLearners}</p>
@@ -157,7 +156,7 @@ export function AdminStudentsPage({
 
         <Card padding="md" className="space-y-1">
           <div className="flex items-center gap-2 text-xs font-medium text-slate">
-            <Award className="h-4 w-4 text-amber-500" aria-hidden="true" />
+            <Award className="h-4 w-4 text-slate" aria-hidden="true" />
             <span>Average Quiz Score</span>
           </div>
           <p className="text-2xl font-bold text-navy">
@@ -168,7 +167,7 @@ export function AdminStudentsPage({
 
         <Card padding="md" className="space-y-1">
           <div className="flex items-center gap-2 text-xs font-medium text-slate">
-            <BookOpen className="h-4 w-4 text-indigo-500" aria-hidden="true" />
+            <BookOpen className="h-4 w-4 text-teal" aria-hidden="true" />
             <span>Total Attempts</span>
           </div>
           <p className="text-2xl font-bold text-navy">{metrics.totalAttempts}</p>
@@ -186,7 +185,8 @@ export function AdminStudentsPage({
             <div>
               <h2 className="text-base font-bold text-navy">Student Accounts Directory</h2>
               <p className="text-xs text-slate">
-                Showing {filteredStudents.length} of {state.students.length} students {loading ? '(refreshing...)' : '· Read-only audit access'}
+                Showing {filteredStudents.length} of {state.students.length} students{' '}
+                {loading ? '(refreshing...)' : '· Read-only audit access'}
               </p>
             </div>
           </div>
@@ -275,21 +275,30 @@ export function AdminStudentsPage({
             <table className="w-full text-left text-xs">
               <thead className="border-b border-line bg-canvas/80 font-semibold text-slate">
                 <tr>
-                  <th scope="col" className="px-4 py-3">Student Name</th>
-                  <th scope="col" className="px-4 py-3">Email Address</th>
-                  <th scope="col" className="px-4 py-3">Academic Grade</th>
-                  <th scope="col" className="px-4 py-3 text-center">Labs Completed</th>
-                  <th scope="col" className="px-4 py-3 text-center">Average Score</th>
-                  <th scope="col" className="px-4 py-3 text-right">Actions</th>
+                  <th scope="col" className="px-4 py-3">
+                    Student Name
+                  </th>
+                  <th scope="col" className="px-4 py-3">
+                    Email Address
+                  </th>
+                  <th scope="col" className="px-4 py-3">
+                    Academic Grade
+                  </th>
+                  <th scope="col" className="px-4 py-3 text-center">
+                    Labs Completed
+                  </th>
+                  <th scope="col" className="px-4 py-3 text-center">
+                    Average Score
+                  </th>
+                  <th scope="col" className="px-4 py-3 text-right">
+                    Actions
+                  </th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-line/60">
                 {filteredStudents.map((student) => {
                   return (
-                    <tr
-                      key={student.id}
-                      className="transition-colors hover:bg-canvas/50"
-                    >
+                    <tr key={student.id} className="transition-colors hover:bg-canvas/50">
                       <td className="px-4 py-3.5">
                         <div className="flex items-center gap-2.5">
                           <span className="flex size-7 shrink-0 items-center justify-center rounded-full bg-teal-soft text-xs font-bold text-teal-dark">
@@ -306,9 +315,7 @@ export function AdminStudentsPage({
                         </div>
                       </td>
 
-                      <td className="px-4 py-3.5 font-medium text-slate">
-                        {student.email}
-                      </td>
+                      <td className="px-4 py-3.5 font-medium text-slate">{student.email}</td>
 
                       <td className="px-4 py-3.5">
                         <span className="inline-block rounded-md bg-canvas px-2.5 py-0.5 text-[11px] font-semibold text-navy border border-line">
@@ -320,7 +327,7 @@ export function AdminStudentsPage({
                         <span
                           className={`inline-block rounded-full px-2.5 py-0.5 text-[11px] font-bold ${
                             student.experimentsCompletedCount > 0
-                              ? 'bg-emerald-50 text-emerald-800 border border-emerald-200'
+                              ? 'bg-teal-soft text-teal-dark border border-line-strong/50'
                               : 'bg-canvas text-slate border border-line'
                           }`}
                         >
@@ -335,8 +342,8 @@ export function AdminStudentsPage({
                               student.averageQuizScorePercent >= 80
                                 ? 'bg-teal-soft text-teal-dark'
                                 : student.averageQuizScorePercent >= 60
-                                  ? 'bg-amber-50 text-amber-800'
-                                  : 'bg-red-50 text-red-800'
+                                  ? 'bg-surface-muted text-navy'
+                                  : 'bg-danger-soft text-danger-dark'
                             }`}
                           >
                             {student.averageQuizScorePercent}%
@@ -374,120 +381,127 @@ export function AdminStudentsPage({
       {/* Student Detail Modal / Drawer */}
       {selectedStudent && (
         <FocusDialog onClose={() => setSelectedStudent(null)}>
-        <div
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="student-detail-title"
-          className="fixed inset-0 z-50 flex items-center justify-center bg-navy/60 p-4 backdrop-blur-xs"
-        >
-          <div className="relative max-h-[90vh] w-full max-w-3xl overflow-y-auto rounded-2xl border border-line bg-white p-6 shadow-2xl">
-            {/* Modal Header */}
-            <div className="flex items-start justify-between border-b border-line pb-4">
-              <div className="flex items-center gap-3">
-                <span className="flex size-12 shrink-0 items-center justify-center rounded-2xl bg-teal-soft text-lg font-bold text-teal-dark">
-                  {selectedStudent.fullName.charAt(0).toUpperCase()}
-                </span>
-                <div>
-                  <h2 id="student-detail-title" className="text-lg font-bold text-navy">
-                    {selectedStudent.fullName}
-                  </h2>
-                  <div className="flex flex-wrap items-center gap-2 pt-0.5 text-xs text-slate">
-                    <span>{selectedStudent.email}</span>
-                    <span>·</span>
-                    <span className="font-semibold text-teal-dark">{selectedStudent.gradeLabel}</span>
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="student-detail-title"
+            className="fixed inset-0 z-50 flex items-center justify-center bg-navy/60 p-4 backdrop-blur-xs"
+          >
+            <div className="relative max-h-[90vh] w-full max-w-3xl overflow-y-auto rounded-2xl border border-line bg-white p-6 shadow-2xl">
+              {/* Modal Header */}
+              <div className="flex items-start justify-between border-b border-line pb-4">
+                <div className="flex items-center gap-3">
+                  <span className="flex size-12 shrink-0 items-center justify-center rounded-2xl bg-teal-soft text-lg font-bold text-teal-dark">
+                    {selectedStudent.fullName.charAt(0).toUpperCase()}
+                  </span>
+                  <div>
+                    <h2 id="student-detail-title" className="text-lg font-bold text-navy">
+                      {selectedStudent.fullName}
+                    </h2>
+                    <div className="flex flex-wrap items-center gap-2 pt-0.5 text-xs text-slate">
+                      <span>{selectedStudent.email}</span>
+                      <span>·</span>
+                      <span className="font-semibold text-teal-dark">
+                        {selectedStudent.gradeLabel}
+                      </span>
+                    </div>
                   </div>
                 </div>
+
+                <button
+                  type="button"
+                  onClick={() => setSelectedStudent(null)}
+                  aria-label="Close student details"
+                  className="rounded-lg p-1.5 text-slate hover:bg-canvas hover:text-navy focus:outline-teal"
+                >
+                  <X className="size-5" aria-hidden="true" />
+                </button>
               </div>
 
-              <button
-                type="button"
-                onClick={() => setSelectedStudent(null)}
-                aria-label="Close student details"
-                className="rounded-lg p-1.5 text-slate hover:bg-canvas hover:text-navy focus:outline-teal"
-              >
-                <X className="size-5" aria-hidden="true" />
-              </button>
-            </div>
+              {/* Modal Tabs */}
+              <div className="mt-4 flex items-center gap-2 border-b border-line pb-2">
+                <button
+                  type="button"
+                  onClick={() => setDetailTab('labs')}
+                  className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors ${
+                    detailTab === 'labs'
+                      ? 'bg-teal-soft text-teal-dark'
+                      : 'text-slate hover:bg-canvas hover:text-navy'
+                  }`}
+                >
+                  Laboratory Progress ({selectedStudent.experimentProgress.length})
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setDetailTab('quizzes')}
+                  className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors ${
+                    detailTab === 'quizzes'
+                      ? 'bg-teal-soft text-teal-dark'
+                      : 'text-slate hover:bg-canvas hover:text-navy'
+                  }`}
+                >
+                  Quiz Practice History ({selectedStudent.quizAttempts.length})
+                </button>
+              </div>
 
-            {/* Modal Tabs */}
-            <div className="mt-4 flex items-center gap-2 border-b border-line pb-2">
-              <button
-                type="button"
-                onClick={() => setDetailTab('labs')}
-                className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors ${
-                  detailTab === 'labs'
-                    ? 'bg-teal-soft text-teal-dark'
-                    : 'text-slate hover:bg-canvas hover:text-navy'
-                }`}
-              >
-                Laboratory Progress ({selectedStudent.experimentProgress.length})
-              </button>
-              <button
-                type="button"
-                onClick={() => setDetailTab('quizzes')}
-                className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors ${
-                  detailTab === 'quizzes'
-                    ? 'bg-teal-soft text-teal-dark'
-                    : 'text-slate hover:bg-canvas hover:text-navy'
-                }`}
-              >
-                Quiz Practice History ({selectedStudent.quizAttempts.length})
-              </button>
-            </div>
-
-            {/* Modal Body */}
-            <div className="mt-4 space-y-4">
-              {detailTab === 'labs' ? (
-                selectedStudent.experimentProgress.length === 0 ? (
-                  <p className="py-6 text-center text-xs text-slate">
-                    This student has not started any virtual laboratory experiments yet.
-                  </p>
-                ) : (
-                  <div className="overflow-x-auto rounded-xl border border-line">
-                    <table className="w-full text-left text-xs">
-                      <thead className="border-b border-line bg-canvas/70 font-semibold text-slate">
-                        <tr>
-                          <th className="px-3 py-2.5">Experiment</th>
-                          <th className="px-3 py-2.5 text-center">Status</th>
-                          <th className="px-3 py-2.5 text-center">Steps Progress</th>
-                          <th className="px-3 py-2.5 text-right">Completion Date</th>
-                        </tr>
-                      </thead>
-                      <tbody className="divide-y divide-line/60">
-                        {selectedStudent.experimentProgress.map((exp) => (
-                          <tr key={exp.experimentId} className="hover:bg-canvas/40">
-                            <td className="px-3 py-2.5 font-medium text-navy">
-                              {exp.experimentTitle}
-                            </td>
-                            <td className="px-3 py-2.5 text-center">
-                              {exp.status === 'completed' ? (
-                                <StatusPill tone="ready" dot>Completed</StatusPill>
-                              ) : exp.status === 'in-progress' ? (
-                                <StatusPill tone="warning" dot>In Progress</StatusPill>
-                              ) : (
-                                <StatusPill tone="neutral" dot>Not Started</StatusPill>
-                              )}
-                            </td>
-                            <td className="px-3 py-2.5 text-center font-medium text-slate">
-                              {exp.completedStepCount} / {exp.totalStepCount} steps
-                            </td>
-                            <td className="px-3 py-2.5 text-right text-slate">
-                              {exp.labCompletedAt
-                                ? new Date(exp.labCompletedAt).toLocaleDateString('en-US', {
-                                    year: 'numeric',
-                                    month: 'short',
-                                    day: 'numeric',
-                                  })
-                                : '—'}
-                            </td>
+              {/* Modal Body */}
+              <div className="mt-4 space-y-4">
+                {detailTab === 'labs' ? (
+                  selectedStudent.experimentProgress.length === 0 ? (
+                    <p className="py-6 text-center text-xs text-slate">
+                      This student has not started any virtual laboratory experiments yet.
+                    </p>
+                  ) : (
+                    <div className="overflow-x-auto rounded-xl border border-line">
+                      <table className="w-full text-left text-xs">
+                        <thead className="border-b border-line bg-canvas/70 font-semibold text-slate">
+                          <tr>
+                            <th className="px-3 py-2.5">Experiment</th>
+                            <th className="px-3 py-2.5 text-center">Status</th>
+                            <th className="px-3 py-2.5 text-center">Steps Progress</th>
+                            <th className="px-3 py-2.5 text-right">Completion Date</th>
                           </tr>
-                        ))}
-                      </tbody>
-                    </table>
-                  </div>
-                )
-              ) : (
-                selectedStudent.quizAttempts.length === 0 ? (
+                        </thead>
+                        <tbody className="divide-y divide-line/60">
+                          {selectedStudent.experimentProgress.map((exp) => (
+                            <tr key={exp.experimentId} className="hover:bg-canvas/40">
+                              <td className="px-3 py-2.5 font-medium text-navy">
+                                {exp.experimentTitle}
+                              </td>
+                              <td className="px-3 py-2.5 text-center">
+                                {exp.status === 'completed' ? (
+                                  <StatusPill tone="ready" dot>
+                                    Completed
+                                  </StatusPill>
+                                ) : exp.status === 'in-progress' ? (
+                                  <StatusPill tone="warning" dot>
+                                    In Progress
+                                  </StatusPill>
+                                ) : (
+                                  <StatusPill tone="neutral" dot>
+                                    Not Started
+                                  </StatusPill>
+                                )}
+                              </td>
+                              <td className="px-3 py-2.5 text-center font-medium text-slate">
+                                {exp.completedStepCount} / {exp.totalStepCount} steps
+                              </td>
+                              <td className="px-3 py-2.5 text-right text-slate">
+                                {exp.labCompletedAt
+                                  ? new Date(exp.labCompletedAt).toLocaleDateString('en-US', {
+                                      year: 'numeric',
+                                      month: 'short',
+                                      day: 'numeric',
+                                    })
+                                  : '—'}
+                              </td>
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+                    </div>
+                  )
+                ) : selectedStudent.quizAttempts.length === 0 ? (
                   <p className="py-6 text-center text-xs text-slate">
                     This student has not submitted any quiz assessments yet.
                   </p>
@@ -516,7 +530,7 @@ export function AdminStudentsPage({
                                 className={`inline-block rounded-full px-2 py-0.5 text-[10px] font-bold ${
                                   att.percentage >= 80
                                     ? 'bg-teal-soft text-teal-dark'
-                                    : 'bg-amber-50 text-amber-800'
+                                    : 'bg-surface-muted text-navy'
                                 }`}
                               >
                                 {att.percentage}%
@@ -534,23 +548,22 @@ export function AdminStudentsPage({
                       </tbody>
                     </table>
                   </div>
-                )
-              )}
-            </div>
+                )}
+              </div>
 
-            {/* Modal Footer */}
-            <div className="mt-5 flex justify-end border-t border-line pt-3">
-              <Button
-                type="button"
-                variant="secondary"
-                size="sm"
-                onClick={() => setSelectedStudent(null)}
-              >
-                Close
-              </Button>
+              {/* Modal Footer */}
+              <div className="mt-5 flex justify-end border-t border-line pt-3">
+                <Button
+                  type="button"
+                  variant="secondary"
+                  size="sm"
+                  onClick={() => setSelectedStudent(null)}
+                >
+                  Close
+                </Button>
+              </div>
             </div>
           </div>
-        </div>
         </FocusDialog>
       )}
     </div>
