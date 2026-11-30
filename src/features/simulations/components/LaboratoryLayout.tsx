@@ -40,6 +40,7 @@ import { ContextualInstruction } from './ContextualInstruction'
 import { LabInventoryPanel } from './LabInventoryPanel'
 import { AccessibleBenchControls, BenchDescription } from './AccessibleBenchControls'
 import { BenchToolbar } from './BenchToolbar'
+import { SelectedBenchToolNote } from './SelectedBenchToolNote'
 import { LabTour } from './LabTour'
 import { ExperimentGuide } from './ExperimentGuide'
 import { ExperimentResults } from './ExperimentResults'
@@ -581,6 +582,7 @@ export function LaboratoryLayout({
             onOpenStepHelp={showStepActions ? toggleTutor : undefined}
           />
         )}
+        {!workflow.completed && <SelectedBenchToolNote />}
         <BenchToolbar />
         <BenchDescription />
         {showBenchControls && <AccessibleBenchControls panelRef={benchControlsRef} />}
@@ -718,19 +720,27 @@ export function LaboratoryLayout({
             <div className="max-h-full w-full max-w-[870px] overflow-y-auto overscroll-contain rounded-2xl text-navy shadow-2xl">
               <nav
                 aria-label="Completed experiment navigation"
-                className="flex flex-wrap gap-4 bg-white px-5 py-3 text-sm font-semibold text-teal-dark"
+                className="flex flex-wrap items-center justify-between gap-4 border-b border-line bg-white px-5 py-3 text-sm font-semibold text-teal-dark"
               >
+                <div className="flex flex-wrap items-center gap-4">
+                  <Link
+                    className="inline-flex min-h-11 items-center rounded px-1 hover:underline focus-visible:outline-teal"
+                    to={paths.details}
+                  >
+                    Back to Details
+                  </Link>
+                  <Link
+                    className="inline-flex min-h-11 items-center rounded px-1 hover:underline focus-visible:outline-teal"
+                    to={paths.experimentResults}
+                  >
+                    View Results
+                  </Link>
+                </div>
                 <Link
-                  className="inline-flex min-h-11 items-center rounded px-1 hover:underline focus-visible:outline-teal"
-                  to={paths.details}
+                  className="inline-flex min-h-10 items-center gap-1.5 rounded-xl bg-teal px-4 py-2 text-xs font-semibold text-white shadow-xs transition-colors hover:bg-teal-dark focus-visible:outline-teal"
+                  to={paths.quiz}
                 >
-                  Back to Details
-                </Link>
-                <Link
-                  className="inline-flex min-h-11 items-center rounded px-1 hover:underline focus-visible:outline-teal"
-                  to={paths.experimentResults}
-                >
-                  View Results
+                  Start Post-Experiment Quiz
                 </Link>
               </nav>
               <ExperimentResults
