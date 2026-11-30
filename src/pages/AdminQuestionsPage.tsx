@@ -67,13 +67,13 @@ function createBlankOptions(prefix: string): QuestionOptionInput[] {
 function getStatusBadgeClasses(status: AssessmentPublicationStatus): string {
   switch (status) {
     case 'published':
-      return 'border-emerald-200 bg-emerald-50 text-emerald-900'
+      return 'border-line-strong/55 bg-teal-soft text-teal-dark'
     case 'reviewed':
       return 'border-teal/30 bg-teal-soft/50 text-teal-dark'
     case 'archived':
       return 'border-line-strong bg-surface-muted text-slate'
     default:
-      return 'border-amber-200 bg-amber-50 text-amber-900'
+      return 'border-line bg-canvas text-navy'
   }
 }
 
@@ -131,9 +131,7 @@ export function AdminQuestionsPage({ initialState }: AdminQuestionsPageProps = {
   )
   const [searchQuery, setSearchQuery] = useState('')
   const [experimentFilter, setExperimentFilter] = useState<string>('all')
-  const [statusFilter, setStatusFilter] = useState<AssessmentPublicationStatus | 'all'>(
-    'all',
-  )
+  const [statusFilter, setStatusFilter] = useState<AssessmentPublicationStatus | 'all'>('all')
 
   const [feedbackBanner, setFeedbackBanner] = useState<{
     tone: 'success' | 'error' | 'info'
@@ -144,8 +142,7 @@ export function AdminQuestionsPage({ initialState }: AdminQuestionsPageProps = {
   const [isCreatingAssessment, setIsCreatingAssessment] = useState(false)
   const [newAssessmentTitle, setNewAssessmentTitle] = useState('')
   const [newAssessmentDescription, setNewAssessmentDescription] = useState('')
-  const [newAssessmentExperimentId, setNewAssessmentExperimentId] =
-    useState('exp-salt-water-001')
+  const [newAssessmentExperimentId, setNewAssessmentExperimentId] = useState('exp-salt-water-001')
 
   // Assessment metadata editor state
   const selectedRecord: ManagedAssessmentRecord | undefined = useMemo(
@@ -166,8 +163,7 @@ export function AdminQuestionsPage({ initialState }: AdminQuestionsPageProps = {
   const [editorMode, setEditorMode] = useState<'add' | 'edit'>('add')
   const [editingQuestionId, setEditingQuestionId] = useState<string | null>(null)
   const [questionPrompt, setQuestionPrompt] = useState('')
-  const [questionDifficulty, setQuestionDifficulty] =
-    useState<ExperimentDifficulty>('beginner')
+  const [questionDifficulty, setQuestionDifficulty] = useState<ExperimentDifficulty>('beginner')
   const [questionObjectiveId, setQuestionObjectiveId] = useState('')
   const [questionExplanation, setQuestionExplanation] = useState('')
   const [questionOptions, setQuestionOptions] = useState<QuestionOptionInput[]>(() =>
@@ -258,8 +254,7 @@ export function AdminQuestionsPage({ initialState }: AdminQuestionsPageProps = {
   )
 
   const orderedQuestions = useMemo(
-    () =>
-      selectedRecord ? getOrderedAssessmentQuestions(selectedRecord.assessment) : [],
+    () => (selectedRecord ? getOrderedAssessmentQuestions(selectedRecord.assessment) : []),
     [selectedRecord],
   )
 
@@ -276,11 +271,7 @@ export function AdminQuestionsPage({ initialState }: AdminQuestionsPageProps = {
   }, [selectedRecord])
 
   const totalQuestionsAcrossBank = useMemo(
-    () =>
-      bankState.assessments.reduce(
-        (sum, rec) => sum + rec.assessment.questions.length,
-        0,
-      ),
+    () => bankState.assessments.reduce((sum, rec) => sum + rec.assessment.questions.length, 0),
     [bankState.assessments],
   )
 
@@ -289,13 +280,13 @@ export function AdminQuestionsPage({ initialState }: AdminQuestionsPageProps = {
     return (
       <section
         aria-label="Unauthorized question bank access"
-        className="rounded-2xl border border-rose-200 bg-rose-50/70 p-6 text-rose-950 shadow-card"
+        className="rounded-2xl border border-danger/35 bg-danger-soft p-6 text-danger-dark shadow-card"
       >
         <div className="flex items-center gap-3">
-          <ShieldAlert className="size-6 text-rose-700" aria-hidden="true" />
+          <ShieldAlert className="size-6 text-danger" aria-hidden="true" />
           <h2 className="text-lg font-semibold">Administrator Authorization Required</h2>
         </div>
-        <p className="mt-2 text-sm text-rose-900">{accessCheck.message}</p>
+        <p className="mt-2 text-sm text-danger-dark">{accessCheck.message}</p>
       </section>
     )
   }
@@ -330,9 +321,7 @@ export function AdminQuestionsPage({ initialState }: AdminQuestionsPageProps = {
     })
   }
 
-  const handleSaveAssessmentMetadata = async (
-    targetStatus?: AssessmentPublicationStatus,
-  ) => {
+  const handleSaveAssessmentMetadata = async (targetStatus?: AssessmentPublicationStatus) => {
     if (!selectedRecord) return
 
     const metaResult = await repository.updateAssessmentMetadata(
@@ -373,9 +362,7 @@ export function AdminQuestionsPage({ initialState }: AdminQuestionsPageProps = {
     setFeedbackBanner({ tone: 'success', message: statusMessage })
   }
 
-  const handleSetPublicationStatus = async (
-    nextStatus: AssessmentPublicationStatus,
-  ) => {
+  const handleSetPublicationStatus = async (nextStatus: AssessmentPublicationStatus) => {
     if (!selectedRecord) return
     const result = await repository.setPublicationStatus(
       bankState,
@@ -462,12 +449,7 @@ export function AdminQuestionsPage({ initialState }: AdminQuestionsPageProps = {
       })
       resetQuestionEditorToAdd(selectedRecord.experimentId)
     } else {
-      const result = await repository.addQuestion(
-        bankState,
-        selectedRecord.id,
-        input,
-        authState,
-      )
+      const result = await repository.addQuestion(bankState, selectedRecord.id, input, authState)
       if (!result.ok) {
         setFeedbackBanner({ tone: 'error', message: result.message })
         return
@@ -483,10 +465,7 @@ export function AdminQuestionsPage({ initialState }: AdminQuestionsPageProps = {
     }
   }
 
-  const handleReorderQuestion = async (
-    questionId: string,
-    direction: 'up' | 'down',
-  ) => {
+  const handleReorderQuestion = async (questionId: string, direction: 'up' | 'down') => {
     if (!selectedRecord) return
     const result = await repository.reorderQuestion(
       bankState,
@@ -512,11 +491,7 @@ export function AdminQuestionsPage({ initialState }: AdminQuestionsPageProps = {
 
   const handleEvaluatePreview = () => {
     if (!selectedRecord) return
-    const res = previewAssessmentQuiz(
-      selectedRecord.assessment,
-      previewAnswers,
-      authState,
-    )
+    const res = previewAssessmentQuiz(selectedRecord.assessment, previewAnswers, authState)
     if (!res.ok) {
       setFeedbackBanner({ tone: 'error', message: res.message })
       return
@@ -544,9 +519,9 @@ export function AdminQuestionsPage({ initialState }: AdminQuestionsPageProps = {
               Question Bank
             </h2>
             <p className="max-w-3xl text-sm leading-relaxed text-slate">
-              Author, validate, version, and publish post-experiment multiple-choice
-              assessments for secondary school chemistry experiments. Reuses the unified
-              assessment validation and automatic grading engine.
+              Author, validate, version, and publish post-experiment multiple-choice assessments for
+              secondary school chemistry experiments. Reuses the unified assessment validation and
+              automatic grading engine.
             </p>
           </div>
 
@@ -595,19 +570,16 @@ export function AdminQuestionsPage({ initialState }: AdminQuestionsPageProps = {
             <p className="text-[11px] font-bold uppercase tracking-wider text-slate">
               Total Assessments
             </p>
-            <p className="mt-1 text-xl font-semibold text-navy">
-              {bankState.assessments.length}
-            </p>
+            <p className="mt-1 text-xl font-semibold text-navy">{bankState.assessments.length}</p>
           </div>
           <div className="rounded-xl border border-line bg-surface/60 px-4 py-3">
             <p className="text-[11px] font-bold uppercase tracking-wider text-slate">
               Published Quizzes
             </p>
-            <p className="mt-1 text-xl font-semibold text-emerald-800">
+            <p className="mt-1 text-xl font-semibold text-teal-dark">
               {
-                bankState.assessments.filter(
-                  (item) => item.publicationStatus === 'published',
-                ).length
+                bankState.assessments.filter((item) => item.publicationStatus === 'published')
+                  .length
               }
             </p>
           </div>
@@ -615,9 +587,7 @@ export function AdminQuestionsPage({ initialState }: AdminQuestionsPageProps = {
             <p className="text-[11px] font-bold uppercase tracking-wider text-slate">
               Validated Questions
             </p>
-            <p className="mt-1 text-xl font-semibold text-navy">
-              {totalQuestionsAcrossBank}
-            </p>
+            <p className="mt-1 text-xl font-semibold text-navy">{totalQuestionsAcrossBank}</p>
           </div>
           <div className="rounded-xl border border-line bg-surface/60 px-4 py-3">
             <p className="text-[11px] font-bold uppercase tracking-wider text-slate">
@@ -639,10 +609,9 @@ export function AdminQuestionsPage({ initialState }: AdminQuestionsPageProps = {
           </strong>{' '}
           Published quizzes in this question bank are formative practice assessments (
           <code>isPracticeAssessment: true</code>) where question options and scientific
-          explanations are delivered to the browser for immediate post-submission learning
-          feedback. Unpublished (<code>Draft</code>, <code>Reviewed</code>,{' '}
-          <code>Archived</code>) assessments and questions are hidden from students via
-          PostgreSQL Row Level Security.
+          explanations are delivered to the browser for immediate post-submission learning feedback.
+          Unpublished (<code>Draft</code>, <code>Reviewed</code>, <code>Archived</code>) assessments
+          and questions are hidden from students via PostgreSQL Row Level Security.
         </aside>
       </section>
 
@@ -651,20 +620,17 @@ export function AdminQuestionsPage({ initialState }: AdminQuestionsPageProps = {
           role="status"
           className={`flex items-center justify-between gap-3 rounded-xl border px-4 py-3 text-xs font-medium ${
             feedbackBanner.tone === 'error'
-              ? 'border-rose-200 bg-rose-50 text-rose-900'
+              ? 'border-danger/35 bg-danger-soft text-danger-dark'
               : feedbackBanner.tone === 'success'
-                ? 'border-emerald-200 bg-emerald-50 text-emerald-900'
+                ? 'border-line-strong/55 bg-teal-soft text-teal-dark'
                 : 'border-teal/30 bg-teal-soft/40 text-navy'
           }`}
         >
           <div className="flex items-center gap-2">
             {feedbackBanner.tone === 'error' ? (
-              <AlertCircle className="size-4 shrink-0 text-rose-700" aria-hidden="true" />
+              <AlertCircle className="size-4 shrink-0 text-danger" aria-hidden="true" />
             ) : (
-              <CheckCircle2
-                className="size-4 shrink-0 text-emerald-700"
-                aria-hidden="true"
-              />
+              <CheckCircle2 className="size-4 shrink-0 text-teal" aria-hidden="true" />
             )}
             <span>{feedbackBanner.message}</span>
           </div>
@@ -686,9 +652,7 @@ export function AdminQuestionsPage({ initialState }: AdminQuestionsPageProps = {
           className="space-y-4 rounded-2xl border border-teal/35 bg-white p-6 shadow-card"
         >
           <div className="flex items-center justify-between">
-            <h3 className="text-base font-semibold text-navy">
-              Create New Experiment Assessment
-            </h3>
+            <h3 className="text-base font-semibold text-navy">Create New Experiment Assessment</h3>
             <button
               type="button"
               onClick={() => setIsCreatingAssessment(false)}
@@ -762,8 +726,8 @@ export function AdminQuestionsPage({ initialState }: AdminQuestionsPageProps = {
                 {selectedRecord.assessment.version})
               </h3>
               <p className="text-xs text-slate">
-                Responses and scores in Preview Quiz mode are evaluated in memory and are
-                never saved to student progress or attempt records.
+                Responses and scores in Preview Quiz mode are evaluated in memory and are never
+                saved to student progress or attempt records.
               </p>
             </div>
             <div className="flex items-center gap-2">
@@ -799,9 +763,7 @@ export function AdminQuestionsPage({ initialState }: AdminQuestionsPageProps = {
                   question={orderedQuestions[previewQuestionIndex]}
                   questionIndex={previewQuestionIndex}
                   totalQuestions={orderedQuestions.length}
-                  selectedOptionId={
-                    previewAnswers[orderedQuestions[previewQuestionIndex].id]
-                  }
+                  selectedOptionId={previewAnswers[orderedQuestions[previewQuestionIndex].id]}
                   onSelectOption={(qId, optId) =>
                     setPreviewAnswers((prev) => ({ ...prev, [qId]: optId }))
                   }
@@ -812,13 +774,9 @@ export function AdminQuestionsPage({ initialState }: AdminQuestionsPageProps = {
                       return next
                     })
                   }
-                  onPrevious={() =>
-                    setPreviewQuestionIndex((idx) => Math.max(0, idx - 1))
-                  }
+                  onPrevious={() => setPreviewQuestionIndex((idx) => Math.max(0, idx - 1))}
                   onNext={() =>
-                    setPreviewQuestionIndex((idx) =>
-                      Math.min(orderedQuestions.length - 1, idx + 1),
-                    )
+                    setPreviewQuestionIndex((idx) => Math.min(orderedQuestions.length - 1, idx + 1))
                   }
                   onOpenReview={handleEvaluatePreview}
                   isFirst={previewQuestionIndex === 0}
@@ -833,8 +791,8 @@ export function AdminQuestionsPage({ initialState }: AdminQuestionsPageProps = {
               <p className="font-semibold">
                 Preview Grading Result: {previewOutcome.gradingOutcome.result.score} /{' '}
                 {previewOutcome.gradingOutcome.result.maxScore} (
-                {previewOutcome.gradingOutcome.result.percentage}%) · Student History
-                Persisted: {String(previewOutcome.persistedToStudentHistory)}
+                {previewOutcome.gradingOutcome.result.percentage}%) · Student History Persisted:{' '}
+                {String(previewOutcome.persistedToStudentHistory)}
               </p>
             </div>
           )}
@@ -883,9 +841,7 @@ export function AdminQuestionsPage({ initialState }: AdminQuestionsPageProps = {
           <select
             aria-label="Filter by publication status"
             value={statusFilter}
-            onChange={(e) =>
-              setStatusFilter(e.target.value as AssessmentPublicationStatus | 'all')
-            }
+            onChange={(e) => setStatusFilter(e.target.value as AssessmentPublicationStatus | 'all')}
             className="w-full rounded-xl border border-line bg-surface/60 px-3 py-2 text-xs font-medium text-navy"
           >
             <option value="all">All Statuses</option>
@@ -929,9 +885,7 @@ export function AdminQuestionsPage({ initialState }: AdminQuestionsPageProps = {
                     }`}
                   >
                     <div className="flex items-start justify-between gap-2">
-                      <p className="text-sm font-semibold text-navy">
-                        {item.assessment.title}
-                      </p>
+                      <p className="text-sm font-semibold text-navy">{item.assessment.title}</p>
                       <span
                         className={`shrink-0 rounded-full border px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider ${getStatusBadgeClasses(
                           item.publicationStatus,
@@ -968,23 +922,19 @@ export function AdminQuestionsPage({ initialState }: AdminQuestionsPageProps = {
             >
               <div className="flex items-center gap-2">
                 <History className="size-4 text-teal-dark" aria-hidden="true" />
-                <h3
-                  id="version-history-heading"
-                  className="text-sm font-semibold text-navy"
-                >
+                <h3 id="version-history-heading" className="text-sm font-semibold text-navy">
                   Version History &amp; Attempt Integrity
                 </h3>
               </div>
               <p className="mt-1.5 text-xs leading-relaxed text-slate">
-                Editing a published assessment automatically saves an immutable snapshot
-                of the previous version and increments the semantic version so historical
-                student attempts remain linked to their original version.
+                Editing a published assessment automatically saves an immutable snapshot of the
+                previous version and increments the semantic version so historical student attempts
+                remain linked to their original version.
               </p>
               <ul className="mt-3 space-y-2 text-xs">
                 {selectedRecord.versionHistory.length === 0 ? (
                   <li className="rounded-lg border border-line bg-surface/50 px-3 py-2 text-slate">
-                    No published snapshots yet (current draft v
-                    {selectedRecord.assessment.version}).
+                    No published snapshots yet (current draft v{selectedRecord.assessment.version}).
                   </li>
                 ) : (
                   selectedRecord.versionHistory.map((snap) => (
@@ -1089,10 +1039,9 @@ export function AdminQuestionsPage({ initialState }: AdminQuestionsPageProps = {
                 </label>
 
                 {!publishReadiness.valid && (
-                  <div className="rounded-xl border border-amber-200 bg-amber-50/80 px-4 py-3 text-xs text-amber-950">
+                  <div className="rounded-xl border border-warning/40 bg-warning-soft px-4 py-3 text-xs text-warning-dark">
                     <p className="font-semibold">
-                      Publication Readiness Checks ({publishReadiness.issues.length}{' '}
-                      issue(s)):
+                      Publication Readiness Checks ({publishReadiness.issues.length} issue(s)):
                     </p>
                     <ul className="mt-1 list-disc space-y-0.5 pl-4">
                       {publishReadiness.issues.map((issue, idx) => (
@@ -1118,8 +1067,8 @@ export function AdminQuestionsPage({ initialState }: AdminQuestionsPageProps = {
                     </h3>
                     <p className="text-xs text-slate">
                       Each question requires at least two unique options, a single{' '}
-                      <strong>Correct Answer</strong>, and a scientific{' '}
-                      <strong>Explanation</strong>.
+                      <strong>Correct Answer</strong>, and a scientific <strong>Explanation</strong>
+                      .
                     </p>
                   </div>
                   <button
@@ -1162,17 +1111,13 @@ export function AdminQuestionsPage({ initialState }: AdminQuestionsPageProps = {
                                   </span>
                                 )}
                               </div>
-                              <h4 className="text-sm font-semibold text-navy">
-                                {question.prompt}
-                              </h4>
+                              <h4 className="text-sm font-semibold text-navy">{question.prompt}</h4>
                             </div>
 
                             <div className="flex items-center gap-1.5">
                               <button
                                 type="button"
-                                onClick={() =>
-                                  void handleReorderQuestion(question.id, 'up')
-                                }
+                                onClick={() => void handleReorderQuestion(question.id, 'up')}
                                 disabled={idx === 0}
                                 aria-label={`Move question ${idx + 1} up`}
                                 className="rounded-lg border border-line bg-white p-1.5 text-slate hover:text-navy disabled:opacity-40"
@@ -1181,9 +1126,7 @@ export function AdminQuestionsPage({ initialState }: AdminQuestionsPageProps = {
                               </button>
                               <button
                                 type="button"
-                                onClick={() =>
-                                  void handleReorderQuestion(question.id, 'down')
-                                }
+                                onClick={() => void handleReorderQuestion(question.id, 'down')}
                                 disabled={idx === orderedQuestions.length - 1}
                                 aria-label={`Move question ${idx + 1} down`}
                                 className="rounded-lg border border-line bg-white p-1.5 text-slate hover:text-navy disabled:opacity-40"
@@ -1213,7 +1156,7 @@ export function AdminQuestionsPage({ initialState }: AdminQuestionsPageProps = {
                                     key={opt.id}
                                     className={`flex items-start gap-2 rounded-lg border px-3 py-2 text-xs ${
                                       isCorrect
-                                        ? 'border-emerald-300 bg-emerald-50/80 font-semibold text-emerald-950'
+                                        ? 'border-teal/40 bg-teal-soft/80 font-semibold text-navy'
                                         : 'border-line bg-white text-slate'
                                     }`}
                                   >
@@ -1222,7 +1165,7 @@ export function AdminQuestionsPage({ initialState }: AdminQuestionsPageProps = {
                                     </span>
                                     <span className="flex-1">{opt.text}</span>
                                     {isCorrect && (
-                                      <span className="rounded bg-emerald-700 px-1.5 py-0.5 text-[10px] font-bold uppercase text-white">
+                                      <span className="rounded bg-teal px-1.5 py-0.5 text-[10px] font-bold uppercase text-white">
                                         Correct Answer
                                       </span>
                                     )}
@@ -1233,9 +1176,7 @@ export function AdminQuestionsPage({ initialState }: AdminQuestionsPageProps = {
                           </div>
 
                           <div className="mt-3 rounded-lg border border-line bg-white px-3 py-2 text-xs text-slate">
-                            <strong className="font-semibold text-navy">
-                              Explanation:
-                            </strong>{' '}
+                            <strong className="font-semibold text-navy">Explanation:</strong>{' '}
                             {question.explanation}
                           </div>
                         </article>
@@ -1256,10 +1197,7 @@ export function AdminQuestionsPage({ initialState }: AdminQuestionsPageProps = {
                     <span className="text-[11px] font-bold uppercase tracking-wider text-teal-dark">
                       {editorMode === 'edit' ? 'Edit Question' : 'Add Question'}
                     </span>
-                    <h3
-                      id="question-editor-heading"
-                      className="text-base font-semibold text-navy"
-                    >
+                    <h3 id="question-editor-heading" className="text-base font-semibold text-navy">
                       {editorMode === 'edit'
                         ? `Edit Question (${editingQuestionId})`
                         : 'Add Question to Assessment'}
@@ -1268,9 +1206,7 @@ export function AdminQuestionsPage({ initialState }: AdminQuestionsPageProps = {
                   {editorMode === 'edit' && (
                     <button
                       type="button"
-                      onClick={() =>
-                        resetQuestionEditorToAdd(selectedRecord.experimentId)
-                      }
+                      onClick={() => resetQuestionEditorToAdd(selectedRecord.experimentId)}
                       className="text-xs font-semibold text-slate hover:text-navy"
                     >
                       Switch to Add Question
@@ -1348,7 +1284,7 @@ export function AdminQuestionsPage({ initialState }: AdminQuestionsPageProps = {
                           key={optId}
                           className={`flex items-center gap-2.5 rounded-xl border p-2.5 ${
                             isCorrect
-                              ? 'border-emerald-300 bg-emerald-50/50'
+                              ? 'border-teal/40 bg-teal-soft/60'
                               : 'border-line bg-surface/40'
                           }`}
                         >
@@ -1377,7 +1313,7 @@ export function AdminQuestionsPage({ initialState }: AdminQuestionsPageProps = {
                               type="button"
                               onClick={() => handleRemoveOptionRow(idx)}
                               aria-label={`Remove option ${idx + 1}`}
-                              className="rounded p-1 text-slate hover:text-rose-700"
+                              className="rounded p-1 text-slate hover:text-danger"
                             >
                               <Trash2 className="size-3.5" aria-hidden="true" />
                             </button>
