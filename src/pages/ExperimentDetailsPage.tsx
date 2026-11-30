@@ -7,6 +7,7 @@ import { ExperimentLearningSections } from '@/features/experiments/components/Ex
 import { ExperimentToolsSection } from '@/features/experiments/components/ExperimentToolsSection'
 import { ExperimentMaterialsSection } from '@/features/experiments/components/ExperimentMaterialsSection'
 import { ExperimentLearningStageViewer } from '@/features/experiments/components/ExperimentLearningStageViewer'
+import { ExperimentExpectedResultsSection } from '@/features/experiments/components/ExperimentExpectedResultsSection'
 import { getExperimentToolsAndMaterials } from '@/features/experiments/data/experimentToolsAndMaterials'
 import { getExperimentLearningStages } from '@/features/experiments/data/experimentLearningStages'
 import { getReviewedExperimentLessons } from '@/features/experiments/lib/experimentDetailsSelectors'
@@ -50,6 +51,7 @@ export function ExperimentDetailsPage() {
         measurementDisclaimer={toolsAndMaterials?.measurementDisclaimer}
       />
       <ExperimentLearningStageViewer key={experiment.id} data={learningStages} />
+      <ExperimentExpectedResultsSection experiment={experiment} learningStages={learningStages} />
       <AiTutorPanel
         key={`tutor-${experiment.id}`}
         experimentId={experiment.id}

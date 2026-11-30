@@ -5,6 +5,7 @@ import { getLearningStageNavigationState } from '../data/experimentLearningStage
 import type { ExperimentLearningStagesData } from '../types/learningStages.ts'
 import { EducationalVideoPlayer } from './EducationalVideoPlayer'
 import { ToolAndMaterialVisual } from './ToolAndMaterialVisual'
+import { ToolNotePopover } from './ToolNotePopover'
 import { ExplainThis } from '@/features/ai/components/ExplainThis'
 import { buildExplainPrompt } from '@/features/ai/lib/tutorContext'
 
@@ -146,6 +147,9 @@ export function ExperimentLearningStageViewer({
                   className="motion-stage-header space-y-2 border-b border-line pb-4"
                 >
                   <div className="flex flex-wrap items-center gap-2">
+                    <span className="rounded-md bg-navy px-2.5 py-1 text-xs font-bold text-white">
+                      Stage {stage.order}
+                    </span>
                     <span className="rounded-md bg-teal-soft px-2.5 py-1 text-xs font-semibold text-teal-dark">
                       {stage.categoryLabel}
                     </span>
@@ -163,6 +167,11 @@ export function ExperimentLearningStageViewer({
                   </h3>
                   <p className="text-xs font-medium text-slate">{stage.subtitle}</p>
                 </header>
+
+                {/* Stage Video Section prominently presented at top of stage */}
+                <div>
+                  <EducationalVideoPlayer video={stage.video} stageTitle={stage.title} />
+                </div>
 
                 {/* Short Explanation & Scientific Explanation */}
                 <div className="space-y-3">
@@ -248,9 +257,15 @@ export function ExperimentLearningStageViewer({
                               <span className="truncate text-xs font-semibold text-navy">
                                 {item.title}
                               </span>
-                              <span className="shrink-0 rounded bg-canvas px-1.5 py-0.5 text-[10px] font-medium capitalize text-slate">
-                                {item.category}
-                              </span>
+                              <div className="flex shrink-0 items-center gap-1.5">
+                                <span className="rounded bg-canvas px-1.5 py-0.5 text-[10px] font-medium capitalize text-slate">
+                                  {item.category}
+                                </span>
+                                <ToolNotePopover
+                                  toolId={item.id}
+                                  triggerAriaLabel={`View tool note for ${item.title}`}
+                                />
+                              </div>
                             </div>
                             <p className="mt-1 text-[11px] leading-relaxed text-slate">
                               {item.description}
@@ -266,11 +281,6 @@ export function ExperimentLearningStageViewer({
                 <div className="rounded-lg border-l-4 border-teal bg-teal-soft/45 p-3.5 text-xs leading-relaxed text-ink/90">
                   <strong className="font-semibold text-navy">Laboratory Note: </strong>
                   {stage.note}
-                </div>
-
-                {/* Stage Video Section */}
-                <div className="border-t border-line/80 pt-4">
-                  <EducationalVideoPlayer video={stage.video} stageTitle={stage.title} />
                 </div>
               </div>
 

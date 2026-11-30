@@ -153,10 +153,10 @@ export function ToolNotePopover({
 
               {/* Safety Precaution */}
               {tool.safetyNote && (
-                <div className="flex items-start gap-2 rounded-xl border border-amber-200/80 bg-amber-50/70 p-3 text-amber-900">
+                <div className="flex items-start gap-2 rounded-xl border border-warning/40 bg-warning-soft p-3 text-warning-dark">
                   <ShieldAlert
                     size={15}
-                    className="mt-0.5 shrink-0 text-amber-600"
+                    className="mt-0.5 shrink-0 text-warning-dark"
                     aria-hidden="true"
                   />
                   <div>
