@@ -29,9 +29,14 @@ export function SimulationJourneyActions({ experiment }: { experiment: Experimen
               : 'Start 3D Experiment'}
         </ButtonLink>
         {session.completed && (
-          <ButtonLink to={paths.experimentResults} variant="secondary">
-            View Results
-          </ButtonLink>
+          <>
+            <ButtonLink to={paths.experimentResults} variant="secondary">
+              View Results
+            </ButtonLink>
+            <ButtonLink to={paths.quiz} variant="secondary">
+              Post-Experiment Quiz
+            </ButtonLink>
+          </>
         )}
         <ButtonLink to={routePaths.experiments} variant="secondary">
           Back to Experiments
@@ -83,9 +88,14 @@ function BenchJourneyActions({
             : 'Start 3D Experiment'}
       </ButtonLink>
       {status?.completed && (
-        <ButtonLink to={paths.experimentResults} variant="secondary">
-          View Results
-        </ButtonLink>
+        <>
+          <ButtonLink to={paths.experimentResults} variant="secondary">
+            View Results
+          </ButtonLink>
+          <ButtonLink to={paths.quiz} variant="secondary">
+            Post-Experiment Quiz
+          </ButtonLink>
+        </>
       )}
       <ButtonLink to={routePaths.experiments} variant="secondary">
         Back to Experiments

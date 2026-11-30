@@ -4,8 +4,16 @@ import { Link } from 'react-router'
 import { LaboratoryCanvas } from './LaboratoryCanvas'
 import { LabOptionsMenu } from './LabOptionsMenu'
 import { LabTour } from './LabTour'
-import { Compass } from 'lucide-react'
+import { AlertTriangle, ClipboardCheck, Compass, Info, ShieldAlert, Wrench, X } from 'lucide-react'
+import { getExperimentPaths } from '@/app/paths'
+import { getEquipmentCatalogItem } from '@/features/experiments/data/equipmentCatalog'
+import { getExperimentToolsAndMaterials } from '@/features/experiments/data/experimentToolsAndMaterials'
+import { mockExperiments } from '@/features/experiments/data/mockExperiments'
+import { HazardAlert } from '@/features/safety/components/HazardAlert'
+import { getHazards } from '@/features/safety/data/hazards'
+import { getExperimentHazardIds } from '@/features/safety/lib/experimentHazards'
 import { LabModeToggle, GogglesToggle, SafetyAlertToast } from './LabSafetyPanels'
+import { SelectedBenchToolNote } from './SelectedBenchToolNote'
 import { BenchLiquidsController } from '../three/BenchLiquidsController'
 import { useLabSafetyStore } from '../state/useLabSafetyStore'
 import { useBenchLiquidsStore } from '../state/useBenchLiquidsStore'
@@ -177,7 +185,18 @@ function ActiveBenchLaboratory({
     setCustom({ from, to, amount, ...patch })
   const [optionsOpen, setOptionsOpen] = useState(false)
   const [tutorOpen, setTutorOpen] = useState(false)
+  const [toolsDrawerOpen, setToolsDrawerOpen] = useState(false)
+  const [activeToolNoteId, setActiveToolNoteId] = useState<string | null>(null)
+  const [hazardsExpanded, setHazardsExpanded] = useState(false)
   const [tourReplay, setTourReplay] = useState(0)
+
+  const experimentMeta = mockExperiments.find((exp) => exp.id === session.core.experimentId)
+  const toolsAndMaterials = getExperimentToolsAndMaterials(session.core.experimentId)
+  const benchTools = toolsAndMaterials?.tools ?? []
+  const hazardIds = getExperimentHazardIds(experimentMeta ?? {}, toolsAndMaterials?.materials)
+  const activeHazards = getHazards(hazardIds)
+  const activeCatalogTool = activeToolNoteId ? getEquipmentCatalogItem(activeToolNoteId) : undefined
+  const experimentPaths = getExperimentPaths(session.core.experimentId)
   const tourAvailable = !development && !status.completed
   const replayTour = () => {
     setTutorOpen(false)
@@ -231,6 +250,34 @@ function ActiveBenchLaboratory({
           {session.adapter.core.title}
         </h1>
         <div className="hidden gap-2 sm:flex">
+          {benchTools.length > 0 && (
+            <button
+              type="button"
+              className={controlClass + ' inline-flex items-center gap-1.5'}
+              aria-expanded={toolsDrawerOpen}
+              onClick={() => {
+                setToolsDrawerOpen((open) => !open)
+                setHazardsExpanded(false)
+              }}
+            >
+              <Wrench size={15} aria-hidden="true" />
+              <span>Lab Tools ({benchTools.length})</span>
+            </button>
+          )}
+          {activeHazards.length > 0 && (
+            <button
+              type="button"
+              className="min-h-11 inline-flex items-center gap-1.5 rounded-lg border border-warning/50 bg-warning-soft px-3 text-xs font-bold text-warning-dark focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+              aria-expanded={hazardsExpanded}
+              onClick={() => {
+                setHazardsExpanded((open) => !open)
+                setToolsDrawerOpen(false)
+              }}
+            >
+              <AlertTriangle size={15} aria-hidden="true" />
+              <span>Safety Alert ({activeHazards.length})</span>
+            </button>
+          )}
           <LabModeToggle />
           <GogglesToggle />
           {tourAvailable && (
@@ -275,10 +322,127 @@ function ActiveBenchLaboratory({
           </button>
         </div>
       )}
+      {/* Contextual Hazard Warning Banner for Hazardous Reactions (Flammable / Gas / Pop / Corrosive / Hot) */}
+      {activeHazards.length > 0 && (
+        <div className="shrink-0 border-b border-white/15 bg-[#1b3a6b]/85 px-3 py-1.5 text-xs text-white sm:px-4">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="inline-flex items-center gap-1 rounded-md bg-warning-soft px-2 py-0.5 text-[11px] font-bold text-warning-dark">
+                <ShieldAlert size={13} aria-hidden="true" />
+                <span>Hazard Precaution</span>
+              </span>
+              <span className="font-medium text-[#e8f1fa]">
+                {activeHazards.map((h) => h.label).join(' · ')}
+              </span>
+            </div>
+            <button
+              type="button"
+              onClick={() => setHazardsExpanded((open) => !open)}
+              className="rounded-md border border-white/25 px-2.5 py-1 text-[11px] font-semibold text-[#cde1f2] hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-white"
+            >
+              {hazardsExpanded ? 'Hide Precautions' : 'View Safety Precautions'}
+            </button>
+          </div>
+          {hazardsExpanded && (
+            <div className="mt-2 max-h-48 overflow-y-auto pb-1">
+              <HazardAlert hazardIds={hazardIds} />
+            </div>
+          )}
+        </div>
+      )}
+      {/* Interactive Lab Tools & Tool Notes Strip */}
+      {toolsDrawerOpen && benchTools.length > 0 && (
+        <section
+          aria-label="Experiment tools and usage notes"
+          className="shrink-0 border-b border-white/20 bg-[#0d1b2a]/95 px-3 py-2.5 text-xs sm:px-4"
+        >
+          <div className="flex items-center justify-between gap-2 pb-2">
+            <p className="font-semibold text-[#cde1f2]">
+              Click any laboratory tool to inspect its name, primary use, and safe handling note:
+            </p>
+            <button
+              type="button"
+              onClick={() => {
+                setToolsDrawerOpen(false)
+                setActiveToolNoteId(null)
+              }}
+              aria-label="Close lab tools panel"
+              className="rounded p-1 text-[#a8c5e0] hover:bg-white/10 hover:text-white"
+            >
+              <X size={15} aria-hidden="true" />
+            </button>
+          </div>
+          <div className="flex flex-wrap gap-2">
+            {benchTools.map((tool) => {
+              const selected = activeToolNoteId === tool.id
+              return (
+                <button
+                  key={tool.id}
+                  type="button"
+                  aria-pressed={selected}
+                  onClick={() =>
+                    setActiveToolNoteId((current) => (current === tool.id ? null : tool.id))
+                  }
+                  className={`inline-flex min-h-9 items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-white ${
+                    selected
+                      ? 'border-[#a8c5e0] bg-[#3d5a80] text-white'
+                      : 'border-white/20 bg-[#1b3a6b]/70 text-[#e8f1fa] hover:bg-[#1b3a6b]'
+                  }`}
+                >
+                  <Info size={13} aria-hidden="true" />
+                  <span>{tool.name}</span>
+                </button>
+              )
+            })}
+          </div>
+          {activeCatalogTool && (
+            <div
+              role="region"
+              aria-label={`${activeCatalogTool.name} note`}
+              className="mt-2.5 rounded-xl border border-[#cde1f2] bg-white p-3.5 text-[#0d1b2a] shadow-lg"
+            >
+              <div className="flex items-start justify-between gap-2">
+                <div>
+                  <p className="text-sm font-bold text-[#0d1b2a]">{activeCatalogTool.name}</p>
+                  {activeCatalogTool.specification && (
+                    <p className="text-[11px] font-medium text-[#3d5a80]">
+                      {activeCatalogTool.specification}
+                    </p>
+                  )}
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setActiveToolNoteId(null)}
+                  aria-label="Close tool note"
+                  className="rounded p-1 text-[#3d5a80] hover:bg-[#e8f1fa]"
+                >
+                  <X size={14} aria-hidden="true" />
+                </button>
+              </div>
+              <div className="mt-2 grid gap-2 sm:grid-cols-2">
+                <div className="rounded-lg bg-[#e8f1fa]/75 p-2.5">
+                  <p className="font-semibold text-[#0d1b2a]">Primary Use</p>
+                  <p className="mt-0.5 text-[#3d5a80]">{activeCatalogTool.use}</p>
+                </div>
+                <div className="rounded-lg bg-[#e8f1fa]/75 p-2.5">
+                  <p className="font-semibold text-[#0d1b2a]">Safe Handling</p>
+                  <p className="mt-0.5 text-[#3d5a80]">{activeCatalogTool.handling}</p>
+                </div>
+              </div>
+              {activeCatalogTool.safetyNote && (
+                <p className="mt-2 rounded-lg border border-warning/40 bg-warning-soft px-3 py-2 text-warning-dark">
+                  <strong>Safety Precaution: </strong>
+                  {activeCatalogTool.safetyNote}
+                </p>
+              )}
+            </div>
+          )}
+        </section>
+      )}
       <LabTour
         key={tourReplay}
         replay={tourReplay > 0}
-        available={tourAvailable}
+        available={tourAvailable && !toolsDrawerOpen && !hazardsExpanded}
         suspended={optionsOpen || tutorOpen}
       />
       <div className="relative min-h-0 flex-1">
@@ -297,6 +461,7 @@ function ActiveBenchLaboratory({
           descriptionId="adapter-bench-description"
         />
         <BenchLiquidsController session={session} />
+        <SelectedBenchToolNote />
         <SafetyAlertToast />
       </div>
       <section
@@ -453,9 +618,18 @@ function ActiveBenchLaboratory({
             Reset Experiment
           </button>
           {status.completed && (
-            <Link className={controlClass + ' inline-flex items-center'} to={resultsPath}>
-              View Results
-            </Link>
+            <>
+              <Link className={controlClass + ' inline-flex items-center'} to={resultsPath}>
+                View Results
+              </Link>
+              <Link
+                className="min-h-11 inline-flex items-center gap-1.5 rounded-lg bg-[#3d5a80] px-3.5 text-sm font-semibold text-white shadow-sm hover:bg-[#1b3a6b] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+                to={experimentPaths.quiz}
+              >
+                <ClipboardCheck size={16} aria-hidden="true" />
+                <span>Take Post-Experiment Quiz</span>
+              </Link>
+            </>
           )}
         </nav>
       </section>
@@ -500,6 +674,7 @@ export function BenchAdapterResults({
     state.experimentId === adapter.core.experimentId ? state.rows : noMeasurementRows,
   )
   const completed = session && status?.completed
+  const benchResultPaths = getExperimentPaths(adapter.core.experimentId)
   const readings = completed
     ? session.readings().map((reading) => ({
         id: reading.id,
@@ -557,6 +732,35 @@ export function BenchAdapterResults({
             Volumes above are current model values. Your earlier readings are estimates. Values come
             from the simulation model. Quiz results are separate.
           </p>
+          <div className="rounded-2xl border border-line-strong/45 bg-gradient-to-br from-white via-white to-teal-soft/55 p-5 shadow-xs space-y-3">
+            <div className="space-y-1">
+              <p className="text-xs font-bold uppercase tracking-wider text-teal-dark">
+                Post-Experiment Assessment
+              </p>
+              <h3 className="text-lg font-bold text-navy">
+                Test Your Understanding with Multiple-Choice Questions
+              </h3>
+              <p className="text-sm text-slate">
+                Answer practice multiple-choice questions on {adapter.core.title}, review scientific
+                explanations, and see your score and performance level.
+              </p>
+            </div>
+            <div className="flex flex-wrap items-center gap-3">
+              <Link
+                to={benchResultPaths.quiz}
+                className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-teal px-5 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-teal-dark focus-visible:outline-teal"
+              >
+                <ClipboardCheck size={16} aria-hidden="true" />
+                <span>Start Post-Experiment Quiz</span>
+              </Link>
+              <Link
+                to={benchResultPaths.details}
+                className="inline-flex min-h-11 items-center rounded-xl border border-line bg-white px-4 py-2.5 text-sm font-semibold text-navy hover:bg-canvas focus-visible:outline-teal"
+              >
+                Back to Details
+              </Link>
+            </div>
+          </div>
         </>
       ) : (
         <p>
