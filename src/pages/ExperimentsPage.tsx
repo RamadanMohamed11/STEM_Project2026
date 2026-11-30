@@ -1,5 +1,5 @@
 import { useMemo } from 'react'
-import { Bookmark, LayoutGrid, Library } from 'lucide-react'
+import { Bookmark, CalendarDays, LayoutGrid, Library } from 'lucide-react'
 import { Link, useSearchParams } from 'react-router'
 import { routePaths } from '@/app/paths'
 import { PageHeader } from '@/components/layout/PageHeader'
@@ -7,6 +7,7 @@ import { ButtonLink } from '@/components/ui/ButtonLink'
 import { StatusPill } from '@/components/ui/StatusPill'
 import { CurriculumExperimentsLibrary } from '@/features/curriculum/components/CurriculumExperimentsLibrary'
 import { resolveCurriculumContext } from '@/features/curriculum/lib/curriculumBrowser'
+import { getAvailableGrades, getTermsForGrade } from '@/features/curriculum/lib/curriculumSelectors'
 import { getStoredGradeId } from '@/features/curriculum/state/gradeSelection'
 import { getStoredTermId } from '@/features/curriculum/state/termSelection'
 import { useStudentCurriculumData } from '@/features/curriculum/state/useStudentCurriculumData'
@@ -71,6 +72,7 @@ export function ExperimentsPage({ curriculumData }: ExperimentsPageProps = {}) {
 
   // Show the curriculum library layout if grade and term are selected and no granular catalog search filters are engaged
   const showCurriculumLibrary = Boolean(activeContext && !hasCatalogFilters)
+  const curriculumGrades = useMemo(() => getAvailableGrades(activeCurriculum), [activeCurriculum])
 
   usePageTitle(
     showCurriculumLibrary
@@ -152,6 +154,60 @@ export function ExperimentsPage({ curriculumData }: ExperimentsPageProps = {}) {
             Open Curriculum Library
           </ButtonLink>
         </aside>
+      )}
+
+      {/* Quick Syllabus Hierarchy Navigator (Grade -> Term -> Units -> Lessons) */}
+      {!hasCatalogFilters && curriculumGrades.length > 0 && (
+        <section
+          aria-label="Browse experiments by academic grade and term"
+          className="rounded-2xl border border-line bg-white p-4 shadow-xs sm:p-5"
+        >
+          <div className="flex flex-col justify-between gap-2 sm:flex-row sm:items-center">
+            <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-[0.13em] text-teal">
+              <CalendarDays size={15} aria-hidden="true" />
+              <span>Browse by Curriculum Term &amp; Units</span>
+            </div>
+            <p className="text-xs text-slate">
+              Open any secondary grade and term to view units, lessons, and assigned experiments.
+            </p>
+          </div>
+          <div className="mt-3.5 grid gap-3 sm:grid-cols-3">
+            {curriculumGrades.map((gradeItem) => {
+              const gradeTerms = getTermsForGrade(activeCurriculum, gradeItem.id)
+              return (
+                <div
+                  key={gradeItem.id}
+                  className="rounded-xl border border-line bg-canvas/55 p-3 space-y-2"
+                >
+                  <p className="text-xs font-bold text-navy">{gradeItem.title}</p>
+                  <div className="flex flex-wrap gap-1.5">
+                    {gradeTerms.map((termItem) => {
+                      const isStoredMatch =
+                        storedContext?.grade?.id === gradeItem.id &&
+                        storedContext?.term?.id === termItem.id
+                      return (
+                        <Link
+                          key={termItem.id}
+                          to={`${routePaths.experiments}?${new URLSearchParams({
+                            grade: gradeItem.id,
+                            term: termItem.id,
+                          })}`}
+                          className={`inline-flex min-h-8 items-center rounded-lg px-2.5 py-1 text-xs font-semibold transition-colors focus-visible:outline-teal ${
+                            isStoredMatch
+                              ? 'bg-teal text-white shadow-xs'
+                              : 'border border-line bg-white text-teal-dark hover:border-teal/40 hover:bg-teal-soft/50'
+                          }`}
+                        >
+                          {termItem.title}
+                        </Link>
+                      )
+                    })}
+                  </div>
+                </div>
+              )
+            })}
+          </div>
+        </section>
       )}
 
       {/* Return to curriculum library link when grade/term are present but catalog view was toggled */}
