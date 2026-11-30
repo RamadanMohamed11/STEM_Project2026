@@ -186,7 +186,7 @@ export function AdminLayout() {
               <div className="pt-6">
                 <Card
                   padding="sm"
-                  className="border-rose-200 bg-rose-50 text-sm text-rose-900"
+                  className="border-danger/35 bg-danger-soft text-sm text-danger-dark"
                   role="alert"
                 >
                   {signOutError}
@@ -239,10 +239,7 @@ export function AdminLayout() {
           <p className="mt-8 mb-3 px-3 text-[11px] font-semibold tracking-[0.16em] text-white/55 uppercase">
             Management
           </p>
-          <AdminNavigationList
-            variant="drawer"
-            onNavigate={() => setMobileMenuOpen(false)}
-          />
+          <AdminNavigationList variant="drawer" onNavigate={() => setMobileMenuOpen(false)} />
 
           <div className="mt-auto space-y-2 border-t border-white/15 pt-5">
             <Link

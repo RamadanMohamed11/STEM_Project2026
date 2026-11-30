@@ -36,8 +36,7 @@ export interface AdminFoundationPageProps {
 const defaultUnavailableStudentCount: AdminStudentCountState = {
   status: 'unavailable',
   count: null,
-  message:
-    'Live student directory count requires an active Supabase database query.',
+  message: 'Live student directory count requires an active Supabase database query.',
 }
 
 export function AdminFoundationPage({
@@ -51,8 +50,9 @@ export function AdminFoundationPage({
     [catalogMetricsOverride],
   )
 
-  const [fetchedStudentCount, setFetchedStudentCount] =
-    useState<AdminStudentCountState>(defaultUnavailableStudentCount)
+  const [fetchedStudentCount, setFetchedStudentCount] = useState<AdminStudentCountState>(
+    defaultUnavailableStudentCount,
+  )
 
   useEffect(() => {
     if (studentCountOverride) return
@@ -152,7 +152,7 @@ export function AdminFoundationPage({
           <Card padding="md" className="flex flex-col justify-between gap-3">
             <div className="flex items-center justify-between text-xs font-semibold tracking-wider text-ink-muted uppercase">
               <span>Published Experiments</span>
-              <CheckCircle2 className="h-4 w-4 text-emerald-600" aria-hidden="true" />
+              <CheckCircle2 className="h-4 w-4 text-teal" aria-hidden="true" />
             </div>
             {catalogMetrics.publishedExperiments !== null ? (
               <div>
@@ -177,7 +177,7 @@ export function AdminFoundationPage({
           <Card padding="md" className="flex flex-col justify-between gap-3">
             <div className="flex items-center justify-between text-xs font-semibold tracking-wider text-ink-muted uppercase">
               <span>Draft Experiments</span>
-              <Clock className="h-4 w-4 text-amber-600" aria-hidden="true" />
+              <Clock className="h-4 w-4 text-slate" aria-hidden="true" />
             </div>
             {catalogMetrics.draftExperiments !== null ? (
               <div>
@@ -242,11 +242,7 @@ export function AdminFoundationPage({
           {managementSections.map((section) => {
             const Icon = section.icon
             return (
-              <Card
-                key={section.id}
-                padding="md"
-                className="flex flex-col justify-between gap-4"
-              >
+              <Card key={section.id} padding="md" className="flex flex-col justify-between gap-4">
                 <div className="space-y-2.5">
                   <div className="flex items-start justify-between gap-2">
                     <div className="flex items-center gap-2.5">

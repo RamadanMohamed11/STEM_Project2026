@@ -38,10 +38,7 @@ export interface AdminReportsPageProps {
   repository?: AdminStudentsAndReportsRepository
 }
 
-export function AdminReportsPage({
-  initialState,
-  repository,
-}: AdminReportsPageProps) {
+export function AdminReportsPage({ initialState, repository }: AdminReportsPageProps) {
   usePageTitle('Reports & Educational Insights · Admin Workspace')
   const { state: authState } = useAuth()
 
@@ -142,7 +139,7 @@ export function AdminReportsPage({
 
         <Card padding="md" className="space-y-1">
           <div className="flex items-center gap-2 text-xs font-medium text-slate">
-            <FileText className="h-4 w-4 text-indigo-500" aria-hidden="true" />
+            <FileText className="h-4 w-4 text-teal" aria-hidden="true" />
             <span>Quiz Attempts</span>
           </div>
           <p className="text-2xl font-bold text-navy">{summaryMetrics.totalAttempts}</p>
@@ -151,7 +148,7 @@ export function AdminReportsPage({
 
         <Card padding="md" className="space-y-1">
           <div className="flex items-center gap-2 text-xs font-medium text-slate">
-            <BarChart3 className="h-4 w-4 text-emerald-600" aria-hidden="true" />
+            <BarChart3 className="h-4 w-4 text-teal" aria-hidden="true" />
             <span>Average Score</span>
           </div>
           <p className="text-2xl font-bold text-navy">
@@ -162,7 +159,7 @@ export function AdminReportsPage({
 
         <Card padding="md" className="space-y-1">
           <div className="flex items-center gap-2 text-xs font-medium text-slate">
-            <BookOpen className="h-4 w-4 text-amber-500" aria-hidden="true" />
+            <BookOpen className="h-4 w-4 text-slate" aria-hidden="true" />
             <span>Tracked Experiments</span>
           </div>
           <p className="text-2xl font-bold text-navy">{summaryMetrics.totalReports}</p>
@@ -180,7 +177,8 @@ export function AdminReportsPage({
             <div>
               <h2 className="text-base font-bold text-navy">Experiment Performance Reports</h2>
               <p className="text-xs text-slate">
-                Showing {filteredReports.length} of {state.reports.length} experiment reports {loading ? '(refreshing...)' : '· Read-only educational analytics'}
+                Showing {filteredReports.length} of {state.reports.length} experiment reports{' '}
+                {loading ? '(refreshing...)' : '· Read-only educational analytics'}
               </p>
             </div>
           </div>
@@ -264,21 +262,30 @@ export function AdminReportsPage({
             <table className="w-full text-left text-xs">
               <thead className="border-b border-line bg-canvas/80 font-semibold text-slate">
                 <tr>
-                  <th scope="col" className="px-4 py-3">Experiment</th>
-                  <th scope="col" className="px-4 py-3">Academic Context</th>
-                  <th scope="col" className="px-4 py-3 text-center">Attempts</th>
-                  <th scope="col" className="px-4 py-3 text-center">Avg Score</th>
-                  <th scope="col" className="px-4 py-3">Most-Missed Question</th>
-                  <th scope="col" className="px-4 py-3 text-right">Breakdown</th>
+                  <th scope="col" className="px-4 py-3">
+                    Experiment
+                  </th>
+                  <th scope="col" className="px-4 py-3">
+                    Academic Context
+                  </th>
+                  <th scope="col" className="px-4 py-3 text-center">
+                    Attempts
+                  </th>
+                  <th scope="col" className="px-4 py-3 text-center">
+                    Avg Score
+                  </th>
+                  <th scope="col" className="px-4 py-3">
+                    Most-Missed Question
+                  </th>
+                  <th scope="col" className="px-4 py-3 text-right">
+                    Breakdown
+                  </th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-line/60">
                 {filteredReports.map((report) => {
                   return (
-                    <tr
-                      key={report.experimentId}
-                      className="transition-colors hover:bg-canvas/50"
-                    >
+                    <tr key={report.experimentId} className="transition-colors hover:bg-canvas/50">
                       <td className="px-4 py-3.5">
                         <span className="block font-semibold text-navy">
                           {report.experimentTitle}
@@ -293,16 +300,12 @@ export function AdminReportsPage({
                           <span className="inline-block w-fit rounded bg-canvas px-2 py-0.5 text-[10px] font-semibold text-navy border border-line">
                             {report.grade}
                           </span>
-                          <span className="text-[10px] text-slate">
-                            {report.term}
-                          </span>
+                          <span className="text-[10px] text-slate">{report.term}</span>
                         </div>
                       </td>
 
                       <td className="px-4 py-3.5 text-center">
-                        <span className="font-semibold text-navy">
-                          {report.totalQuizAttempts}
-                        </span>
+                        <span className="font-semibold text-navy">{report.totalQuizAttempts}</span>
                         <span className="block text-[10px] text-slate">
                           ({report.totalStudentsCompleted} completed)
                         </span>
@@ -316,8 +319,8 @@ export function AdminReportsPage({
                                 report.averageQuizScorePercent >= 80
                                   ? 'bg-teal-soft text-teal-dark'
                                   : report.averageQuizScorePercent >= 60
-                                    ? 'bg-amber-50 text-amber-800'
-                                    : 'bg-red-50 text-red-800'
+                                    ? 'bg-surface-muted text-navy'
+                                    : 'bg-danger-soft text-danger-dark'
                               }`}
                             >
                               {report.averageQuizScorePercent}%
@@ -326,7 +329,9 @@ export function AdminReportsPage({
                             <div className="h-1.5 w-16 overflow-hidden rounded-full bg-line">
                               <div
                                 className="h-full bg-teal"
-                                style={{ width: `${Math.min(report.averageQuizScorePercent, 100)}%` }}
+                                style={{
+                                  width: `${Math.min(report.averageQuizScorePercent, 100)}%`,
+                                }}
                               />
                             </div>
                           </div>
@@ -338,18 +343,21 @@ export function AdminReportsPage({
                       <td className="px-4 py-3.5 max-w-xs">
                         {report.mostMissedQuestion ? (
                           <div className="space-y-1">
-                            <div className="flex items-center gap-1.5 text-amber-700">
+                            <div className="flex items-center gap-1.5 text-warning-dark">
                               <AlertTriangle className="size-3.5 shrink-0" aria-hidden="true" />
                               <span className="font-bold text-[11px]">
                                 {report.mostMissedQuestion.missedPercentage}% missed
                               </span>
                             </div>
-                            <p className="truncate text-[11px] text-slate" title={report.mostMissedQuestion.prompt}>
+                            <p
+                              className="truncate text-[11px] text-slate"
+                              title={report.mostMissedQuestion.prompt}
+                            >
                               {report.mostMissedQuestion.prompt}
                             </p>
                           </div>
                         ) : (
-                          <span className="inline-flex items-center gap-1 text-[11px] text-emerald-700">
+                          <span className="inline-flex items-center gap-1 text-[11px] text-teal-dark">
                             <CheckCircle2 className="size-3.5" aria-hidden="true" />
                             No difficult questions
                           </span>
@@ -381,113 +389,110 @@ export function AdminReportsPage({
       {/* Question Breakdown Modal */}
       {selectedReport && (
         <FocusDialog onClose={() => setSelectedReport(null)}>
-        <div
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="report-modal-title"
-          className="fixed inset-0 z-50 flex items-center justify-center bg-navy/60 p-4 backdrop-blur-xs"
-        >
-          <div className="relative max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-2xl border border-line bg-white p-6 shadow-2xl">
-            {/* Header */}
-            <div className="flex items-start justify-between border-b border-line pb-4">
-              <div>
-                <span className="text-[11px] font-semibold uppercase tracking-wider text-teal-dark">
-                  Assessment Question Analysis
-                </span>
-                <h2 id="report-modal-title" className="text-lg font-bold text-navy">
-                  {selectedReport.experimentTitle}
-                </h2>
-                <p className="text-xs text-slate">
-                  {selectedReport.grade} · {selectedReport.term} · {selectedReport.totalQuizAttempts} total attempts
-                </p>
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="report-modal-title"
+            className="fixed inset-0 z-50 flex items-center justify-center bg-navy/60 p-4 backdrop-blur-xs"
+          >
+            <div className="relative max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-2xl border border-line bg-white p-6 shadow-2xl">
+              {/* Header */}
+              <div className="flex items-start justify-between border-b border-line pb-4">
+                <div>
+                  <span className="text-[11px] font-semibold uppercase tracking-wider text-teal-dark">
+                    Assessment Question Analysis
+                  </span>
+                  <h2 id="report-modal-title" className="text-lg font-bold text-navy">
+                    {selectedReport.experimentTitle}
+                  </h2>
+                  <p className="text-xs text-slate">
+                    {selectedReport.grade} · {selectedReport.term} ·{' '}
+                    {selectedReport.totalQuizAttempts} total attempts
+                  </p>
+                </div>
+
+                <button
+                  type="button"
+                  onClick={() => setSelectedReport(null)}
+                  aria-label="Close question analysis"
+                  className="rounded-lg p-1.5 text-slate hover:bg-canvas hover:text-navy focus:outline-teal"
+                >
+                  <X className="size-5" aria-hidden="true" />
+                </button>
               </div>
 
-              <button
-                type="button"
-                onClick={() => setSelectedReport(null)}
-                aria-label="Close question analysis"
-                className="rounded-lg p-1.5 text-slate hover:bg-canvas hover:text-navy focus:outline-teal"
-              >
-                <X className="size-5" aria-hidden="true" />
-              </button>
-            </div>
+              {/* Questions List */}
+              <div className="mt-4 space-y-3">
+                <h3 className="text-xs font-semibold text-slate uppercase tracking-wider">
+                  Question Difficulty & Error Rates
+                </h3>
 
-            {/* Questions List */}
-            <div className="mt-4 space-y-3">
-              <h3 className="text-xs font-semibold text-slate uppercase tracking-wider">
-                Question Difficulty & Error Rates
-              </h3>
+                {selectedReport.questionsBreakdown.length === 0 ? (
+                  <p className="py-6 text-center text-xs text-slate">
+                    No individual question telemetry recorded for this assessment.
+                  </p>
+                ) : (
+                  <div className="space-y-3">
+                    {selectedReport.questionsBreakdown.map((q, idx) => {
+                      const isHighError = q.incorrectPercentage >= 40
+                      return (
+                        <div
+                          key={q.questionId}
+                          className={`rounded-xl border p-3.5 text-xs transition-colors ${
+                            isHighError
+                              ? 'border-warning/40 bg-warning-soft/55'
+                              : 'border-line bg-canvas/40'
+                          }`}
+                        >
+                          <div className="flex items-start justify-between gap-3">
+                            <div className="space-y-1">
+                              <span className="font-bold text-navy">Question {idx + 1}</span>
+                              <p className="text-slate leading-relaxed">{q.prompt}</p>
+                            </div>
 
-              {selectedReport.questionsBreakdown.length === 0 ? (
-                <p className="py-6 text-center text-xs text-slate">
-                  No individual question telemetry recorded for this assessment.
-                </p>
-              ) : (
-                <div className="space-y-3">
-                  {selectedReport.questionsBreakdown.map((q, idx) => {
-                    const isHighError = q.incorrectPercentage >= 40
-                    return (
-                      <div
-                        key={q.questionId}
-                        className={`rounded-xl border p-3.5 text-xs transition-colors ${
-                          isHighError
-                            ? 'border-amber-200 bg-amber-50/40'
-                            : 'border-line bg-canvas/40'
-                        }`}
-                      >
-                        <div className="flex items-start justify-between gap-3">
-                          <div className="space-y-1">
-                            <span className="font-bold text-navy">
-                              Question {idx + 1}
-                            </span>
-                            <p className="text-slate leading-relaxed">
-                              {q.prompt}
-                            </p>
+                            <div className="text-right shrink-0">
+                              <span
+                                className={`inline-block rounded-full px-2 py-0.5 text-[10px] font-bold ${
+                                  isHighError
+                                    ? 'bg-warning-soft text-warning-dark border border-warning/40'
+                                    : 'bg-teal-soft text-teal-dark border border-line-strong/50'
+                                }`}
+                              >
+                                {q.incorrectPercentage}% Missed
+                              </span>
+                              <span className="block text-[10px] text-slate mt-0.5">
+                                {q.incorrectAnswersCount} of {q.totalAnswersCount} incorrect
+                              </span>
+                            </div>
                           </div>
 
-                          <div className="text-right shrink-0">
-                            <span
-                              className={`inline-block rounded-full px-2 py-0.5 text-[10px] font-bold ${
-                                isHighError
-                                  ? 'bg-amber-100 text-amber-900 border border-amber-300'
-                                  : 'bg-emerald-50 text-emerald-800 border border-emerald-200'
-                              }`}
-                            >
-                              {q.incorrectPercentage}% Missed
-                            </span>
-                            <span className="block text-[10px] text-slate mt-0.5">
-                              {q.incorrectAnswersCount} of {q.totalAnswersCount} incorrect
-                            </span>
+                          {/* Visual Bar */}
+                          <div className="mt-2.5 h-1.5 w-full overflow-hidden rounded-full bg-line/80">
+                            <div
+                              className={`h-full ${isHighError ? 'bg-warning' : 'bg-teal'}`}
+                              style={{ width: `${Math.min(q.incorrectPercentage, 100)}%` }}
+                            />
                           </div>
                         </div>
+                      )
+                    })}
+                  </div>
+                )}
+              </div>
 
-                        {/* Visual Bar */}
-                        <div className="mt-2.5 h-1.5 w-full overflow-hidden rounded-full bg-line/80">
-                          <div
-                            className={`h-full ${isHighError ? 'bg-amber-500' : 'bg-emerald-500'}`}
-                            style={{ width: `${Math.min(q.incorrectPercentage, 100)}%` }}
-                          />
-                        </div>
-                      </div>
-                    )
-                  })}
-                </div>
-              )}
-            </div>
-
-            {/* Footer */}
-            <div className="mt-5 flex justify-end border-t border-line pt-3">
-              <Button
-                type="button"
-                variant="secondary"
-                size="sm"
-                onClick={() => setSelectedReport(null)}
-              >
-                Close
-              </Button>
+              {/* Footer */}
+              <div className="mt-5 flex justify-end border-t border-line pt-3">
+                <Button
+                  type="button"
+                  variant="secondary"
+                  size="sm"
+                  onClick={() => setSelectedReport(null)}
+                >
+                  Close
+                </Button>
+              </div>
             </div>
           </div>
-        </div>
         </FocusDialog>
       )}
     </div>
