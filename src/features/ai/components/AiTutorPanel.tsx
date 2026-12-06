@@ -45,6 +45,7 @@ export function AiTutorPanel({
 }: AiTutorPanelProps) {
   const { state: auth } = useAuth()
   const [open, setOpen] = useState(variant === 'overlay' || defaultOpen)
+  const [stepHelpOpen, setStepHelpOpen] = useState(true)
   const [messages, setMessages] = useState<ChatEntry[]>([])
   const [draft, setDraft] = useState('')
   const [busy, setBusy] = useState(false)
@@ -66,6 +67,7 @@ export function AiTutorPanel({
 
   async function ask(history: ChatEntry[]) {
     if (abortRef.current) return
+    setStepHelpOpen(false)
     const replyId = nextId++
     setMessages([...history, { id: replyId, role: 'assistant', content: '', streaming: true }])
     setBusy(true)
@@ -374,14 +376,38 @@ export function AiTutorPanel({
         {stepHelp && (
           <section
             aria-label="Help with this step"
-            className="shrink-0 rounded-lg border border-line bg-surface-muted px-3 py-2 text-sm"
+            className="shrink-0 overflow-hidden rounded-lg border border-line bg-surface-muted text-sm"
           >
-            <h3 className="font-semibold text-navy">{stepHelp.title}</h3>
-            <p className="mt-1 text-ink">{stepHelp.instruction}</p>
-            {auth.status === 'authenticated' && (
-              <Button size="sm" className="mt-2 min-h-11" disabled={busy} onClick={askForStepHint}>
-                Ask for a hint
-              </Button>
+            <button
+              type="button"
+              aria-expanded={stepHelpOpen}
+              aria-controls={`${prefix}-step-help`}
+              onClick={() => setStepHelpOpen((prev) => !prev)}
+              className="flex w-full items-center justify-between gap-2 px-3 py-2 text-left font-semibold text-navy transition-colors hover:bg-teal-soft/50 focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-teal"
+            >
+              <span className="min-w-0 truncate">
+                <span className="mr-1.5 text-[10px] font-bold uppercase tracking-[0.12em] text-teal">
+                  Current step
+                </span>
+                {stepHelp.title}
+              </span>
+              <ChevronDown
+                size={16}
+                aria-hidden="true"
+                className={`shrink-0 text-teal-dark transition-transform duration-200 ${
+                  stepHelpOpen ? 'rotate-180' : ''
+                }`}
+              />
+            </button>
+            {stepHelpOpen && (
+              <div id={`${prefix}-step-help`} className="border-t border-line/70 px-3 pt-2 pb-2.5">
+                <p className="text-ink">{stepHelp.instruction}</p>
+                {auth.status === 'authenticated' && (
+                  <Button size="sm" className="mt-2 min-h-10" disabled={busy} onClick={askForStepHint}>
+                    Ask for a hint
+                  </Button>
+                )}
+              </div>
             )}
           </section>
         )}
