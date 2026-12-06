@@ -11,7 +11,7 @@ export function RequireAuth() {
   if (state.status === 'unavailable' || state.status === 'error')
     return (
       <AuthFeedback kind="unavailable">
-        {state.error ?? 'Account services are not configured yet.'}{' '}
+        {state.error ?? 'Account services are temporarily unavailable.'}{' '}
         <Link to={routePaths.login}>Back to Login</Link>
       </AuthFeedback>
     )

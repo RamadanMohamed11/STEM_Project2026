@@ -50,8 +50,8 @@ export function RecoveryForm({
     mode === 'forgot' ? (['email'] as const) : (['newPassword', 'confirmPassword'] as const)
   const notice =
     mode === 'forgot'
-      ? 'Password recovery is not available in this prototype. No reset email will be sent.'
-      : 'Password reset is not available in this prototype. No password will be changed. A future recovery service must verify your access first.'
+      ? 'Password recovery is temporarily unavailable. Please try again later.'
+      : 'Password reset is temporarily unavailable. Please try again later.'
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     if (submitted.current || busy) return
@@ -86,7 +86,7 @@ export function RecoveryForm({
       submitted.current = false
       setRequestError(
         unavailable
-          ? 'Recovery is not configured yet. Please try again later.'
+          ? 'Password recovery is temporarily unavailable. Please try again later.'
           : mode === 'reset' && !state.recoveryReady
             ? 'Open a new password recovery link from your email.'
             : 'The recovery request could not be completed. Please try again later.',

@@ -9,12 +9,12 @@ const features = [
   },
   {
     title: 'Follow Guided Steps',
-    description: 'Measure, pour, and observe in the salt-dissolution demo.',
+    description: 'Measure, pour, heat, and observe reactions step by step in 3D.',
     icon: ListChecks,
   },
   {
     title: 'Review What You Learn',
-    description: 'Read experiment explanations and try draft practice questions.',
+    description: 'Review experiment explanations, expected results, and interactive MCQ quizzes.',
     icon: BookOpenText,
   },
 ]

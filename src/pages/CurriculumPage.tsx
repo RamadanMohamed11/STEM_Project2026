@@ -31,7 +31,7 @@ export interface CurriculumPageProps {
 
 export function CurriculumPage({ curriculumData }: CurriculumPageProps = {}) {
   usePageTitle('Your Lessons')
-  const { data: activeCurriculum, source } = useStudentCurriculumData(curriculumData)
+  const { data: activeCurriculum } = useStudentCurriculumData(curriculumData)
   const [params, setParams] = useSearchParams()
   const stored = !['grade', 'term', 'unit'].some((key) => params.has(key)) ? storedContext() : null
   const { grade, term, invalid } = resolveCurriculumContext(
@@ -64,18 +64,6 @@ export function CurriculumPage({ curriculumData }: CurriculumPageProps = {}) {
         title="Your Lessons"
         description="Explore units and lessons for your grade and term."
       />
-      {source === 'sample' ? (
-        <p className="rounded-xl border border-line bg-teal-soft p-4 text-sm leading-relaxed text-ink">
-          <strong>Demonstration data.</strong> These examples are not the official Egyptian
-          chemistry curriculum. The official units, lessons and experiment links are still under
-          review.
-        </p>
-      ) : (
-        <p className="rounded-xl border border-line-strong/45 bg-surface-muted/65 p-4 text-sm leading-relaxed text-ink">
-          <strong>Published curriculum.</strong> Showing published units and lessons for the
-          selected academic grade and term.
-        </p>
-      )}
       <section
         aria-label="Grade and term"
         className="grid gap-5 sm:grid-cols-2 animate-section-enter"
@@ -184,9 +172,6 @@ export function CurriculumPage({ curriculumData }: CurriculumPageProps = {}) {
         >
           Change Term
         </ButtonLink>
-        <ButtonLink to={routePaths.laboratoryPreview} variant="secondary">
-          Open 3D Demo
-        </ButtonLink>
         {grade && term && !invalidUrl && (
           <ButtonLink
             to={`${routePaths.experiments}?${new URLSearchParams({ grade: grade.id, term: term.id, ...(selectedUnit ? { unit: selectedUnit.id } : {}) })}`}
@@ -196,10 +181,6 @@ export function CurriculumPage({ curriculumData }: CurriculumPageProps = {}) {
           </ButtonLink>
         )}
       </nav>
-      <p className="text-sm leading-relaxed text-slate">
-        The salt-dissolution demo is a separate activity. It has not been assigned to a school
-        lesson.
-      </p>
     </div>
   )
 }

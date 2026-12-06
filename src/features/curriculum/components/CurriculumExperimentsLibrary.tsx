@@ -316,7 +316,7 @@ export function CurriculumExperimentsLibrary({
                                       <div className="inline-flex flex-wrap items-center gap-2">
                                         <span className="text-slate">{exp.title}</span>
                                         <span className="inline-flex items-center rounded-full bg-surface-muted px-2 py-0.5 text-xs font-medium text-slate">
-                                          Coming soon
+                                          Upcoming
                                         </span>
                                       </div>
                                     )}

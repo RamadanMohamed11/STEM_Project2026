@@ -42,7 +42,7 @@ export function ChemistryHeroBanner() {
       <div className="flex items-center justify-between gap-3 text-xs">
         <p className="font-semibold tracking-wide">Inside the Virtual Lab</p>
         <span className="rounded-full border border-white/25 px-2.5 py-1 text-white/85">
-          Preview
+          3D Lab
         </span>
       </div>
 
@@ -128,7 +128,6 @@ export function ChemistryHeroBanner() {
             {unavailable ? 'This preview image could not be loaded.' : preview.caption}
           </span>
         </span>
-        <span className="mt-1 block text-white/70">Images from the salt-dissolution demo.</span>
       </figcaption>
     </figure>
   )

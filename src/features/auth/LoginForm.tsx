@@ -57,7 +57,7 @@ export function LoginForm() {
     } catch {
       setRequestError(
         state.status === 'unavailable'
-          ? 'Account services are not configured yet. Please try again later.'
+          ? 'Account services are temporarily unavailable. Please try again later.'
           : 'Incorrect Email or Password. Please Try Again.',
       )
     } finally {
@@ -88,11 +88,11 @@ export function LoginForm() {
         className="rounded-lg border border-line bg-teal-soft p-4 text-sm leading-relaxed text-ink"
       >
         <p className="font-semibold text-navy">
-          {state.status === 'unavailable' ? 'Login is coming soon' : 'Welcome Back'}
+          {state.status === 'unavailable' ? 'Sign-In Temporarily Unavailable' : 'Welcome Back'}
         </p>
         <p className="mt-1 text-ink/80">
           {state.status === 'unavailable'
-            ? 'Real student accounts are not active yet. Supabase is not configured. You can explore the safety guide and 3D lab without an account. No session will be created.'
+            ? 'Student sign-in is temporarily unavailable. You can still explore the safety guide and interactive chemistry experiments.'
             : 'Log in with your email and password. Public experiments are also available without an account.'}
         </p>
       </div>

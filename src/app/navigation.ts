@@ -1,6 +1,6 @@
 import {
   BookOpenText,
-  CalendarDays,
+  FlaskConical,
   GraduationCap,
   House,
   LineChart,
@@ -14,10 +14,9 @@ import { routePaths } from './paths.ts'
 export const primaryNavigation = [
   { id: 'home', label: 'Home', to: routePaths.home, icon: House },
   { id: 'safety', label: 'Safety Procedures', to: routePaths.safety, icon: ShieldCheck },
-  { id: 'grades', label: 'Choose Your Grade', to: routePaths.grades, icon: GraduationCap },
-  { id: 'terms', label: 'Choose Your Term', to: routePaths.terms, icon: CalendarDays },
+  { id: 'grades', label: 'Choose Grade & Term', to: routePaths.grades, icon: GraduationCap },
   { id: 'curriculum', label: 'Your Lessons', to: routePaths.curriculum, icon: BookOpenText },
-  { id: 'experiments', label: 'Experiments', to: routePaths.experiments, icon: BookOpenText },
+  { id: 'experiments', label: 'Experiments', to: routePaths.experiments, icon: FlaskConical },
   { id: 'progress', label: 'My Progress', to: routePaths.progress, icon: LineChart },
 ] as const
 
@@ -56,6 +55,7 @@ export function getActiveNavigationId(pathname: string) {
   )
     return 'admin'
   if (matchPath(routePaths.authCallback, path)) return 'login'
+  if (matchPath(routePaths.terms, path)) return 'grades'
   if (matchPath(routePaths.curriculumLesson, path)) return 'curriculum'
   if (matchPath(routePaths.laboratory, path)) return 'lab'
   if (
@@ -94,6 +94,7 @@ export function getPageContext(pathname: string) {
   if (matchPath(routePaths.experimentQuiz, pathname)) return 'Experiment Quiz'
   if (matchPath(routePaths.experimentDetails, pathname)) return 'Experiment Details'
   if (matchPath(routePaths.laboratory, pathname)) return 'Virtual Lab'
+  if (matchPath(routePaths.terms, pathname)) return 'Choose Your Term'
   if (import.meta.env?.DEV && pathname === '/dev/effects') return 'Effects demo (dev)'
   const current = getActiveNavigationId(pathname)
   return (

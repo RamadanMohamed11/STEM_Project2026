@@ -33,18 +33,18 @@ export function HomePage() {
           </p>
           <div className="home-hero-actions mt-6 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center sm:gap-x-6">
             <ButtonLink
-              to={routePaths.laboratoryPreview}
+              to={routePaths.experiments}
               size="lg"
               className="motion-safe:active:scale-[0.96]"
               icon={<FlaskConical size={18} aria-hidden="true" />}
             >
-              Try the 3D Lab
+              Explore Experiments
             </ButtonLink>
             <Link
-              to={routePaths.experiments}
+              to={routePaths.grades}
               className="group inline-flex min-h-11 items-center justify-center gap-2 rounded-md text-sm font-semibold text-teal-dark hover:underline focus-visible:outline-3 focus-visible:outline-teal focus-visible:outline-offset-2"
             >
-              Explore Experiments{' '}
+              Choose Grade &amp; Term{' '}
               <ArrowRight
                 size={17}
                 aria-hidden="true"
@@ -59,13 +59,6 @@ export function HomePage() {
       <WebsiteIntroduction />
       <StudentAccessSection />
       <HowItWorks />
-
-      <aside aria-label="Content status" className="border-t border-line pt-5">
-        <p className="max-w-3xl text-sm leading-relaxed text-ink/80">
-          Try the salt-dissolution demo now. Curriculum content and practice questions are drafts
-          awaiting teacher review. Planned experiments are marked Coming Soon.
-        </p>
-      </aside>
     </div>
   )
 }

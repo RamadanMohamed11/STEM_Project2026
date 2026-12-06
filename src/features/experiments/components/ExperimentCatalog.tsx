@@ -64,16 +64,18 @@ export function ExperimentCatalog({ catalogData }: ExperimentCatalogProps = {}) 
             <strong className="text-lg font-semibold text-navy">
               {catalog.experiments.length}
             </strong>{' '}
-            sample experiments
+            experiments
           </span>
           <span className="inline-flex items-center gap-1.5">
             <CheckCircle2 size={16} className="text-teal" aria-hidden="true" />
-            <strong className="text-navy">{availableCount}</strong> 3D lab
+            <strong className="text-navy">{availableCount}</strong> interactive 3D labs
           </span>
-          <span className="inline-flex items-center gap-1.5">
-            <span className="size-2 rounded-full bg-warning" aria-hidden="true" />
-            <strong className="text-navy">{plannedCount}</strong> planned
-          </span>
+          {plannedCount > 0 && (
+            <span className="inline-flex items-center gap-1.5">
+              <span className="size-2 rounded-full bg-slate/60" aria-hidden="true" />
+              <strong className="text-navy">{plannedCount}</strong> upcoming
+            </span>
+          )}
         </div>
         <Link
           to="/safety"
@@ -93,12 +95,6 @@ export function ExperimentCatalog({ catalogData }: ExperimentCatalogProps = {}) 
       {invalid && (
         <p role="alert" className="text-sm text-danger">
           These filters do not match an available selection. Clear Filters or choose them again.
-        </p>
-      )}
-      {!invalid && context.grade && (
-        <p className="text-sm text-slate">
-          Demonstration curriculum links only. The salt-dissolution demo has not been assigned to a
-          lesson.
         </p>
       )}
       {!invalid && context.grade && context.term && (
@@ -125,7 +121,7 @@ export function ExperimentCatalog({ catalogData }: ExperimentCatalogProps = {}) 
         )}
         {results.length > 0 && results.every((item) => !canStartExperiment(item)) && (
           <p className="mb-5 text-sm text-slate">
-            Coming Soon. These experiments are planned. Their 3D labs are not available yet.
+            Interactive 3D labs for these experiments are being prepared.
           </p>
         )}
 
@@ -150,9 +146,9 @@ export function ExperimentCatalog({ catalogData }: ExperimentCatalogProps = {}) 
       <aside className="flex gap-3 rounded-xl border border-line bg-surface-muted/80 px-5 py-4 text-sm text-ink/80 shadow-sm">
         <Info size={19} className="mt-0.5 shrink-0 text-teal" aria-hidden="true" />
         <p className="leading-relaxed">
-          <strong className="font-semibold text-navy">Sample experiments:</strong> The 3D laboratory
-          allows you to explore real equipment handles, chemical transfers, and live measurements.
-          Additional planned activities will be added soon.
+          <strong className="font-semibold text-navy">Interactive 3D Laboratory:</strong> Explore
+          real equipment handling, chemical transfers, safety alerts, and live measurements across
+          your chemistry curriculum.
         </p>
       </aside>
     </div>

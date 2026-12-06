@@ -33,12 +33,6 @@ export function ExperimentLearningSections({
         <h2 id="experiment-objectives-title" className="text-xl font-semibold text-navy">
           What You Will Learn
         </h2>
-        {content?.reviewStatus === 'draft' && (
-          <p className="rounded-lg bg-teal-soft p-4 text-sm leading-relaxed text-ink">
-            <strong>Demonstration learning objectives.</strong> These are draft goals and need
-            academic review.
-          </p>
-        )}
         {content?.objectives.length ? (
           <ul className="list-disc space-y-3 pl-5 text-sm leading-relaxed text-ink/80 marker:text-teal">
             {content.objectives.map((objective) => (

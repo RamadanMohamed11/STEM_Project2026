@@ -1,8 +1,8 @@
 import type { ExperimentDifficulty, ExperimentStatus } from '@/types/experiment'
 
 export const experimentStatusLabels: Record<ExperimentStatus, string> = {
-  demo: 'Available demo',
-  planned: 'Coming later',
+  demo: 'Available',
+  planned: 'Upcoming',
 }
 
 export const experimentDifficultyLabels: Record<ExperimentDifficulty, string> = {

@@ -40,18 +40,14 @@ export function ExperimentCard({ experiment, category, index, returnTo }: Experi
             EX {String(index + 1).padStart(2, '0')}
           </span>
         </div>
-        <span className="absolute bottom-3 end-4 text-[10px] font-semibold uppercase tracking-[0.13em] text-ink/55">
-          Concept illustration
-        </span>
       </div>
 
       <div className="flex flex-1 flex-col p-5 sm:p-6">
         <div className="mb-3 flex items-center justify-between gap-2">
           <div className="flex flex-wrap items-center gap-2">
-            <StatusPill tone={available ? 'ready' : 'warning'}>
-              {available ? experimentStatusLabels.demo : 'Coming Soon'}
+            <StatusPill tone={available ? 'ready' : 'neutral'}>
+              {available ? experimentStatusLabels.demo : experimentStatusLabels.planned}
             </StatusPill>
-            <span className="text-xs text-ink/65">Illustrative content</span>
           </div>
           <ExperimentFavoriteButton experimentId={experiment.id} experimentTitle={experiment.title} />
         </div>

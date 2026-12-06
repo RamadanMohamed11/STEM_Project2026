@@ -16,11 +16,11 @@ export function ExperimentOverview({
   category?: ExperimentCategory
 }) {
   const laboratoryAvailable = canStartExperiment(experiment)
-  const status = laboratoryAvailable ? 'Available Demo' : 'Coming Soon'
+  const status = laboratoryAvailable ? 'Available' : 'Upcoming'
   return (
     <header className="space-y-6">
       <div className="max-w-3xl space-y-3">
-        <StatusPill tone={laboratoryAvailable ? 'ready' : 'warning'}>{status}</StatusPill>
+        <StatusPill tone={laboratoryAvailable ? 'ready' : 'neutral'}>{status}</StatusPill>
         <h1 className="text-3xl font-semibold tracking-tight text-navy sm:text-4xl">
           {experiment.title}
         </h1>
@@ -54,16 +54,13 @@ export function ExperimentOverview({
             </div>
           </dl>
           <p className="text-xs leading-relaxed text-slate">
-            The duration is a guide for this sample activity.
+            Estimated time to complete the learning stages and 3D lab activity.
           </p>
         </section>
         <figure className="group min-w-0 overflow-hidden rounded-lg bg-teal-soft/60 p-3 transition-all duration-300 hover:shadow-md">
           <div className="h-44 sm:h-52 transition-transform duration-500 ease-out group-hover:scale-105">
             <ExperimentIllustration illustration={experiment.illustration} />
           </div>
-          <figcaption className="pb-1 text-center text-xs text-slate">
-            Concept illustration, not a measurement.
-          </figcaption>
         </figure>
       </div>
       {!laboratoryAvailable && (
@@ -86,7 +83,7 @@ export function ExperimentOverview({
       </div>
       {!laboratoryAvailable && (
         <p className="text-sm leading-relaxed text-slate">
-          This experiment is planned. Its 3D lab is not available yet.
+          The interactive 3D workspace for this experiment is being prepared.
         </p>
       )}
     </header>

@@ -64,9 +64,9 @@ export function EducationalVideoPlayer({ video, stageTitle }: EducationalVideoPl
       >
         <div className="space-y-3">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-teal-soft px-3 py-1 text-xs font-semibold text-teal-dark">
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-surface-muted px-3 py-1 text-xs font-semibold text-slate">
               <Film size={14} aria-hidden="true" />
-              Video Coming Soon
+              Guided Walkthrough
             </span>
             {video?.durationLabel && (
               <span className="text-xs font-medium text-slate">{video.durationLabel}</span>
@@ -79,7 +79,7 @@ export function EducationalVideoPlayer({ video, stageTitle }: EducationalVideoPl
 
           <p className="text-xs leading-relaxed text-slate">
             {video?.description ??
-              'An approved laboratory demonstration video for this learning stage is not available yet.'}
+              'Follow the step-by-step scientific explanation and visual equipment guide below for this stage.'}
           </p>
         </div>
 

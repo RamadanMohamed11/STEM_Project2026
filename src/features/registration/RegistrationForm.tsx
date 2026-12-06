@@ -72,7 +72,7 @@ export function RegistrationForm() {
       submitted.current = false
       setRequestError(
         state.status === 'unavailable'
-          ? 'Account services are not configured yet. Please try again later.'
+          ? 'Account services are temporarily unavailable. Please try again later.'
           : 'We could not create your account. Please check your details or try again later.',
       )
     } finally {
@@ -111,7 +111,7 @@ export function RegistrationForm() {
     >
       <p id="registration-notice" className="text-sm leading-relaxed text-slate">
         {state.status === 'unavailable'
-          ? 'Account creation is unavailable right now. You can still explore the lab.'
+          ? 'Account creation is temporarily unavailable. You can still explore the safety guide and experiments.'
           : 'All fields are required.'}
       </p>
       <fieldset disabled={pending} className="min-w-0 space-y-5">
