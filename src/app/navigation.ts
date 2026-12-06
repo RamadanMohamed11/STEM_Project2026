@@ -1,7 +1,6 @@
 import {
   BookOpenText,
   CalendarDays,
-  FlaskConical,
   GraduationCap,
   House,
   LineChart,
@@ -20,7 +19,6 @@ export const primaryNavigation = [
   { id: 'curriculum', label: 'Your Lessons', to: routePaths.curriculum, icon: BookOpenText },
   { id: 'experiments', label: 'Experiments', to: routePaths.experiments, icon: BookOpenText },
   { id: 'progress', label: 'My Progress', to: routePaths.progress, icon: LineChart },
-  { id: 'lab', label: 'Virtual Lab', to: routePaths.laboratoryPreview, icon: FlaskConical },
 ] as const
 
 export const accountNavigation = [
@@ -95,6 +93,7 @@ export function getPageContext(pathname: string) {
   if (matchPath(routePaths.quizResults, pathname)) return 'Quiz Results'
   if (matchPath(routePaths.experimentQuiz, pathname)) return 'Experiment Quiz'
   if (matchPath(routePaths.experimentDetails, pathname)) return 'Experiment Details'
+  if (matchPath(routePaths.laboratory, pathname)) return 'Virtual Lab'
   if (import.meta.env?.DEV && pathname === '/dev/effects') return 'Effects demo (dev)'
   const current = getActiveNavigationId(pathname)
   return (

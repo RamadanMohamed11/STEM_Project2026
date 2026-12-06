@@ -2,7 +2,6 @@ import { Menu } from 'lucide-react'
 import { useLocation } from 'react-router'
 import { getPageContext } from '@/app/navigation'
 import { Brand } from '@/components/layout/Brand'
-import { StatusPill } from '@/components/ui/StatusPill'
 
 interface HeaderProps {
   onMenuOpen: () => void
@@ -39,11 +38,6 @@ export function Header({ onMenuOpen, menuOpen }: HeaderProps) {
               {page}
             </span>
           </div>
-        </div>
-
-        <div className="flex shrink-0 items-center gap-3">
-          <span className="hidden text-xs text-ink/75 sm:inline">Interactive Science Lab</span>
-          <StatusPill tone="ready" dot>Student Preview</StatusPill>
         </div>
       </div>
     </header>
