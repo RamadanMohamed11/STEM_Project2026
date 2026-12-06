@@ -2,6 +2,7 @@ import { ArrowRight, ArrowUpRight } from 'lucide-react'
 import { Link } from 'react-router'
 import { routePaths } from '@/app/paths'
 import { StatusPill, type StatusTone } from '@/components/ui/StatusPill'
+import { useAuth } from '@/features/auth/authContext'
 import { useScrollReveal } from '@/hooks/useScrollReveal'
 
 interface JourneyStep {
@@ -85,7 +86,24 @@ const journeySteps: JourneyStep[] = [
 ]
 
 export function HowItWorks() {
+  const { state: auth } = useAuth()
   const stepsRef = useScrollReveal<HTMLOListElement>()
+  const visibleSteps =
+    auth.status === 'authenticated'
+      ? journeySteps.map((step) =>
+          step.step === '01'
+            ? {
+                ...step,
+                title: 'Manage Your Student Profile',
+                description:
+                  'You are already signed in. Review your student profile, grade, and account details anytime.',
+                route: routePaths.profile,
+                actionLabel: 'Your Profile',
+                status: 'Signed In',
+              }
+            : step,
+        )
+      : journeySteps
 
   return (
     <section aria-labelledby="how-it-works-heading">
@@ -108,7 +126,7 @@ export function HowItWorks() {
       </div>
 
       <ol ref={stepsRef} className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-        {journeySteps.map((step) => (
+        {visibleSteps.map((step) => (
           <li
             key={step.step}
             data-scroll-reveal

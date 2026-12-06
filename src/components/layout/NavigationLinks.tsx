@@ -1,6 +1,7 @@
 import { AuthAccountControl } from '@/features/auth/AuthAccountControl'
+import { useAuth } from '@/features/auth/authContext'
 import { Link, useLocation } from 'react-router'
-import { getActiveNavigationId, navigationSections } from '@/app/navigation'
+import { getActiveNavigationId, getVisibleNavigationSections } from '@/app/navigation'
 
 interface NavigationLinksProps {
   variant: 'sidebar' | 'drawer'
@@ -14,12 +15,14 @@ export function NavigationLinks({
   onNavigate,
 }: NavigationLinksProps) {
   const { pathname } = useLocation()
+  const { state } = useAuth()
   const activeId = getActiveNavigationId(pathname)
   const isDesktopCollapsed = variant === 'sidebar' && isCollapsed
+  const visibleSections = getVisibleNavigationSections(state.status)
 
   return (
     <nav aria-label={variant === 'sidebar' ? 'Main navigation' : 'Mobile main navigation'}>
-      {navigationSections.map((section, sectionIndex) => (
+      {visibleSections.map((section, sectionIndex) => (
         <div
           key={section.label}
           className={sectionIndex > 0 ? 'mt-6 border-t border-slate/40 pt-4' : undefined}
@@ -73,7 +76,7 @@ export function NavigationLinks({
           </ul>
         </div>
       ))}
-      <AuthAccountControl isCollapsed={isDesktopCollapsed} />
+      <AuthAccountControl isCollapsed={isDesktopCollapsed} onNavigate={onNavigate} />
     </nav>
   )
 }

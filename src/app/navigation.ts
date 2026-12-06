@@ -33,6 +33,13 @@ export const navigationSections = [
   { label: 'Account', items: accountNavigation },
 ] as const
 
+export function getVisibleNavigationSections(authStatus: string) {
+  if (authStatus === 'authenticated' || authStatus === 'loading') {
+    return [{ label: 'Explore', items: primaryNavigation }] as const
+  }
+  return navigationSections
+}
+
 export function getActiveNavigationId(pathname: string) {
   const path = pathname === '/' ? pathname : pathname.replace(/\/+$/, '')
   if (matchPath(routePaths.forgotPassword, path) || matchPath(routePaths.resetPassword, path))

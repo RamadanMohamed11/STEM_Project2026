@@ -1,6 +1,7 @@
 import { lazy, Suspense } from 'react'
 import { AuthFeedback } from '@/features/auth/components/AuthFeedback'
 import { RequireAuth } from '@/features/auth/RequireAuth'
+import { RequireGuest } from '@/features/auth/RequireGuest'
 import { RequireAdmin } from '@/features/auth/RequireRole'
 import { AdminLayout } from '@/features/admin/components/AdminLayout'
 
@@ -134,8 +135,10 @@ export function AppRoutes() {
             <Route path={routePaths.account} element={<StudentProfilePage />} />
             <Route path={routePaths.profile} element={<StudentProfilePage />} />
           </Route>
-          <Route path={routePaths.signUp} element={<SignUpPage />} />
-          <Route path={routePaths.login} element={<LoginPage />} />
+          <Route element={<RequireGuest />}>
+            <Route path={routePaths.signUp} element={<SignUpPage />} />
+            <Route path={routePaths.login} element={<LoginPage />} />
+          </Route>
           <Route
             path={routePaths.forgotPassword}
             element={<PasswordRecoveryPage mode="forgot" />}
